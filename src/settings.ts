@@ -43,6 +43,24 @@ export interface NutritionSettings {
   favorites: string[]
 }
 
+export interface GymSettings {
+  weeklyTarget: number
+  incrementKg: number
+  defaultRestSec: number
+}
+
+export interface HealthSettings {
+  connected: boolean
+  lastSync: number
+  stepsGoal: number
+}
+
+export interface BankSettings {
+  validUntil: string | null
+  lastSync: string | null
+  bankName: string
+}
+
 export const DEFAULTS = {
   profile: { name: '', heightCm: null, birthDate: null, sex: null } as Profile,
   water: {
@@ -69,6 +87,9 @@ export const DEFAULTS = {
     excluded: [],
     favorites: [],
   } as NutritionSettings,
+  gym: { weeklyTarget: 3, incrementKg: 2.5, defaultRestSec: 90 } as GymSettings,
+  health: { connected: false, lastSync: 0, stepsGoal: 8000 } as HealthSettings,
+  bank: { validUntil: null, lastSync: null, bankName: 'Intesa Sanpaolo' } as BankSettings,
 }
 
 export type SettingKey = keyof typeof DEFAULTS

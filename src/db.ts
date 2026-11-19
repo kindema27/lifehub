@@ -1,5 +1,8 @@
 import Dexie, { type Table } from 'dexie'
 import type { FoodInfo, Plan, ShoppingList, WeekMenu } from './nutrition/types'
+import type { Exercise, HealthDay, WorkoutSession, WorkoutTemplate } from './gym/types'
+import type { Task, WorkLog } from './work/types'
+import type { Account, Budget, Category, Deadline, Rule, Txn } from './finance/types'
 
 /** Every synced record carries these fields (soft delete + last-write-wins). */
 export interface Base {
@@ -40,6 +43,18 @@ export class LifeHubDB extends Dexie {
   weekMenus!: Table<WeekMenu, string>
   shoppingLists!: Table<ShoppingList, string>
   foods!: Table<FoodInfo, string>
+  exercises!: Table<Exercise, string>
+  templates!: Table<WorkoutTemplate, string>
+  sessions!: Table<WorkoutSession, string>
+  healthDays!: Table<HealthDay, string>
+  tasks!: Table<Task, string>
+  workLogs!: Table<WorkLog, string>
+  accounts!: Table<Account, string>
+  txns!: Table<Txn, string>
+  categories!: Table<Category, string>
+  rules!: Table<Rule, string>
+  budgets!: Table<Budget, string>
+  deadlines!: Table<Deadline, string>
 
   constructor() {
     super('lifehub')
@@ -56,13 +71,32 @@ export class LifeHubDB extends Dexie {
       shoppingLists: '&id, updatedAt',
       foods: '&id, updatedAt',
     })
+    // v3 — phases 3 and 4: training, work, health, finance, deadlines
+    this.version(3).stores({
+      exercises: '&id, updatedAt',
+      templates: '&id, updatedAt',
+      sessions: '&id, date, startAt, updatedAt',
+      healthDays: '&id, updatedAt',
+      tasks: '&id, day, updatedAt',
+      workLogs: '&id, date, updatedAt',
+      accounts: '&id, updatedAt',
+      txns: '&id, date, hash, updatedAt',
+      categories: '&id, updatedAt',
+      rules: '&id, updatedAt',
+      budgets: '&id, updatedAt',
+      deadlines: '&id, due, updatedAt',
+    })
   }
 }
 
 export const db = new LifeHubDB()
 
 /** Tables included in backup and sync. Add new ones here as phases land. */
-export const SYNCED_TABLES = ['settings', 'weights', 'waterLogs', 'dayMeta', 'plans', 'weekMenus', 'shoppingLists', 'foods'] as const
+export const SYNCED_TABLES = [
+  'settings', 'weights', 'waterLogs', 'dayMeta', 'plans', 'weekMenus', 'shoppingLists', 'foods',
+  'exercises', 'templates', 'sessions', 'healthDays', 'tasks', 'workLogs',
+  'accounts', 'txns', 'categories', 'rules', 'budgets', 'deadlines',
+] as const
 export type SyncedTable = (typeof SYNCED_TABLES)[number]
 
 export const newId = () =>

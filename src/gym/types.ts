@@ -1,0 +1,58 @@
+import type { Base } from '../db'
+
+export type ExerciseKind = 'pesi' | 'corpo libero' | 'cardio'
+
+export interface Exercise extends Base {
+  name: string
+  muscle: string
+  kind: ExerciseKind
+  equipment?: string
+  notes?: string
+}
+
+export interface TemplateExercise {
+  id: string
+  exerciseId: string
+  sets: number
+  reps: string // "10", "8-10", "30s"
+  kg: number | null
+  restSec: number
+  notes?: string
+}
+
+/** A training card ("scheda"), e.g. A / B / C */
+export interface WorkoutTemplate extends Base {
+  name: string
+  order: number
+  exercises: TemplateExercise[]
+  archived?: boolean
+}
+
+export interface SetLog {
+  id: string
+  exerciseId: string
+  reps: number | null
+  kg: number | null
+  done: boolean
+}
+
+export interface WorkoutSession extends Base {
+  date: string // YYYY-MM-DD
+  startAt: string
+  endAt?: string | null
+  templateId?: string | null
+  sets: SetLog[]
+  source: 'app' | 'watch'
+  kind: string // "Scheda A", "corsa", ...
+  durationMin?: number
+  notes?: string
+  externalId?: string
+}
+
+/** Daily data from the watch (Health Connect). id = YYYY-MM-DD */
+export interface HealthDay extends Base {
+  steps?: number
+  sleepMin?: number
+  sleepStart?: string
+  sleepEnd?: string
+}
