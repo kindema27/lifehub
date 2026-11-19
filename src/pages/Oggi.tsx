@@ -25,7 +25,7 @@ function MealsToday() {
         <ul className="space-y-2">
           {slots.map((s) => (
             <li key={s.meal} className="text-[15px]">
-              <span className="mr-2 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--color-nutrizione)' }}>{mealLabel(s.meal)}</span>
+              <span className="mr-2 text-xs font-semibold" style={{ color: 'var(--color-nutrizione)' }}>{mealLabel(s.meal)}</span>
               {summary(optionById(data.plan, s.optionId), s.picks)}
             </li>
           ))}

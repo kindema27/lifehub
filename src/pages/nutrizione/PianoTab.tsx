@@ -44,7 +44,7 @@ function OptionEditor({ o, onChange, onRemove }: { o: PlanOption; onChange: (o: 
           <div key={it.id} className="rounded-lg bg-paper p-2">
             {it.choices.map((c, ci) => (
               <div key={ci}>
-                {ci > 0 && <div className="py-0.5 pl-1 text-[11px] uppercase tracking-wide text-muted">oppure</div>}
+                {ci > 0 && <div className="py-0.5 pl-1 text-[11px] text-muted">oppure</div>}
                 <ChoiceRow
                   c={c}
                   onChange={(nc) => { const n = clone(o); n.items[ii].choices[ci] = nc; onChange(n) }}
@@ -177,7 +177,7 @@ export default function PianoTab({ plan }: { plan: Plan }) {
 
   return (
     <>
-      <Card title="Piano attivo" right={!saved ? <span className="text-xs font-medium" style={{ color: '#c8553d' }}>modifiche non salvate</span> : undefined}>
+      <Card title="Piano attivo" right={!saved ? <span className="text-xs font-medium" style={{ color: '#c83e5d' }}>modifiche non salvate</span> : undefined}>
         <input className={inputCls + ' font-semibold'} value={draft.name} onChange={(e) => change({ ...draft, name: e.target.value })} />
         {draft.notes && <p className="mt-2 text-xs text-muted">{draft.notes}</p>}
 

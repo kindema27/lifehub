@@ -11,10 +11,10 @@ export function MealCard({ slot, plan, weekId, compact = false }: { slot: MenuSl
   const options = slotOptions(plan, slot)
 
   return (
-    <div className="rounded-xl border border-line bg-white p-3">
+    <div className="rounded-[14px] bg-paper/60 p-3 ring-1 ring-line">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: NHEX }}>
+          <div className="text-xs font-semibold" style={{ color: NHEX }}>
             {mealLabel(slot.meal)}
             {option && options.length > 1 && <span className="ml-1 font-normal normal-case text-muted">· {option.label}</span>}
             {slot.locked && <span className="ml-1 font-normal normal-case text-muted">· bloccato</span>}
@@ -33,7 +33,7 @@ export function MealCard({ slot, plan, weekId, compact = false }: { slot: MenuSl
                             key={ci}
                             onClick={() => updateSlot(weekId, slot.date, slot.meal, { picks: { ...slot.picks, [item.id]: ci } })}
                             className="rounded-full border px-2 py-0.5 text-sm"
-                            style={ci === idx ? { background: NHEX, borderColor: NHEX, color: '#fff' } : { borderColor: 'var(--color-line)', color: '#6f6b63' }}
+                            style={ci === idx ? { background: NHEX, borderColor: NHEX, color: '#fff' } : { borderColor: 'var(--color-line)', color: '#5e6b7a' }}
                           >
                             {choiceText(c)}
                           </button>
@@ -62,7 +62,7 @@ export function MealCard({ slot, plan, weekId, compact = false }: { slot: MenuSl
                   key={o.id}
                   onClick={() => updateSlot(weekId, slot.date, slot.meal, { optionId: o.id, picks: {} })}
                   className="block w-full rounded-lg border px-3 py-2 text-left text-sm"
-                  style={o.id === slot.optionId ? { borderColor: NHEX, background: '#5f8f4512' } : { borderColor: 'var(--color-line)' }}
+                  style={o.id === slot.optionId ? { borderColor: NHEX, background: '#3e8e5a12' } : { borderColor: 'var(--color-line)' }}
                 >
                   <b>{o.label}</b> <span className="text-muted">— {summary(o, {})}</span>
                 </button>

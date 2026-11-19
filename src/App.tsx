@@ -13,27 +13,27 @@ import { createChannels, isNative, registerWaterActions } from './lib/notify'
 import { getSetting } from './settings'
 
 const NAV = [
-  { to: '/', label: 'Oggi', icon: 'oggi' as const, color: 'var(--color-ink)' },
+  { to: '/', label: 'Oggi', icon: 'oggi' as const, color: '#46566a' },
   { to: '/nutrizione', label: 'Cibo', icon: 'cibo' as const, color: 'var(--color-nutrizione)' },
   { to: '/corpo', label: 'Corpo', icon: 'corpo' as const, color: 'var(--color-corpo)' },
   { to: '/acqua', label: 'Acqua', icon: 'acqua' as const, color: 'var(--color-acqua)' },
-  { to: '/aree', label: 'Aree', icon: 'aree' as const, color: 'var(--color-ink)' },
+  { to: '/aree', label: 'Aree', icon: 'aree' as const, color: '#46566a' },
 ]
 
 function BottomNav() {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 backdrop-blur" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-      <div className="mx-auto grid max-w-xl grid-cols-5">
+    <nav className="fixed inset-x-0 bottom-0 z-20 px-3" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 10px)' }}>
+      <div className="mx-auto grid max-w-xl grid-cols-5 rounded-[22px] bg-ink/95 p-1.5 shadow-[0_8px_24px_rgba(24,34,47,0.28)] backdrop-blur">
         {NAV.map((n) => (
-          <NavLink
-            key={n.to}
-            to={n.to}
-            end={n.to === '/'}
-            className="flex flex-col items-center gap-0.5 py-2 text-[11px]"
-            style={({ isActive }) => ({ color: isActive ? n.color : '#9b968c' })}
-          >
-            <Icon name={n.icon} />
-            {n.label}
+          <NavLink key={n.to} to={n.to} end={n.to === '/'} className="flex flex-col items-center gap-0.5 rounded-[16px] py-1.5 text-[11px] font-medium transition">
+            {({ isActive }) => (
+              <>
+                <span className="flex h-8 w-12 items-center justify-center rounded-full transition" style={{ background: isActive ? n.color : 'transparent', color: isActive ? '#fff' : 'rgba(255,255,255,0.6)' }}>
+                  <Icon name={n.icon} size={21} />
+                </span>
+                <span style={{ color: isActive ? '#fff' : 'rgba(255,255,255,0.55)' }}>{n.label}</span>
+              </>
+            )}
           </NavLink>
         ))}
       </div>
@@ -65,7 +65,7 @@ export default function App() {
 
   return (
     <HashRouter>
-      <main style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+      <main>
         <Routes>
           <Route path="/" element={<Oggi />} />
           <Route path="/nutrizione" element={<Nutrizione />} />

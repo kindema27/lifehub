@@ -1,25 +1,31 @@
 import type { ReactNode } from 'react'
 
-export function Page({ title, subtitle, accent, children, action }: {
+export function Page({ title, subtitle, accent, children, action, band }: {
   title: string
   subtitle?: string
   accent?: string
   children: ReactNode
   action?: ReactNode
+  band?: ReactNode
 }) {
+  const color = accent ?? 'var(--color-ink)'
   return (
-    <div className="mx-auto max-w-xl px-4 pb-28 pt-6">
-      <header className="mb-5 flex items-end justify-between gap-3">
-        <div>
-          {subtitle && <div className="text-sm text-muted">{subtitle}</div>}
-          <h1 className="text-[28px] font-semibold leading-tight tracking-tight">
-            {accent && <span className="mr-2 inline-block h-3 w-3 rounded-full align-middle" style={{ background: accent }} />}
-            {title}
-          </h1>
+    <div className="min-h-screen">
+      <header className="text-white" style={{ background: color, paddingTop: 'calc(env(safe-area-inset-top) + 18px)' }}>
+        <div className="mx-auto max-w-xl px-5 pb-10">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              {subtitle && <div className="text-[15px] text-white/75 first-letter:uppercase">{subtitle}</div>}
+              <h1 className="display mt-0.5 text-[34px] font-bold leading-[1.05]">{title}</h1>
+            </div>
+            {action && <div className="shrink-0 pt-1 text-white">{action}</div>}
+          </div>
+          {band && <div className="mt-4">{band}</div>}
         </div>
-        {action}
       </header>
-      <div className="space-y-4">{children}</div>
+      <div className="relative -mt-6 rounded-t-[28px] bg-paper">
+        <div className="mx-auto max-w-xl space-y-4 px-4 pb-32 pt-5">{children}</div>
+      </div>
     </div>
   )
 }
@@ -31,10 +37,10 @@ export function Card({ title, children, right, className = '' }: {
   className?: string
 }) {
   return (
-    <section className={`rounded-2xl border border-line bg-card p-4 ${className}`}>
+    <section className={`rounded-[20px] bg-card p-4 shadow-[0_1px_2px_rgba(24,34,47,0.06)] ring-1 ring-line/70 ${className}`}>
       {(title || right) && (
         <div className="mb-3 flex items-center justify-between gap-2">
-          {title && <h2 className="text-[15px] font-semibold">{title}</h2>}
+          {title && <h2 className="display text-[17px] font-semibold">{title}</h2>}
           {right}
         </div>
       )}
@@ -52,7 +58,7 @@ export function Button({ children, onClick, variant = 'primary', color, type = '
   disabled?: boolean
   className?: string
 }) {
-  const base = 'inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[15px] font-medium transition active:scale-[0.97] disabled:opacity-40'
+  const base = 'inline-flex items-center justify-center gap-1.5 rounded-[14px] px-4 py-2.5 text-[15px] font-semibold transition active:scale-[0.97] disabled:opacity-40'
   const styles =
     variant === 'primary'
       ? { background: color ?? 'var(--color-ink)', color: '#fff' }
@@ -97,8 +103,8 @@ export function Stat({ label, value, unit, hint, color }: {
 }) {
   return (
     <div>
-      <div className="text-xs uppercase tracking-wide text-muted">{label}</div>
-      <div className="num mt-0.5 text-2xl font-semibold" style={color ? { color } : undefined}>
+      <div className="text-[13px] font-medium text-muted">{label}</div>
+      <div className="display num mt-0.5 text-[26px] font-semibold leading-tight" style={color ? { color } : undefined}>
         {value}
         {unit && <span className="ml-1 text-sm font-normal text-muted">{unit}</span>}
       </div>
@@ -151,10 +157,10 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export const inputCls =
-  'w-full rounded-xl border border-line bg-white px-3 py-2.5 text-[16px] outline-none focus:border-ink num'
+  'w-full rounded-[12px] border border-line bg-white px-3 py-2.5 text-[16px] outline-none transition focus:border-ink num'
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-xl bg-paper px-3 py-4 text-center text-sm text-muted">{children}</div>
+  return <div className="rounded-[12px] bg-paper px-3 py-4 text-center text-sm text-muted">{children}</div>
 }
 
 export const fmtKg = (n: number | null | undefined, d = 1) =>

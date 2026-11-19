@@ -12,13 +12,13 @@ export default function Aree() {
               <div className="mb-3 h-1.5 w-10 rounded-full" style={{ background: a.color }} />
               <div className="font-semibold">{a.label}</div>
               <div className="mt-1 text-xs text-muted">{a.subs.join(' · ')}</div>
-              <div className="mt-3 text-xs font-medium" style={{ color: a.route ? a.color : '#9b968c' }}>
+              <div className="mt-3 text-xs font-medium" style={{ color: a.route ? a.color : '#8a96a5' }}>
                 {a.route ? 'Attiva' : `Fase ${a.phase}`}
               </div>
             </>
           )
           return a.route ? (
-            <Link key={a.key} to={a.route} className="rounded-2xl border border-line bg-card p-4 active:scale-[0.98]">{body}</Link>
+            <Link key={a.key} to={a.route} className="rounded-[20px] bg-card shadow-[0_1px_2px_rgba(24,34,47,0.06)] ring-1 ring-line/70 p-4 active:scale-[0.98]">{body}</Link>
           ) : (
             <div key={a.key} className="rounded-2xl border border-dashed border-line p-4 opacity-80">{body}</div>
           )

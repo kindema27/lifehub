@@ -6,6 +6,7 @@ import { currentUserEmail, sendCode, signOut, syncNow, verifyCode } from '../lib
 import { setSetting, useSetting } from '../settings'
 import { Button, Card, Field, Page, inputCls } from '../ui'
 import { ProfileForm } from './Corpo'
+import { seedDemo } from '../demo'
 
 function NumberField({ label, value, onSave, hint }: { label: string; value: number; onSave: (n: number) => void; hint?: string }) {
   return (
@@ -200,6 +201,10 @@ export default function Impostazioni() {
       </Card>
       <WaterSettingsCard />
       <BackupCard />
+      <Card title="Dati di esempio">
+        <p className="mb-3 text-sm text-muted">Riempie le aree vuote con dati finti per provare l'app. Non tocca i dati che hai già inserito.</p>
+        <Button variant="soft" onClick={() => seedDemo()}>Carica dati di esempio</Button>
+      </Card>
       <SyncCard />
       <p className="px-1 text-center text-xs text-muted">Life Hub · v0.2 (fase 2) · calcoli indicativi, non sostituiscono il parere medico</p>
     </Page>

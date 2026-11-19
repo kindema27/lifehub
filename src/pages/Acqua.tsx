@@ -6,7 +6,7 @@ import { useSetting } from '../settings'
 import { Button, Card, Chip, Empty, Page, Ring, fmtDate, fmtL, fmtTime } from '../ui'
 
 const C = 'var(--color-acqua)'
-const HEX = '#2e86ab'
+const HEX = '#2878c8'
 
 export function WaterQuick({ compact = false }: { compact?: boolean }) {
   const water = useSetting('water')
@@ -93,7 +93,7 @@ export default function Acqua() {
           ))}
         </div>
         <label className="mb-3 flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={meta.hot} onChange={(e) => setDayMeta({ hot: e.target.checked }, day)} className="h-4 w-4 accent-[#2e86ab]" />
+          <input type="checkbox" checked={meta.hot} onChange={(e) => setDayMeta({ hot: e.target.checked }, day)} className="h-4 w-4 accent-[#2878c8]" />
           Giornata calda
         </label>
         {goal && (

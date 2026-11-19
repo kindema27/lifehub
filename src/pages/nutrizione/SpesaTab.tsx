@@ -67,15 +67,15 @@ export default function SpesaTab() {
         <Empty>Niente da comprare.</Empty>
       ) : (
         Object.entries(groups).map(([aisle, rows]) => (
-          <section key={aisle} className="rounded-2xl border border-line bg-card px-4 py-2">
-            <h3 className="py-1 text-xs font-semibold uppercase tracking-wide text-muted">{aisle}</h3>
+          <section key={aisle} className="rounded-[20px] bg-card shadow-[0_1px_2px_rgba(24,34,47,0.06)] ring-1 ring-line/70 px-4 py-2">
+            <h3 className="py-1 text-xs font-semibold text-muted">{aisle}</h3>
             <ul>
               {rows.map((i) => (
                 <li key={i.key} className="flex items-center gap-3 border-t border-line py-2.5 first:border-t-0">
                   <button
                     onClick={() => toggleItem(week, i.key)}
                     className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2"
-                    style={i.checked ? { background: NHEX, borderColor: NHEX } : { borderColor: '#cfc8ba' }}
+                    style={i.checked ? { background: NHEX, borderColor: NHEX } : { borderColor: '#c5cdd8' }}
                     aria-label={i.checked ? 'Togli spunta' : 'Spunta'}
                   >
                     {i.checked && <svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 12l5 5L19 7" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></svg>}
