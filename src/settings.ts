@@ -1,0 +1,75 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from './db'
+
+export type Sex = 'M' | 'F'
+
+export interface Profile {
+  name: string
+  heightCm: number | null
+  birthDate: string | null
+  sex: Sex | null
+}
+
+export interface DrinkType {
+  key: string
+  label: string
+  coef: number
+}
+
+export interface WaterSettings {
+  mlPerKg: number
+  perTrainingHourMl: number
+  hotExtraMl: number
+  start: string // HH:MM
+  end: string // HH:MM
+  dose: number
+  doses: number[]
+  remindersOn: boolean
+  drinks: DrinkType[]
+}
+
+export interface SyncSettings {
+  url: string
+  anonKey: string
+  lastPull: number
+  lastPush: number
+}
+
+export const DEFAULTS = {
+  profile: { name: '', heightCm: null, birthDate: null, sex: null } as Profile,
+  water: {
+    mlPerKg: 35,
+    perTrainingHourMl: 500,
+    hotExtraMl: 500,
+    start: '09:00',
+    end: '23:00',
+    dose: 150,
+    doses: [150, 250, 500],
+    remindersOn: true,
+    drinks: [
+      { key: 'acqua', label: 'Acqua', coef: 1 },
+      { key: 'te', label: 'Tè', coef: 1 },
+      { key: 'caffe', label: 'Caffè', coef: 0.8 },
+      { key: 'latte', label: 'Latte', coef: 1 },
+    ],
+  } as WaterSettings,
+  sync: { url: '', anonKey: '', lastPull: 0, lastPush: 0 } as SyncSettings,
+}
+
+export type SettingKey = keyof typeof DEFAULTS
+type SettingValue<K extends SettingKey> = (typeof DEFAULTS)[K]
+
+export async function getSetting<K extends SettingKey>(key: K): Promise<SettingValue<K>> {
+  const row = await db.settings.get(key)
+  return { ...DEFAULTS[key], ...((row?.value as object) ?? {}) } as SettingValue<K>
+}
+
+export async function setSetting<K extends SettingKey>(key: K, patch: Partial<SettingValue<K>>) {
+  const current = await getSetting(key)
+  await db.settings.put({ id: key, value: { ...current, ...patch }, updatedAt: Date.now() })
+}
+
+export function useSetting<K extends SettingKey>(key: K): SettingValue<K> {
+  const row = useLiveQuery(() => db.settings.get(key), [key])
+  return { ...DEFAULTS[key], ...((row?.value as object) ?? {}) } as SettingValue<K>
+}

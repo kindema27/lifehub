@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f6f4ef;
+  --color-card: #ffffff;
+  --color-ink: #1c1b19;
+  --color-muted: #6f6b63;
+  --color-line: #e6e1d7;
+  --color-corpo: #c8553d;
+  --color-acqua: #2e86ab;
+  --color-nutrizione: #5f8f45;
+  --color-allenamento: #d08c00;
+  --color-lavoro: #5b5f97;
+  --color-finanze: #2a9d8f;
+  --color-vita: #a8677a;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
