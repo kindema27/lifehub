@@ -17,8 +17,8 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 | --- | --- | --- |
 | 1 | Fondamenta, Corpo, Idratazione | FATTA (v0.1.0) — da provare sul telefono |
 | 2 | Nutrizione e spesa | FATTA (v0.2.0) — prototipo web pubblicato, da provare |
-| 3 | Allenamento, Lavoro, Google Watch (Health Connect) | da fare |
-| 4 | Finanze e scadenze | da fare |
+| 3 | Allenamento, Lavoro, Google Watch (Health Connect) | FATTA (v0.4.0) — da provare sul telefono |
+| 4 | Finanze e scadenze | FATTA (v0.4.0) — banca da provare con il conto reale |
 | 5 | SHOULD/COULD | da fare |
 
 ## Fase 1 — checklist
@@ -45,14 +45,38 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Piano di esempio per provare (non è un piano medico)
 - [ ] Prova su telefono con il PDF reale del nutrizionista (adattare il parser al suo formato)
 
+## Nuova grafica (v0.4)
+- Font inclusi nell'app: Bricolage Grotesque (titoli e numeri) + Figtree (testo); palette fredda (#eef1f5 / #18222f)
+- Testata a tutta larghezza nel colore dell'area con foglio sovrapposto; barra in basso a pillola scura
+- Barra: Oggi · Cibo · Palestra · Lavoro · Altro (Corpo, Acqua, Finanze, Vita e casa, Impostazioni da "Altro" e dalla home)
+- Home nuova: riepilogo del giorno nella testata, pasti, acqua, allenamento, lavoro, peso, spese del mese, scadenze
+
+## Fase 3 — checklist
+- [x] DB v3: exercises, templates, sessions, healthDays, tasks, workLogs (+ tabelle fase 4)
+- [x] GYM-01/02 schede con esercizi, serie, ripetizioni, carico, recupero; libreria di 30 esercizi
+- [x] GYM-03 sessione live: carichi precompilati, timer di recupero con notifica, aggiungi serie/esercizi
+- [x] GYM-04/05 presenze (heatmap 18 settimane), serie di settimane, obiettivo settimanale
+- [x] GYM-06/07 progressi con massimale stimato (Epley), record, suggerimento +kg quando chiudi tutte le serie
+- [x] GYM-10 / X-08 Health Connect (@capgo/capacitor-health): passi, sonno, allenamenti del watch → sessioni; minSdk 26
+- [x] H2O-05 automatico: i minuti di allenamento del giorno (app + watch) alzano l'obiettivo d'acqua
+- [x] WORK-01…04, 06, 07: attività con priorità/tag/scadenza, vista Oggi, settimana lun–ven (sposta con i giorni), riporto automatico, passi, diario
+- [ ] Prova su telefono: permessi Health Connect, dati reali del Google Watch
+
+## Fase 4 — checklist
+- [x] DB v3: accounts, txns, categories, rules, budgets, deadlines; 10 macro-categorie + sottocategorie, 60 regole di partenza
+- [x] FIN-02 import Excel/CSV con riconoscimento colonne (formato Intesa e generici), doppioni saltati
+- [x] FIN-04/05 categorie a due livelli, regole + memoria delle scelte manuali, "applica ai simili", crea regola
+- [x] FIN-06 report mensile per area con confronto sul mese prima; FIN-08 budget con allerta 80%; FIN-09 ricorrenti/abbonamenti
+- [x] FIN-01/03/07 funzione Supabase `supabase/functions/bank` (Enable Banking, modalità ristretta), avviso scadenza consenso
+- [x] X-05 scadenze auto/casa/documenti con ripetizione e notifiche
+- [ ] Prova con il conto Intesa reale (funzione banca non ancora provata dal vivo)
+
 ## Punto di ripresa
-Ultimo passo completato: fase 2 completa (v0.2.0), build ok, 25/25 test verdi, flussi verificati in browser headless.
-Prossimo passo: FASE 3 — Allenamento, Lavoro e Google Watch.
-  1. Schema Dexie v3: exercises, workoutTemplates, workoutSessions (serie dentro la sessione), tasks, workLogs (+ SYNCED_TABLES)
-  2. Allenamento: libreria esercizi, schede A/B/C (GYM-01/02), sessione live con timer recupero e carichi precompilati (GYM-03)
-  3. Presenze heatmap + streak + obiettivo frequenza (GYM-04/05), progressi con 1RM Epley e suggerimento progressione (GYM-06/07)
-  4. Health Connect (plugin Capacitor) per passi, allenamenti e sonno dal Google Watch (GYM-10, X-08); alimenta l'extra acqua (H2O-05) al posto dei chip manuali
-  5. Lavoro: task con giorno/priorità/tag generici, vista lun–ven, riporto automatico, vista Oggi, sottotask, log giornaliero (WORK-01…04, 06, 07)
+Ultimo passo completato: fasi 3 e 4 complete (v0.4.0), 40/40 test verdi, schermate verificate in browser headless.
+Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
+  1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
+  2. Diario pasti e dispensa (NUT-08…10); abitudini (X-04)
+  3. Task ricorrenti e promemoria con orario (WORK-05, WORK-09); misure corporee (BODY-06/07)
 
 ## Note tecniche
 - Ogni tabella ha id (UUID), updatedAt, deletedAt (soft delete): obbligatorio per backup e sync.
@@ -66,3 +90,5 @@ Prossimo passo: FASE 3 — Allenamento, Lavoro e Google Watch.
 
 - Nutrizione: un piano è un unico record (giorni/pasti/opzioni annidati); il menu salva per ogni pasto optionId + scelta per ogni gruppo di equivalenza (picks).
 - Bundle grande (~1 MB): pdf.js e Tesseract sono caricati solo quando servono.
+- Finanze: i movimenti della banca arrivano nella tabella `records` scritti dalla funzione (ignoreDuplicates, così non sovrascrive le categorie scelte sul telefono) e scendono con la sync; la categorizzazione avviene sul telefono.
+- Dati di esempio: Impostazioni → Carica dati di esempio (riempie solo le aree vuote).

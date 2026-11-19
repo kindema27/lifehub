@@ -317,6 +317,7 @@ export default function Finanze() {
       title="Finanze"
       subtitle={monthLabel(month)}
       accent={FC}
+      action={<button onClick={() => nav('/finanze/conti')} className="rounded-[12px] bg-white/15 px-3 py-2 text-sm font-semibold text-white">Banca e import</button>}
       band={
         <div className="flex gap-8">
           <div>
@@ -330,17 +331,13 @@ export default function Finanze() {
         </div>
       }
     >
-      <div className="-mx-1 overflow-x-auto px-1">
-        <div className="min-w-[440px]">
-          <Tabs value={t} color={FHEX} onChange={(k) => nav(`/finanze/${k}`, { replace: true })}
-            tabs={[{ key: 'mese', label: 'Mese' }, { key: 'movimenti', label: 'Movimenti' }, { key: 'budget', label: 'Budget' }, { key: 'ricorrenti', label: 'Ricorrenti' }, { key: 'conti', label: 'Conti' }]} />
-        </div>
-      </div>
+      <Tabs value={t} color={FHEX} onChange={(k) => nav(`/finanze/${k}`, { replace: true })}
+        tabs={[{ key: 'mese', label: 'Mese' }, { key: 'movimenti', label: 'Movimenti' }, { key: 'budget', label: 'Budget' }, { key: 'ricorrenti', label: 'Ricorrenti' }]} />
       {t === 'mese' && <MeseTab month={month} setMonth={setMonth} />}
       {t === 'movimenti' && <MovimentiTab month={month} />}
       {t === 'budget' && <BudgetTab month={month} />}
       {t === 'ricorrenti' && <AbbonamentiTab />}
-      {t === 'conti' && <ContiTab />}
+      {t === 'conti' && <><button className="text-sm font-semibold" style={{ color: FHEX }} onClick={() => nav('/finanze/mese')}>‹ Torna al mese</button><ContiTab /></>}
     </Page>
   )
 }

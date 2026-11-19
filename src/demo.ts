@@ -68,7 +68,7 @@ async function seedGym(now: number) {
     const wd = new Date(Date.now() - d * DAY_MS).getDay()
     if (![1, 3, 5].includes(wd)) continue
     const tpl = k % 2 === 0 ? A : B
-    const step = Math.floor(k / 2) * 0.5
+    const step = Math.floor(k / 4)
     const date = day(-d)
     const start = new Date(date + 'T18:30:00')
     sessions.push({

@@ -4,7 +4,7 @@ import { Page } from '../ui'
 
 export default function Aree() {
   return (
-    <Page title="Aree" subtitle="Le macroaree di Life Hub" action={<Link to="/impostazioni" className="rounded-xl border border-line bg-white px-3 py-2 text-sm">Impostazioni</Link>}>
+    <Page title="Aree" subtitle="Le macroaree di Life Hub" action={<Link to="/impostazioni" className="rounded-[12px] bg-white/15 px-3 py-2 text-sm font-semibold text-white">Impostazioni</Link>}>
       <div className="grid grid-cols-2 gap-3">
         {AREAS.map((a) => {
           const body = (

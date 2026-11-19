@@ -44,6 +44,7 @@ export const DEFAULT_RULES: [string, string][] = [
   ['stipendio', 'entrate/Stipendio'], ['emolumenti', 'entrate/Stipendio'],
   ['commissioni', 'finanza/Commissioni'], ['canone', 'finanza/Commissioni'], ['imposta di bollo', 'finanza/Tasse'], ['f24', 'finanza/Tasse'],
   ['giroconto', 'trasferimenti/Giroconti'],
+  ['affitto', 'casa/Affitto o mutuo'], ['mutuo', 'casa/Affitto o mutuo'], ['condominio', 'casa/Condominio'],
 ]
 
 // ---------- file import ----------
@@ -258,9 +259,9 @@ export function monthReport(txns: Txn[], cats: Category[], month: string): Month
   const byMacro = [...by.entries()]
     .map(([id, v]) => {
       const c = cats.find((x) => x.id === id)
-      return { id, name: c?.name ?? 'Da categorizzare', color: c?.color, amount: round2(v.amount), prev: round2(v.prev) }
+      return { id, name: c?.name ?? 'Da smistare', color: c?.color, amount: round2(v.amount), prev: round2(v.prev) }
     })
-    .filter((x) => x.amount > 0 || x.prev > 0)
+    .filter((x) => x.amount > 0 || (x.prev > 0 && x.id !== '__none'))
     .sort((a, b) => b.amount - a.amount)
   return { month, income: round2(income), expenses: round2(expenses), byMacro, uncategorized: round2(uncategorized) }
 }

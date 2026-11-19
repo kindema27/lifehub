@@ -288,7 +288,7 @@ function ProgressiTab() {
       <Card title="Record">
         <ul className="divide-y divide-line">
           {records.map(({ e, best }) => (
-            <li key={e.id} className="flex justify-between py-2"><span>{e.name}</span><span className="num font-semibold">{best} kg</span></li>
+            <li key={e.id} className="flex justify-between py-2"><span>{e.name}</span><span className="num font-semibold">{best.toLocaleString('it-IT', { maximumFractionDigits: 1 })} kg</span></li>
           ))}
         </ul>
       </Card>

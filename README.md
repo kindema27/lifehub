@@ -32,6 +32,12 @@ Al primo avvio concedi il permesso per le notifiche: servono per i promemoria de
 Se i promemoria arrivano in ritardo, in Impostazioni Android → App → Life Hub consenti
 "Sveglie e promemoria" e togli l'ottimizzazione della batteria.
 
+## Google Watch (Health Connect)
+Il Google Watch salva passi, allenamenti e sonno in Health Connect tramite l'app Fitbit / Pixel Watch.
+Nell'app: Impostazioni → Google Watch → "Collega Health Connect" e concedi i permessi (passi, esercizio, sonno).
+Health Connect è già presente da Android 14; sulle versioni precedenti si installa dal Play Store.
+Gli allenamenti del watch contano nelle presenze e aggiungono l'acqua extra; quelli che si sovrappongono a una sessione registrata nell'app vengono ignorati.
+
 ## Sincronizzazione con Supabase (facoltativa)
 1. Crea un progetto gratuito su supabase.com, regione UE.
 2. SQL Editor → incolla ed esegui `supabase/schema.sql`.
@@ -39,3 +45,22 @@ Se i promemoria arrivano in ritardo, in Impostazioni Android → App → Life Hu
 4. Nell'app: Impostazioni → Sincronizzazione → URL del progetto e chiave `anon` (Project Settings → API) → email → codice.
 
 I dati restano sempre sul telefono: il cloud è una copia. Il backup JSON (Impostazioni → Backup) funziona anche senza Supabase.
+
+## Collegamento con la banca (Enable Banking, facoltativo)
+Il modo più semplice resta importare l'estratto conto: Finanze → Banca e import → "Scegli il file" (Excel .xlsx o CSV esportato da Intesa Sanpaolo).
+Per l'aggiornamento automatico:
+1. Registrati su enablebanking.com → Control Panel → crea un'applicazione **Production**; come redirect URL metti
+   `https://<PROJECT_REF>.supabase.co/functions/v1/bank/callback`. Scarica la chiave privata (.pem).
+2. Collega il tuo conto Intesa con "Activate by linking accounts": l'app diventa attiva in modalità ristretta (gratuita, solo i tuoi conti).
+3. Nel progetto Supabase: esegui di nuovo `supabase/schema.sql` (aggiunge le tabelle `bank_auth` e `bank_sessions`).
+4. Con la Supabase CLI:
+   ```bash
+   supabase secrets set ENABLEBANKING_APP_ID=<id-app> ENABLEBANKING_PRIVATE_KEY="$(cat chiave.pem)"
+   supabase functions deploy bank --no-verify-jwt
+   ```
+5. Nell'app (con la sincronizzazione attiva): Finanze → Banca e import → "Collega la banca", accedi a Intesa e torna nell'app → "Aggiorna".
+6. Facoltativo: aggiornamento giornaliero automatico con il blocco `cron.schedule` commentato in fondo a `schema.sql`.
+
+L'accesso dura fino a 180 giorni (dipende dalla banca); l'app avvisa quando sta per scadere.
+Usa o il collegamento o l'import da file per lo stesso conto: i due metodi riconoscono i doppioni in modo diverso.
+La funzione è scritta seguendo la documentazione di Enable Banking ma non è stata provata con un conto reale: al primo collegamento controlla che i movimenti arrivino corretti.
