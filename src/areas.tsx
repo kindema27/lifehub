@@ -14,8 +14,8 @@ export const AREAS: Area[] = [
   { key: 'corpo', label: 'Corpo e peso', color: 'var(--color-corpo)', phase: 1, route: '/corpo', subs: ['Pesate', 'BMI', 'Trend', 'Variazioni'] },
   { key: 'acqua', label: 'Idratazione', color: 'var(--color-acqua)', phase: 1, route: '/acqua', subs: ['Obiettivo', 'Registro', 'Promemoria'] },
   { key: 'lavoro', label: 'Lavoro', color: 'var(--color-lavoro)', phase: 3, route: '/lavoro', subs: ['Attività', 'Settimana', 'Diario'] },
-  { key: 'finanze', label: 'Finanze', color: 'var(--color-finanze)', phase: 4, subs: ['Banca', 'Categorie', 'Budget', 'Abbonamenti'] },
-  { key: 'vita', label: 'Vita e casa', color: 'var(--color-vita)', phase: 4, subs: ['Scadenze casa e auto', 'Abitudini'] },
+  { key: 'finanze', label: 'Finanze', color: 'var(--color-finanze)', phase: 4, route: '/finanze', subs: ['Banca', 'Categorie', 'Budget', 'Ricorrenti'] },
+  { key: 'vita', label: 'Vita e casa', color: 'var(--color-vita)', phase: 4, route: '/vita', subs: ['Scadenze di auto, casa e documenti'] },
 ]
 
 type IconName = 'oggi' | 'corpo' | 'acqua' | 'aree' | 'impostazioni' | 'cibo' | 'palestra' | 'lavoro' | 'finanze' | 'vita'

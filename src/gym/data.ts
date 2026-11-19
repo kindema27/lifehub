@@ -137,7 +137,7 @@ export async function scheduleRest(seconds: number) {
   if (!isNative()) return
   await LocalNotifications.cancel({ notifications: [{ id: REST_ID }] })
   await LocalNotifications.schedule({
-    notifications: [{ id: REST_ID, title: 'Recupero finito', body: 'Prossima serie!', schedule: { at: new Date(Date.now() + seconds * 1000), allowWhileIdle: true }, channelId: 'water' }],
+    notifications: [{ id: REST_ID, title: 'Recupero finito', body: 'Prossima serie!', schedule: { at: new Date(Date.now() + seconds * 1000), allowWhileIdle: true }, channelId: 'promemoria' }],
   })
 }
 export async function cancelRest() {

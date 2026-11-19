@@ -25,3 +25,36 @@ create policy "own rows select" on public.records for select using (auth.uid() =
 create policy "own rows insert" on public.records for insert with check (auth.uid() = user_id);
 create policy "own rows update" on public.records for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "own rows delete" on public.records for delete using (auth.uid() = user_id);
+
+-- ---------------------------------------------------------------------------
+-- Phase 4: bank connection (Enable Banking). Only the Edge Function (service role)
+-- touches these tables: RLS on, no policies = no access from the app.
+
+create table if not exists public.bank_auth (
+  state      text primary key,
+  user_id    uuid not null references auth.users (id) on delete cascade,
+  bank_name  text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.bank_sessions (
+  user_id     uuid primary key references auth.users (id) on delete cascade,
+  session_id  text not null,
+  valid_until timestamptz,
+  accounts    jsonb not null default '[]',
+  bank_name   text,
+  last_sync   timestamptz
+);
+
+alter table public.bank_auth enable row level security;
+alter table public.bank_sessions enable row level security;
+
+-- Optional: daily bank sync at 06:30 UTC (needs the pg_cron and pg_net extensions enabled).
+-- Replace <PROJECT_REF> and <SERVICE_ROLE_KEY>.
+-- select cron.schedule('lifehub-bank-sync', '30 6 * * *', $$
+--   select net.http_post(
+--     url := 'https://<PROJECT_REF>.supabase.co/functions/v1/bank/sync',
+--     headers := '{"Authorization": "Bearer <SERVICE_ROLE_KEY>", "Content-Type": "application/json"}'::jsonb,
+--     body := '{"all": true}'::jsonb
+--   );
+-- $$);

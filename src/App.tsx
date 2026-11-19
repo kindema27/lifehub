@@ -11,6 +11,9 @@ import Nutrizione from './pages/nutrizione/Nutrizione'
 import Allenamento from './pages/allenamento/Allenamento'
 import Sessione from './pages/allenamento/Sessione'
 import Lavoro from './pages/Lavoro'
+import Finanze from './pages/Finanze'
+import Vita from './pages/Vita'
+import { scheduleDeadlineReminders } from './finance/data'
 import { syncHealthIfConnected } from './health'
 import { runCarryOver } from './work/data'
 import { addWater, refreshWaterReminders } from './data'
@@ -54,6 +57,7 @@ export default function App() {
       await registerWaterActions(water.dose, () => void addWater(water.dose))
       await refreshWaterReminders()
       await runCarryOver()
+      await scheduleDeadlineReminders().catch(() => undefined)
       await syncHealthIfConnected().catch(() => undefined)
     })()
     // reschedule when the app comes back to the foreground (new day, new pace)
@@ -86,6 +90,9 @@ export default function App() {
           <Route path="/allenamento/:tab" element={<Allenamento />} />
           <Route path="/lavoro" element={<Lavoro />} />
           <Route path="/lavoro/:tab" element={<Lavoro />} />
+          <Route path="/finanze" element={<Finanze />} />
+          <Route path="/finanze/:tab" element={<Finanze />} />
+          <Route path="/vita" element={<Vita />} />
           <Route path="/corpo" element={<Corpo />} />
           <Route path="/acqua" element={<Acqua />} />
           <Route path="/aree" element={<Aree />} />

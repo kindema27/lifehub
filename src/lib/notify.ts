@@ -84,6 +84,12 @@ export async function createChannels() {
     description: 'Ricordati di bere durante la giornata',
     importance: 4,
   })
+  await LocalNotifications.createChannel({
+    id: 'promemoria',
+    name: 'Promemoria',
+    description: 'Recupero in palestra, scadenze, attività',
+    importance: 4,
+  })
 }
 
 export async function testNotification() {

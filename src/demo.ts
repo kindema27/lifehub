@@ -3,6 +3,10 @@ import { db, newId } from './db'
 import { DAY_MS } from './lib/calc'
 import { setSetting } from './settings'
 import { loadSamplePlan } from './nutrition/data'
+import { ensureExercises, syncTrainingMinutes } from './gym/data'
+import { ensureAccount, ensureFinanceSeed, recategorizePending, scheduleDeadlineReminders } from './finance/data'
+import { addMonths } from './finance/logic'
+import { dateKey } from './lib/calc'
 
 type Seeder = () => Promise<void>
 const extra: Seeder[] = []
@@ -34,6 +38,9 @@ export async function seedDemo() {
     await db.waterLogs.bulkPut(rows)
   }
   if ((await db.plans.count()) === 0) await loadSamplePlan()
+  await seedGym(now)
+  await seedWork(now)
+  await seedFinance(now)
   for (const s of extra) await s()
 }
 
@@ -43,3 +50,93 @@ declare global {
   }
 }
 if (typeof window !== 'undefined') window.__seedDemo = seedDemo
+
+const day = (offset: number) => dateKey(new Date(Date.now() + offset * DAY_MS))
+
+async function seedGym(now: number) {
+  await ensureExercises()
+  if ((await db.templates.count()) > 0) return
+  const ex = await db.exercises.toArray()
+  const id = (n: string) => ex.find((e) => e.name === n)!.id
+  const te = (n: string, sets: number, reps: string, kg: number | null) => ({ id: newId(), exerciseId: id(n), sets, reps, kg, restSec: 90 })
+  const A = { id: newId(), name: 'Scheda A', order: 0, updatedAt: now, exercises: [te('Panca piana', 4, '8-10', 60), te('Lat machine', 3, '10', 50), te('Military press', 3, '8-10', 32.5), te('Curl con manubri', 3, '12', 12)] }
+  const B = { id: newId(), name: 'Scheda B', order: 1, updatedAt: now, exercises: [te('Squat', 4, '8', 80), te('Stacco rumeno', 3, '10', 70), te('Leg press', 3, '12', 140), te('Calf raise', 3, '15', 60)] }
+  await db.templates.bulkPut([A, B])
+  const sessions = []
+  let k = 0
+  for (let d = 34; d >= 1; d--) {
+    const wd = new Date(Date.now() - d * DAY_MS).getDay()
+    if (![1, 3, 5].includes(wd)) continue
+    const tpl = k % 2 === 0 ? A : B
+    const step = Math.floor(k / 2) * 0.5
+    const date = day(-d)
+    const start = new Date(date + 'T18:30:00')
+    sessions.push({
+      id: newId(), date, startAt: start.toISOString(), endAt: new Date(start.getTime() + 65 * 60000).toISOString(), templateId: tpl.id, source: 'app' as const, kind: tpl.name, durationMin: 65, updatedAt: now,
+      sets: tpl.exercises.flatMap((e) => Array.from({ length: e.sets }, (_, i) => ({ id: newId(), exerciseId: e.exerciseId, reps: Number(e.reps.split('-').pop()) - (i === e.sets - 1 ? 1 : 0), kg: (e.kg ?? 0) + step * 2.5, done: true }))),
+    })
+    k++
+  }
+  sessions.push({ id: newId(), date: day(-2), startAt: new Date(day(-2) + 'T08:00:00').toISOString(), endAt: new Date(day(-2) + 'T08:35:00').toISOString(), source: 'watch' as const, kind: 'Corsa', durationMin: 35, sets: [], externalId: 'demo-run', updatedAt: now })
+  await db.sessions.bulkPut(sessions)
+  for (const s of sessions) await syncTrainingMinutes(s.date)
+  await db.healthDays.put({ id: dateKey(), steps: 6240, sleepMin: 442, updatedAt: now })
+}
+
+async function seedWork(now: number) {
+  if ((await db.tasks.count()) > 0) return
+  const t = (title: string, dayOff: number | null, priority: 1 | 2 | 3, tag: string, extra = {}) => ({ id: newId(), title, day: dayOff == null ? null : day(dayOff), priority, tag, done: false, subtasks: [], postponed: 0, updatedAt: now, ...extra })
+  await db.tasks.bulkPut([
+    t('Preparare la demo del modulo questionari', 0, 1, 'Cliente A', { subtasks: [{ id: newId(), title: 'Dati di test', done: true }, { id: newId(), title: 'Script della demo', done: false }, { id: newId(), title: 'Prova generale', done: false }], due: day(1) }),
+    t('Correggere la regola sul punteggio', 0, 1, 'Cliente A', { postponed: 1 }),
+    t('Rispondere alle mail del team', 0, 3, 'Interno'),
+    t('Aggiornare il documento di rilascio', 0, 2, 'Cliente B'),
+    t('Call di allineamento settimanale', 1, 2, 'Interno'),
+    t('Revisione update set prima del rilascio', 2, 1, 'Cliente B'),
+    t('Studiare la nuova versione della piattaforma', null, 3, 'Formazione'),
+  ])
+  await db.workLogs.bulkPut([
+    { id: newId(), date: day(-1), text: 'Analisi requisiti e stima del modulo questionari', tag: 'Cliente A', updatedAt: now },
+    { id: newId(), date: day(-1), text: 'Supporto al test di integrazione', tag: 'Cliente B', updatedAt: now },
+  ])
+}
+
+async function seedFinance(now: number) {
+  await ensureFinanceSeed()
+  if ((await db.txns.count()) > 0) return
+  const acc = await ensureAccount('Intesa Sanpaolo')
+  const rows: { date: string; amount: number; description: string }[] = []
+  const today = new Date()
+  for (let m = 3; m >= 0; m--) {
+    const base = addMonths(dateKey(new Date(today.getFullYear(), today.getMonth(), 1)), -m)
+    const at = (d: number) => base.slice(0, 8) + String(d).padStart(2, '0')
+    rows.push({ date: at(1), amount: -750, description: 'Bonifico Affitto appartamento' })
+    rows.push({ date: at(3), amount: -10.99, description: 'Pagamento carta SPOTIFY' })
+    rows.push({ date: at(5), amount: -39, description: 'Addebito SDD PALESTRA MCFIT' })
+    rows.push({ date: at(15), amount: -12.99, description: 'Pagamento carta NETFLIX.COM' })
+    rows.push({ date: at(18), amount: -29.9, description: 'Addebito SDD FASTWEB SPA' })
+    rows.push({ date: at(27), amount: 2150, description: 'Bonifico in entrata STIPENDIO' })
+    for (const d of [4, 11, 18, 25]) rows.push({ date: at(d), amount: -(52 + ((d * 7 + m * 3) % 30)), description: 'Pagamento carta ESSELUNGA MILANO' })
+    for (const d of [6, 13, 20]) rows.push({ date: at(d), amount: -(3 + (d % 4)), description: 'Pagamento carta BAR CENTRALE' })
+    rows.push({ date: at(9), amount: -55, description: 'Pagamento carta ENI STATION' })
+    rows.push({ date: at(22), amount: -34.5, description: 'Pagamento carta TRATTORIA DA GINO' })
+    if (m % 2 === 0) rows.push({ date: at(12), amount: -86.4, description: 'Addebito SDD ENEL ENERGIA' })
+  }
+  const todayKey = dateKey()
+  const list = rows.filter((r) => r.date <= todayKey)
+  await db.txns.bulkPut(list.map((r, i) => ({ id: newId(), accountId: acc.id, ...r, categoryId: null, categorizedBy: null, source: 'file' as const, hash: `demo-${i}`, updatedAt: now })))
+  await recategorizePending()
+  await db.budgets.bulkPut([
+    { id: 'alimentari', categoryId: 'alimentari', monthly: 300, updatedAt: now },
+    { id: 'ristoranti', categoryId: 'ristoranti', monthly: 120, updatedAt: now },
+  ])
+  if ((await db.deadlines.count()) === 0) {
+    await db.deadlines.bulkPut([
+      { id: newId(), title: 'Bollo auto', kind: 'auto', due: day(9), repeatMonths: 12, remindDays: 14, amount: 210, updatedAt: now },
+      { id: newId(), title: 'Assicurazione auto', kind: 'auto', due: day(41), repeatMonths: 12, remindDays: 21, amount: 480, updatedAt: now },
+      { id: newId(), title: 'Revisione auto', kind: 'auto', due: day(160), repeatMonths: 24, remindDays: 30, updatedAt: now },
+      { id: newId(), title: 'Carta d’identità', kind: 'documenti', due: day(400), repeatMonths: null, remindDays: 60, updatedAt: now },
+    ])
+    await scheduleDeadlineReminders()
+  }
+}
