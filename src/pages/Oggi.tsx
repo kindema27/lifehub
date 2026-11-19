@@ -11,8 +11,8 @@ import { mealLabel } from '../nutrition/types'
 import { optionById, summary } from './nutrizione/common'
 import { useSessions, useTemplates } from '../gym/data'
 import { weekCount } from '../gym/logic'
-import { toggleTask, useTasks } from '../work/data'
-import { sortTasks } from '../work/logic'
+import { usePlan } from '../work/data'
+import { STATUS_INFO, fmtHM, hm, meetingsOn } from '../work/schedule'
 import { useBudgets, useCategories, useDeadlines, useTxns } from '../finance/data'
 import { budgetStatus, deadlineState, monthReport } from '../finance/logic'
 
@@ -88,21 +88,26 @@ function TrainingToday() {
 }
 
 function WorkToday() {
-  const tasks = useTasks()
+  const { tasks, blocks, planned, meetings } = usePlan()
   const today = dateKey()
-  const list = sortTasks(tasks.filter((t) => t.day === today && !t.done)).slice(0, 4)
   const C = 'var(--color-lavoro)'
+  const items = [
+    ...blocks.filter((b) => b.date === today).map((b) => ({ k: b.taskId + b.start, start: b.start, end: b.end, title: tasks.find((t) => t.id === b.taskId)?.title ?? '', color: STATUS_INFO[planned.get(b.taskId)?.status ?? 'in linea'].color, meeting: false })),
+    ...meetingsOn(today, meetings).map((m) => ({ k: m.id, start: hm(m.start), end: hm(m.start) + m.minutes, title: m.title, color: '#8a96a5', meeting: true })),
+  ].sort((a, b) => a.start - b.start)
+  const late = [...planned.values()].filter((p) => p.status === 'in ritardo' || p.status === 'scaduta').length
   return (
-    <Card title="Lavoro" right={<More to="/lavoro" color={C}>Tutte</More>}>
-      {list.length === 0 ? (
+    <Card title="Lavoro oggi" right={<More to="/lavoro" color={C}>Calendario</More>}>
+      {late > 0 && <p className="mb-2 rounded-[10px] px-3 py-2 text-sm font-medium" style={{ background: '#e2582f14', color: '#c2410c' }}>{late} {late === 1 ? 'attività finirà' : 'attività finiranno'} dopo la scadenza</p>}
+      {items.length === 0 ? (
         <p className="text-sm text-muted">Niente in programma oggi.</p>
       ) : (
-        <ul className="space-y-2">
-          {list.map((t) => (
-            <li key={t.id} className="flex items-center gap-3">
-              <button onClick={() => toggleTask(t)} className="h-5 w-5 shrink-0 rounded-full border-2" style={{ borderColor: t.priority === 1 ? '#c83e5d' : t.priority === 2 ? '#d9780f' : '#8a96a5' }} aria-label="Segna fatto" />
-              <span className="min-w-0 flex-1 truncate text-[15px]">{t.title}</span>
-              {t.tag && <span className="shrink-0 text-xs text-muted">{t.tag}</span>}
+        <ul className="space-y-1.5">
+          {items.slice(0, 6).map((i) => (
+            <li key={i.k} className="flex items-center gap-3 text-[15px]">
+              <span className="num w-[92px] shrink-0 text-sm text-muted">{fmtHM(i.start)}–{fmtHM(i.end)}</span>
+              <span className="h-4 w-1 shrink-0 rounded-full" style={{ background: i.color }} />
+              <span className={`min-w-0 flex-1 truncate ${i.meeting ? 'text-muted' : ''}`}>{i.title}</span>
             </li>
           ))}
         </ul>
@@ -155,8 +160,8 @@ export default function Oggi() {
   const cls = b != null ? bmiClass(b) : null
   const weighedToday = last && new Date(last.at).toDateString() === new Date().toDateString()
   const water = useWaterToday()
-  const tasks = useTasks()
-  const openTasks = tasks.filter((t) => t.day === dateKey() && !t.done).length
+  const plan = usePlan()
+  const openTasks = new Set(plan.blocks.filter((b) => b.date === dateKey()).map((b) => b.taskId)).size
   const pct = water.goal ? Math.round((water.drunk / water.goal.total) * 100) : 0
 
   return (

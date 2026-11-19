@@ -15,7 +15,6 @@ import Finanze from './pages/Finanze'
 import Vita from './pages/Vita'
 import { scheduleDeadlineReminders } from './finance/data'
 import { syncHealthIfConnected } from './health'
-import { runCarryOver } from './work/data'
 import { addWater, refreshWaterReminders } from './data'
 import { createChannels, isNative, registerWaterActions } from './lib/notify'
 import { getSetting } from './settings'
@@ -56,7 +55,6 @@ export default function App() {
       await createChannels()
       await registerWaterActions(water.dose, () => void addWater(water.dose))
       await refreshWaterReminders()
-      await runCarryOver()
       await scheduleDeadlineReminders().catch(() => undefined)
       await syncHealthIfConnected().catch(() => undefined)
     })()
@@ -64,7 +62,6 @@ export default function App() {
     if (isNative()) {
       const sub = CapApp.addListener('resume', () => {
         void refreshWaterReminders()
-        void runCarryOver()
         void syncHealthIfConnected().catch(() => undefined)
       })
       const back = CapApp.addListener('backButton', ({ canGoBack }) => (canGoBack ? window.history.back() : CapApp.exitApp()))

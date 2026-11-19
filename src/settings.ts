@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
+import { DEFAULT_WORK, type WorkSettings } from './work/schedule'
 
 export type Sex = 'M' | 'F'
 
@@ -90,6 +91,7 @@ export const DEFAULTS = {
   gym: { weeklyTarget: 3, incrementKg: 2.5, defaultRestSec: 90 } as GymSettings,
   health: { connected: false, lastSync: 0, stepsGoal: 8000 } as HealthSettings,
   bank: { validUntil: null, lastSync: null, bankName: 'Intesa Sanpaolo' } as BankSettings,
+  work: DEFAULT_WORK as WorkSettings,
 }
 
 export type SettingKey = keyof typeof DEFAULTS

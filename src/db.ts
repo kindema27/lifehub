@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie'
 import type { FoodInfo, Plan, ShoppingList, WeekMenu } from './nutrition/types'
 import type { Exercise, HealthDay, WorkoutSession, WorkoutTemplate } from './gym/types'
-import type { Task, WorkLog } from './work/types'
+import type { Meeting, Task, WorkLog } from './work/types'
 import type { Account, Budget, Category, Deadline, Rule, Txn } from './finance/types'
 
 /** Every synced record carries these fields (soft delete + last-write-wins). */
@@ -49,6 +49,7 @@ export class LifeHubDB extends Dexie {
   healthDays!: Table<HealthDay, string>
   tasks!: Table<Task, string>
   workLogs!: Table<WorkLog, string>
+  meetings!: Table<Meeting, string>
   accounts!: Table<Account, string>
   txns!: Table<Txn, string>
   categories!: Table<Category, string>
@@ -86,6 +87,10 @@ export class LifeHubDB extends Dexie {
       budgets: '&id, updatedAt',
       deadlines: '&id, due, updatedAt',
     })
+    // v4 — work planner: fixed commitments
+    this.version(4).stores({
+      meetings: '&id, date, updatedAt',
+    })
   }
 }
 
@@ -94,7 +99,7 @@ export const db = new LifeHubDB()
 /** Tables included in backup and sync. Add new ones here as phases land. */
 export const SYNCED_TABLES = [
   'settings', 'weights', 'waterLogs', 'dayMeta', 'plans', 'weekMenus', 'shoppingLists', 'foods',
-  'exercises', 'templates', 'sessions', 'healthDays', 'tasks', 'workLogs',
+  'exercises', 'templates', 'sessions', 'healthDays', 'tasks', 'workLogs', 'meetings',
   'accounts', 'txns', 'categories', 'rules', 'budgets', 'deadlines',
 ] as const
 export type SyncedTable = (typeof SYNCED_TABLES)[number]

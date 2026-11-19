@@ -85,19 +85,39 @@ async function seedGym(now: number) {
 
 async function seedWork(now: number) {
   if ((await db.tasks.count()) > 0) return
-  const t = (title: string, dayOff: number | null, priority: 1 | 2 | 3, tag: string, extra = {}) => ({ id: newId(), title, day: dayOff == null ? null : day(dayOff), priority, tag, done: false, subtasks: [], postponed: 0, updatedAt: now, ...extra })
+  const wd = (n: number) => {
+    // n-th working day from today (0 = today)
+    let d = dateKey()
+    let k = 0
+    while (k < n || [0, 6].includes(new Date(d + 'T12:00').getDay())) {
+      d = dateKey(new Date(Date.parse(d + 'T12:00') + DAY_MS))
+      if (![0, 6].includes(new Date(d + 'T12:00').getDay())) k++
+    }
+    return d
+  }
+  const t = (title: string, estimateH: number, due: string | null, priority: 1 | 2 | 3, tag: string, extra = {}) =>
+    ({ id: newId(), title, estimateH, doneH: 0, due, priority, tag, done: false, subtasks: [], updatedAt: now, ...extra })
   await db.tasks.bulkPut([
-    t('Preparare la demo del modulo questionari', 0, 1, 'Cliente A', { subtasks: [{ id: newId(), title: 'Dati di test', done: true }, { id: newId(), title: 'Script della demo', done: false }, { id: newId(), title: 'Prova generale', done: false }], due: day(1) }),
-    t('Correggere la regola sul punteggio', 0, 1, 'Cliente A', { postponed: 1 }),
-    t('Rispondere alle mail del team', 0, 3, 'Interno'),
-    t('Aggiornare il documento di rilascio', 0, 2, 'Cliente B'),
-    t('Call di allineamento settimanale', 1, 2, 'Interno'),
-    t('Revisione update set prima del rilascio', 2, 1, 'Cliente B'),
-    t('Studiare la nuova versione della piattaforma', null, 3, 'Formazione'),
+    t('Preparare la demo del modulo questionari', 6, wd(1), 1, 'Cliente A', { doneH: 2, subtasks: [{ id: newId(), title: 'Dati di test', done: true }, { id: newId(), title: 'Script della demo', done: false }, { id: newId(), title: 'Prova generale', done: false }] }),
+    t('Correggere la regola sul punteggio', 3, wd(1), 1, 'Cliente A'),
+    t('Aggiornare il documento di rilascio', 2, wd(3), 2, 'Cliente B'),
+    t('Revisione update set prima del rilascio', 8, wd(4), 1, 'Cliente B'),
+    t('Rispondere alle mail del team', 1, null, 3, 'Interno'),
+    t('Analisi nuova dashboard', 12, wd(6), 2, 'Cliente A'),
+    t('Studiare la nuova versione della piattaforma', 4, null, 3, 'Formazione'),
+    t('Stima per il nuovo modulo', 2, dateKey(new Date(Date.now() - DAY_MS)), 2, 'Cliente B'),
+    t('Rilascio in test', 3, wd(-0), 1, 'Cliente A', { done: true, doneAt: new Date(now - DAY_MS).toISOString(), doneH: 3 }),
+  ])
+  const mon = (() => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dateKey(d) })()
+  await db.meetings.bulkPut([
+    { id: newId(), title: 'Stand-up', date: mon, start: '09:30', minutes: 30, weekly: true, updatedAt: now },
+    { id: newId(), title: 'Stand-up', date: dateKey(new Date(Date.parse(mon + 'T12:00') + 2 * DAY_MS)), start: '09:30', minutes: 30, weekly: true, updatedAt: now },
+    { id: newId(), title: 'Allineamento cliente', date: dateKey(new Date(Date.parse(mon + 'T12:00') + 3 * DAY_MS)), start: '15:00', minutes: 60, weekly: true, updatedAt: now },
+    { id: newId(), title: 'Review sprint', date: wd(1), start: '11:00', minutes: 90, weekly: false, updatedAt: now },
   ])
   await db.workLogs.bulkPut([
-    { id: newId(), date: day(-1), text: 'Analisi requisiti e stima del modulo questionari', tag: 'Cliente A', updatedAt: now },
-    { id: newId(), date: day(-1), text: 'Supporto al test di integrazione', tag: 'Cliente B', updatedAt: now },
+    { id: newId(), date: dateKey(new Date(now - DAY_MS)), text: 'Analisi requisiti e stima del modulo questionari', tag: 'Cliente A', updatedAt: now },
+    { id: newId(), date: dateKey(new Date(now - DAY_MS)), text: 'Supporto al test di integrazione', tag: 'Cliente B', updatedAt: now },
   ])
 }
 

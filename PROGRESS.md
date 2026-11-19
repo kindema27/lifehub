@@ -71,8 +71,17 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] X-05 scadenze auto/casa/documenti con ripetizione e notifiche
 - [ ] Prova con il conto Intesa reale (funzione banca non ancora provata dal vivo)
 
+## Lavoro v0.5 — pianificatore automatico (richiesta dopo la v0.4)
+- [x] Attività con ore previste, ore fatte, scadenza, "non prima del", priorità, cliente/progetto, passi
+- [x] Impegni fissi (riunioni/call, anche settimanali) che bloccano il calendario; orario di lavoro e pausa configurabili
+- [x] `src/work/schedule.ts`: pianificazione per scadenza più vicina poi priorità, a blocchi da 15 min nelle ore libere; stati fatta / scaduta / in ritardo / a rischio / in linea / senza scadenza (test inclusi)
+- [x] Viste: Calendario stile Teams (settimana o 3 giorni, blocchi colorati per stato, riunioni, linea dell'ora attuale), Gantt 3 settimane (barre per giorno, rombo = scadenza), Attività raggruppate per stato, Diario
+- [x] Scheda attività: "Ho lavorato +0,5/+1/+2 h", segna come finita, fine prevista e margine/ritardo
+- [x] Home: blocchi di lavoro di oggi + avviso sulle attività che finiranno dopo la scadenza
+- Nota: il vecchio campo `day` (v0.4) resta nei dati ma non è più usato
+
 ## Punto di ripresa
-Ultimo passo completato: fasi 3 e 4 complete (v0.4.0), 40/40 test verdi, schermate verificate in browser headless.
+Ultimo passo completato: Lavoro riprogettato con pianificatore automatico (v0.5.0), 45/45 test verdi, schermate verificate.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Diario pasti e dispensa (NUT-08…10); abitudini (X-04)
