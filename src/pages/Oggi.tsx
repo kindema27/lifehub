@@ -3,9 +3,37 @@ import { useMemo } from 'react'
 import { toPoints, useWeights } from '../data'
 import { bmi, bmiClass, change, maAt } from '../lib/calc'
 import { useSetting } from '../settings'
-import { AREAS } from '../areas'
+import { AREAS, Icon } from '../areas'
 import { Card, Page, fmtDate, fmtKg, fmtSigned } from '../ui'
 import { WaterQuick } from './Acqua'
+import { useTodayMeals } from '../nutrition/data'
+import { mealLabel } from '../nutrition/types'
+import { optionById, summary } from './nutrizione/common'
+
+function MealsToday() {
+  const data = useTodayMeals()
+  if (!data) return null
+  const order = ['colazione', 'spuntino', 'pranzo', 'merenda', 'cena']
+  const slots = [...data.slots].sort((a, b) => order.indexOf(a.meal) - order.indexOf(b.meal))
+  return (
+    <Card title="Pasti di oggi" right={<Link to="/nutrizione/oggi" className="text-sm" style={{ color: 'var(--color-nutrizione)' }}>{data.plan ? 'Cambia' : 'Imposta'}</Link>}>
+      {!data.plan ? (
+        <Link to="/nutrizione" className="block rounded-xl bg-paper px-3 py-4 text-center text-sm text-muted">Inserisci il piano nutrizionale</Link>
+      ) : slots.length === 0 ? (
+        <Link to="/nutrizione/oggi" className="block rounded-xl bg-paper px-3 py-4 text-center text-sm text-muted">Crea il menu della settimana</Link>
+      ) : (
+        <ul className="space-y-2">
+          {slots.map((s) => (
+            <li key={s.meal} className="text-[15px]">
+              <span className="mr-2 text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--color-nutrizione)' }}>{mealLabel(s.meal)}</span>
+              {summary(optionById(data.plan, s.optionId), s.picks)}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
 
 function greeting(name: string) {
   const h = new Date().getHours()
@@ -26,7 +54,9 @@ export default function Oggi() {
   const upcoming = AREAS.filter((a) => !a.route)
 
   return (
-    <Page title={greeting(profile.name)} subtitle={fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}>
+    <Page title={greeting(profile.name)} subtitle={fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })} action={<Link to="/impostazioni" aria-label="Impostazioni" className="text-muted"><Icon name="impostazioni" /></Link>}>
+      <MealsToday />
+
       <Card title="Acqua" right={<Link to="/acqua" className="text-sm" style={{ color: 'var(--color-acqua)' }}>Dettagli</Link>}>
         <WaterQuick compact />
       </Card>

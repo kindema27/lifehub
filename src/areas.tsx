@@ -9,7 +9,7 @@ export interface Area {
 }
 
 export const AREAS: Area[] = [
-  { key: 'nutrizione', label: 'Nutrizione', color: 'var(--color-nutrizione)', phase: 2, subs: ['Piano', 'Menu settimanale', 'Lista della spesa', 'Varietà'] },
+  { key: 'nutrizione', label: 'Nutrizione', color: 'var(--color-nutrizione)', phase: 2, route: '/nutrizione', subs: ['Piano', 'Menu settimanale', 'Lista della spesa', 'Varietà'] },
   { key: 'allenamento', label: 'Allenamento', color: 'var(--color-allenamento)', phase: 3, subs: ['Schede', 'Sessione live', 'Presenze', 'Progressi'] },
   { key: 'corpo', label: 'Corpo e peso', color: 'var(--color-corpo)', phase: 1, route: '/corpo', subs: ['Pesate', 'BMI', 'Trend', 'Variazioni'] },
   { key: 'acqua', label: 'Idratazione', color: 'var(--color-acqua)', phase: 1, route: '/acqua', subs: ['Obiettivo', 'Registro', 'Promemoria'] },
@@ -18,7 +18,7 @@ export const AREAS: Area[] = [
   { key: 'vita', label: 'Vita e casa', color: 'var(--color-vita)', phase: 4, subs: ['Scadenze casa e auto', 'Abitudini'] },
 ]
 
-type IconName = 'oggi' | 'corpo' | 'acqua' | 'aree' | 'impostazioni'
+type IconName = 'oggi' | 'corpo' | 'acqua' | 'aree' | 'impostazioni' | 'cibo'
 
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
@@ -29,6 +29,13 @@ export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
           <rect x="3.5" y="5" width="17" height="15" rx="3" />
           <path d="M3.5 10h17M8 3v4M16 3v4" />
           <circle cx="12" cy="15" r="1.6" fill="currentColor" />
+        </g>
+      )}
+      {name === 'cibo' && (
+        <g {...p}>
+          <path d="M5 11h14a7 7 0 0 1-14 0z" />
+          <path d="M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5" />
+          <path d="M8 21h8" />
         </g>
       )}
       {name === 'corpo' && (

@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie'
+import type { FoodInfo, Plan, ShoppingList, WeekMenu } from './nutrition/types'
 
 /** Every synced record carries these fields (soft delete + last-write-wins). */
 export interface Base {
@@ -35,6 +36,10 @@ export class LifeHubDB extends Dexie {
   weights!: Table<WeightEntry, string>
   waterLogs!: Table<WaterLog, string>
   dayMeta!: Table<DayMeta, string>
+  plans!: Table<Plan, string>
+  weekMenus!: Table<WeekMenu, string>
+  shoppingLists!: Table<ShoppingList, string>
+  foods!: Table<FoodInfo, string>
 
   constructor() {
     super('lifehub')
@@ -44,13 +49,20 @@ export class LifeHubDB extends Dexie {
       waterLogs: '&id, at, updatedAt',
       dayMeta: '&id, updatedAt',
     })
+    // v2 — phase 2: nutrition
+    this.version(2).stores({
+      plans: '&id, updatedAt',
+      weekMenus: '&id, updatedAt',
+      shoppingLists: '&id, updatedAt',
+      foods: '&id, updatedAt',
+    })
   }
 }
 
 export const db = new LifeHubDB()
 
 /** Tables included in backup and sync. Add new ones here as phases land. */
-export const SYNCED_TABLES = ['settings', 'weights', 'waterLogs', 'dayMeta'] as const
+export const SYNCED_TABLES = ['settings', 'weights', 'waterLogs', 'dayMeta', 'plans', 'weekMenus', 'shoppingLists', 'foods'] as const
 export type SyncedTable = (typeof SYNCED_TABLES)[number]
 
 export const newId = () =>

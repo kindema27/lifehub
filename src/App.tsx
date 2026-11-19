@@ -7,16 +7,17 @@ import Corpo from './pages/Corpo'
 import Acqua from './pages/Acqua'
 import Aree from './pages/Aree'
 import Impostazioni from './pages/Impostazioni'
+import Nutrizione from './pages/nutrizione/Nutrizione'
 import { addWater, refreshWaterReminders } from './data'
 import { createChannels, isNative, registerWaterActions } from './lib/notify'
 import { getSetting } from './settings'
 
 const NAV = [
   { to: '/', label: 'Oggi', icon: 'oggi' as const, color: 'var(--color-ink)' },
+  { to: '/nutrizione', label: 'Cibo', icon: 'cibo' as const, color: 'var(--color-nutrizione)' },
   { to: '/corpo', label: 'Corpo', icon: 'corpo' as const, color: 'var(--color-corpo)' },
   { to: '/acqua', label: 'Acqua', icon: 'acqua' as const, color: 'var(--color-acqua)' },
   { to: '/aree', label: 'Aree', icon: 'aree' as const, color: 'var(--color-ink)' },
-  { to: '/impostazioni', label: 'Impostazioni', icon: 'impostazioni' as const, color: 'var(--color-ink)' },
 ]
 
 function BottomNav() {
@@ -67,6 +68,8 @@ export default function App() {
       <main style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         <Routes>
           <Route path="/" element={<Oggi />} />
+          <Route path="/nutrizione" element={<Nutrizione />} />
+          <Route path="/nutrizione/:tab" element={<Nutrizione />} />
           <Route path="/corpo" element={<Corpo />} />
           <Route path="/acqua" element={<Acqua />} />
           <Route path="/aree" element={<Aree />} />

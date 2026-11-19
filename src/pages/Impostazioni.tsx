@@ -201,7 +201,7 @@ export default function Impostazioni() {
       <WaterSettingsCard />
       <BackupCard />
       <SyncCard />
-      <p className="px-1 text-center text-xs text-muted">Life Hub · v0.1 (fase 1) · calcoli indicativi, non sostituiscono il parere medico</p>
+      <p className="px-1 text-center text-xs text-muted">Life Hub · v0.2 (fase 2) · calcoli indicativi, non sostituiscono il parere medico</p>
     </Page>
   )
 }

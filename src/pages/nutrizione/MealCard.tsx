@@ -1,0 +1,83 @@
+import { useState } from 'react'
+import { rerollSlot, updateSlot } from '../../nutrition/data'
+import { mealLabel, type MenuSlot, type Plan } from '../../nutrition/types'
+import { Button } from '../../ui'
+import { NC, NHEX, Reasons, choiceText, optionById, pickedLines, slotOptions, summary } from './common'
+
+/** One meal of the menu: shows the picked foods, lets you swap equivalents, change option, re-roll, lock. */
+export function MealCard({ slot, plan, weekId, compact = false }: { slot: MenuSlot; plan: Plan; weekId: string; compact?: boolean }) {
+  const [open, setOpen] = useState(false)
+  const option = optionById(plan, slot.optionId)
+  const options = slotOptions(plan, slot)
+
+  return (
+    <div className="rounded-xl border border-line bg-white p-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: NHEX }}>
+            {mealLabel(slot.meal)}
+            {option && options.length > 1 && <span className="ml-1 font-normal normal-case text-muted">· {option.label}</span>}
+            {slot.locked && <span className="ml-1 font-normal normal-case text-muted">· bloccato</span>}
+          </div>
+          {compact && !open ? (
+            <div className="mt-0.5 text-[15px]">{summary(option, slot.picks)}</div>
+          ) : (
+            <ul className="mt-1 space-y-1">
+              {option &&
+                pickedLines(option, slot.picks).map(({ item, idx, choice }) => (
+                  <li key={item.id} className="text-[15px]">
+                    {item.choices.length > 1 ? (
+                      <div className="flex flex-wrap items-center gap-1">
+                        {item.choices.map((c, ci) => (
+                          <button
+                            key={ci}
+                            onClick={() => updateSlot(weekId, slot.date, slot.meal, { picks: { ...slot.picks, [item.id]: ci } })}
+                            className="rounded-full border px-2 py-0.5 text-sm"
+                            style={ci === idx ? { background: NHEX, borderColor: NHEX, color: '#fff' } : { borderColor: 'var(--color-line)', color: '#6f6b63' }}
+                          >
+                            {choiceText(c)}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      choice && choiceText(choice)
+                    )}
+                  </li>
+                ))}
+            </ul>
+          )}
+          {!compact && <Reasons reasons={slot.reasons} />}
+        </div>
+        <button className="shrink-0 text-sm text-muted" onClick={() => setOpen(!open)}>
+          {open ? 'Chiudi' : 'Cambia'}
+        </button>
+      </div>
+
+      {open && (
+        <div className="mt-3 border-t border-line pt-3">
+          {options.length > 1 && (
+            <div className="space-y-1.5">
+              {options.map((o) => (
+                <button
+                  key={o.id}
+                  onClick={() => updateSlot(weekId, slot.date, slot.meal, { optionId: o.id, picks: {} })}
+                  className="block w-full rounded-lg border px-3 py-2 text-left text-sm"
+                  style={o.id === slot.optionId ? { borderColor: NHEX, background: '#5f8f4512' } : { borderColor: 'var(--color-line)' }}
+                >
+                  <b>{o.label}</b> <span className="text-muted">— {summary(o, {})}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button variant="soft" color={NC} onClick={() => rerollSlot(weekId, slot.date, slot.meal)}>Proponi un'alternativa</Button>
+            <Button variant="ghost" onClick={() => updateSlot(weekId, slot.date, slot.meal, { locked: !slot.locked })}>
+              {slot.locked ? 'Sblocca' : 'Blocca'}
+            </Button>
+          </div>
+          {slot.locked ? null : <p className="mt-2 text-xs text-muted">I pasti bloccati restano uguali quando rigeneri la settimana.</p>}
+        </div>
+      )}
+    </div>
+  )
+}

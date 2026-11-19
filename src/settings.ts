@@ -35,6 +35,14 @@ export interface SyncSettings {
   lastPush: number
 }
 
+export interface NutritionSettings {
+  rotationDays: number
+  targets: Record<string, number>
+  avoidSameLunchDinner: boolean
+  excluded: string[]
+  favorites: string[]
+}
+
 export const DEFAULTS = {
   profile: { name: '', heightCm: null, birthDate: null, sex: null } as Profile,
   water: {
@@ -54,6 +62,13 @@ export const DEFAULTS = {
     ],
   } as WaterSettings,
   sync: { url: '', anonKey: '', lastPull: 0, lastPush: 0 } as SyncSettings,
+  nutrition: {
+    rotationDays: 3,
+    targets: {},
+    avoidSameLunchDinner: true,
+    excluded: [],
+    favorites: [],
+  } as NutritionSettings,
 }
 
 export type SettingKey = keyof typeof DEFAULTS

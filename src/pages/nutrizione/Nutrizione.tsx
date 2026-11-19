@@ -1,0 +1,40 @@
+import { useNavigate, useParams } from 'react-router-dom'
+import { useActivePlan } from '../../nutrition/data'
+import { Page } from '../../ui'
+import { NC, Tabs } from './common'
+import OggiTab from './OggiTab'
+import SettimanaTab from './SettimanaTab'
+import SpesaTab from './SpesaTab'
+import PianoTab from './PianoTab'
+import { StartEmpty } from './Import'
+
+type Tab = 'oggi' | 'settimana' | 'spesa' | 'piano'
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'oggi', label: 'Oggi' },
+  { key: 'settimana', label: 'Settimana' },
+  { key: 'spesa', label: 'Spesa' },
+  { key: 'piano', label: 'Piano' },
+]
+
+export default function Nutrizione() {
+  const { tab = 'oggi' } = useParams()
+  const nav = useNavigate()
+  const plan = useActivePlan()
+  const t = (TABS.some((x) => x.key === tab) ? tab : 'oggi') as Tab
+
+  return (
+    <Page title="Nutrizione" subtitle={plan ? plan.name : 'Piano, menu e spesa'} accent={NC}>
+      {plan === undefined ? null : plan === null ? (
+        <StartEmpty />
+      ) : (
+        <>
+          <Tabs value={t} onChange={(k) => nav(`/nutrizione/${k}`, { replace: true })} tabs={TABS} />
+          {t === 'oggi' && <OggiTab plan={plan} />}
+          {t === 'settimana' && <SettimanaTab plan={plan} />}
+          {t === 'spesa' && <SpesaTab />}
+          {t === 'piano' && <PianoTab plan={plan} />}
+        </>
+      )}
+    </Page>
+  )
+}
