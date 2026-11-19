@@ -10,15 +10,15 @@ export interface Area {
 
 export const AREAS: Area[] = [
   { key: 'nutrizione', label: 'Nutrizione', color: 'var(--color-nutrizione)', phase: 2, route: '/nutrizione', subs: ['Piano', 'Menu settimanale', 'Lista della spesa', 'Varietà'] },
-  { key: 'allenamento', label: 'Allenamento', color: 'var(--color-allenamento)', phase: 3, subs: ['Schede', 'Sessione live', 'Presenze', 'Progressi'] },
+  { key: 'allenamento', label: 'Allenamento', color: 'var(--color-allenamento)', phase: 3, route: '/allenamento', subs: ['Schede', 'Sessione live', 'Presenze', 'Progressi'] },
   { key: 'corpo', label: 'Corpo e peso', color: 'var(--color-corpo)', phase: 1, route: '/corpo', subs: ['Pesate', 'BMI', 'Trend', 'Variazioni'] },
   { key: 'acqua', label: 'Idratazione', color: 'var(--color-acqua)', phase: 1, route: '/acqua', subs: ['Obiettivo', 'Registro', 'Promemoria'] },
-  { key: 'lavoro', label: 'Lavoro', color: 'var(--color-lavoro)', phase: 3, subs: ['Task', 'Settimana', 'Log giornaliero'] },
+  { key: 'lavoro', label: 'Lavoro', color: 'var(--color-lavoro)', phase: 3, route: '/lavoro', subs: ['Attività', 'Settimana', 'Diario'] },
   { key: 'finanze', label: 'Finanze', color: 'var(--color-finanze)', phase: 4, subs: ['Banca', 'Categorie', 'Budget', 'Abbonamenti'] },
   { key: 'vita', label: 'Vita e casa', color: 'var(--color-vita)', phase: 4, subs: ['Scadenze casa e auto', 'Abitudini'] },
 ]
 
-type IconName = 'oggi' | 'corpo' | 'acqua' | 'aree' | 'impostazioni' | 'cibo'
+type IconName = 'oggi' | 'corpo' | 'acqua' | 'aree' | 'impostazioni' | 'cibo' | 'palestra' | 'lavoro' | 'finanze' | 'vita'
 
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
@@ -36,6 +36,28 @@ export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
           <path d="M5 11h14a7 7 0 0 1-14 0z" />
           <path d="M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5" />
           <path d="M8 21h8" />
+        </g>
+      )}
+      {name === 'palestra' && (
+        <g {...p}>
+          <path d="M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11" />
+        </g>
+      )}
+      {name === 'lavoro' && (
+        <g {...p}>
+          <rect x="3.5" y="7" width="17" height="12.5" rx="2.5" />
+          <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17" />
+        </g>
+      )}
+      {name === 'finanze' && (
+        <g {...p}>
+          <rect x="3.5" y="6" width="17" height="12" rx="2.5" />
+          <path d="M3.5 10h17M7 14.5h4" />
+        </g>
+      )}
+      {name === 'vita' && (
+        <g {...p}>
+          <path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z" />
         </g>
       )}
       {name === 'corpo' && (

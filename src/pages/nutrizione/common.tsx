@@ -30,15 +30,15 @@ export function pickedLines(option: PlanOption, picks: Record<string, number>) {
 export const summary = (option: PlanOption | undefined, picks: Record<string, number>) =>
   option ? pickedLines(option, picks).map((l) => l.choice?.food).filter(Boolean).join(', ') : '—'
 
-export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (t: T) => void; tabs: { key: T; label: string }[] }) {
+export function Tabs<T extends string>({ value, onChange, tabs, color = NHEX }: { value: T; onChange: (t: T) => void; tabs: { key: T; label: string }[]; color?: string }) {
   return (
-    <div className="flex gap-1 rounded-xl bg-white p-1 ring-1 ring-line">
+    <div className="flex gap-1 rounded-[16px] bg-white p-1 ring-1 ring-line">
       {tabs.map((t) => (
         <button
           key={t.key}
           onClick={() => onChange(t.key)}
-          className="flex-1 rounded-lg py-2 text-sm font-medium transition"
-          style={value === t.key ? { background: NHEX, color: '#fff' } : { color: '#5e6b7a' }}
+          className="flex-1 rounded-[12px] py-2 text-sm font-semibold transition"
+          style={value === t.key ? { background: color, color: '#fff' } : { color: '#5e6b7a' }}
         >
           {t.label}
         </button>

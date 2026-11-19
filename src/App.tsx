@@ -8,6 +8,11 @@ import Acqua from './pages/Acqua'
 import Aree from './pages/Aree'
 import Impostazioni from './pages/Impostazioni'
 import Nutrizione from './pages/nutrizione/Nutrizione'
+import Allenamento from './pages/allenamento/Allenamento'
+import Sessione from './pages/allenamento/Sessione'
+import Lavoro from './pages/Lavoro'
+import { syncHealthIfConnected } from './health'
+import { runCarryOver } from './work/data'
 import { addWater, refreshWaterReminders } from './data'
 import { createChannels, isNative, registerWaterActions } from './lib/notify'
 import { getSetting } from './settings'
@@ -15,9 +20,9 @@ import { getSetting } from './settings'
 const NAV = [
   { to: '/', label: 'Oggi', icon: 'oggi' as const, color: '#46566a' },
   { to: '/nutrizione', label: 'Cibo', icon: 'cibo' as const, color: 'var(--color-nutrizione)' },
-  { to: '/corpo', label: 'Corpo', icon: 'corpo' as const, color: 'var(--color-corpo)' },
-  { to: '/acqua', label: 'Acqua', icon: 'acqua' as const, color: 'var(--color-acqua)' },
-  { to: '/aree', label: 'Aree', icon: 'aree' as const, color: '#46566a' },
+  { to: '/allenamento', label: 'Palestra', icon: 'palestra' as const, color: 'var(--color-allenamento)' },
+  { to: '/lavoro', label: 'Lavoro', icon: 'lavoro' as const, color: 'var(--color-lavoro)' },
+  { to: '/aree', label: 'Altro', icon: 'aree' as const, color: '#46566a' },
 ]
 
 function BottomNav() {
@@ -48,10 +53,16 @@ export default function App() {
       await createChannels()
       await registerWaterActions(water.dose, () => void addWater(water.dose))
       await refreshWaterReminders()
+      await runCarryOver()
+      await syncHealthIfConnected().catch(() => undefined)
     })()
     // reschedule when the app comes back to the foreground (new day, new pace)
     if (isNative()) {
-      const sub = CapApp.addListener('resume', () => void refreshWaterReminders())
+      const sub = CapApp.addListener('resume', () => {
+        void refreshWaterReminders()
+        void runCarryOver()
+        void syncHealthIfConnected().catch(() => undefined)
+      })
       const back = CapApp.addListener('backButton', ({ canGoBack }) => (canGoBack ? window.history.back() : CapApp.exitApp()))
       return () => {
         void sub.then((s) => s.remove())
@@ -70,6 +81,11 @@ export default function App() {
           <Route path="/" element={<Oggi />} />
           <Route path="/nutrizione" element={<Nutrizione />} />
           <Route path="/nutrizione/:tab" element={<Nutrizione />} />
+          <Route path="/allenamento" element={<Allenamento />} />
+          <Route path="/allenamento/sessione/:id" element={<Sessione />} />
+          <Route path="/allenamento/:tab" element={<Allenamento />} />
+          <Route path="/lavoro" element={<Lavoro />} />
+          <Route path="/lavoro/:tab" element={<Lavoro />} />
           <Route path="/corpo" element={<Corpo />} />
           <Route path="/acqua" element={<Acqua />} />
           <Route path="/aree" element={<Aree />} />

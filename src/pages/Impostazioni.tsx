@@ -7,6 +7,7 @@ import { setSetting, useSetting } from '../settings'
 import { Button, Card, Field, Page, inputCls } from '../ui'
 import { ProfileForm } from './Corpo'
 import { seedDemo } from '../demo'
+import { connectHealth, healthAvailable, syncHealth } from '../health'
 
 function NumberField({ label, value, onSave, hint }: { label: string; value: number; onSave: (n: number) => void; hint?: string }) {
   return (
@@ -90,6 +91,33 @@ function WaterSettingsCard() {
       {!isNative() && (
         <p className="mt-3 text-xs text-muted">Nel browser i promemoria arrivano solo con l'app aperta. Nell'app Android sono programmati dal telefono e arrivano sempre.</p>
       )}
+    </Card>
+  )
+}
+
+function HealthCard() {
+  const h = useSetting('health')
+  const [msg, setMsg] = useState('')
+  const [avail, setAvail] = useState<string | null>(null)
+  useEffect(() => void healthAvailable().then((r) => setAvail(r.ok ? null : r.reason ?? 'Non disponibile')), [])
+  return (
+    <Card title="Google Watch (Health Connect)">
+      <p className="mb-3 text-sm text-muted">
+        Il Google Watch salva passi, allenamenti e sonno in Health Connect tramite l'app Fitbit o Pixel Watch. Life Hub li legge da lì:
+        gli allenamenti del watch contano per le presenze e per l'acqua extra.
+      </p>
+      {avail ? (
+        <p className="text-sm text-muted">{avail}</p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button color="var(--color-allenamento)" onClick={async () => { try { setMsg((await connectHealth()) ? 'Collegato.' : 'Permessi non concessi.') } catch (e) { setMsg((e as Error).message) } }}>
+            {h.connected ? 'Ricollega' : 'Collega Health Connect'}
+          </Button>
+          {h.connected && <Button variant="soft" onClick={async () => { await syncHealth(14); setMsg('Dati aggiornati.') }}>Aggiorna ora</Button>}
+        </div>
+      )}
+      {h.lastSync > 0 && <p className="mt-2 text-xs text-muted">Ultimo aggiornamento: {new Date(h.lastSync).toLocaleString('it-IT')}</p>}
+      {msg && <p className="mt-2 text-sm text-muted">{msg}</p>}
     </Card>
   )
 }
@@ -200,13 +228,14 @@ export default function Impostazioni() {
         <ProfileForm />
       </Card>
       <WaterSettingsCard />
+      <HealthCard />
       <BackupCard />
       <Card title="Dati di esempio">
         <p className="mb-3 text-sm text-muted">Riempie le aree vuote con dati finti per provare l'app. Non tocca i dati che hai già inserito.</p>
         <Button variant="soft" onClick={() => seedDemo()}>Carica dati di esempio</Button>
       </Card>
       <SyncCard />
-      <p className="px-1 text-center text-xs text-muted">Life Hub · v0.2 (fase 2) · calcoli indicativi, non sostituiscono il parere medico</p>
+      <p className="px-1 text-center text-xs text-muted">Life Hub · v0.4 (fasi 1–4) · calcoli indicativi, non sostituiscono il parere medico</p>
     </Page>
   )
 }
