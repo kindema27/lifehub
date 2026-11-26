@@ -6,7 +6,7 @@ import { dateKey } from '../lib/calc'
 import { Button, Card, Chip, Empty, Field, Page, fmtDate, inputCls } from '../ui'
 
 export const VC = 'var(--color-vita)'
-const VHEX = '#a8508a'
+const VHEX = '#b0508c'
 const KINDS: { key: Deadline['kind']; label: string }[] = [
   { key: 'auto', label: 'Auto' },
   { key: 'casa', label: 'Casa' },
@@ -87,7 +87,7 @@ export default function Vita() {
           <ul className="divide-y divide-line">
             {list.map((d) => {
               const st = deadlineState(d, today)
-              const col = st === 'scaduta' ? '#c83e5d' : st === 'vicina' ? '#d9780f' : '#5e6b7a'
+              const col = st === 'scaduta' ? '#d0425f' : st === 'vicina' ? '#e07a12' : '#646c78'
               return (
                 <li key={d.id} className="flex items-center gap-3 py-3">
                   <div className="w-14 shrink-0 text-center">

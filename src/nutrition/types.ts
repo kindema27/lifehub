@@ -60,6 +60,7 @@ export interface MenuSlot {
   picks: Record<string, number>
   locked?: boolean
   reasons?: string[]
+  recipeId?: string | null
 }
 
 /** id = Monday of the week (YYYY-MM-DD) */

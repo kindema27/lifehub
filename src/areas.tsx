@@ -3,22 +3,24 @@ export interface Area {
   key: string
   label: string
   color: string
-  phase: number
-  route?: string // set once the area is built
-  subs: string[]
+  icon: IconName
+  route: string
+  hint: string
 }
 
 export const AREAS: Area[] = [
-  { key: 'nutrizione', label: 'Nutrizione', color: 'var(--color-nutrizione)', phase: 2, route: '/nutrizione', subs: ['Piano', 'Menu settimanale', 'Lista della spesa', 'Varietà'] },
-  { key: 'allenamento', label: 'Allenamento', color: 'var(--color-allenamento)', phase: 3, route: '/allenamento', subs: ['Schede', 'Sessione live', 'Presenze', 'Progressi'] },
-  { key: 'corpo', label: 'Corpo e peso', color: 'var(--color-corpo)', phase: 1, route: '/corpo', subs: ['Pesate', 'BMI', 'Trend', 'Variazioni'] },
-  { key: 'acqua', label: 'Idratazione', color: 'var(--color-acqua)', phase: 1, route: '/acqua', subs: ['Obiettivo', 'Registro', 'Promemoria'] },
-  { key: 'lavoro', label: 'Lavoro', color: 'var(--color-lavoro)', phase: 3, route: '/lavoro', subs: ['Attività', 'Settimana', 'Diario'] },
-  { key: 'finanze', label: 'Finanze', color: 'var(--color-finanze)', phase: 4, route: '/finanze', subs: ['Banca', 'Categorie', 'Budget', 'Ricorrenti'] },
-  { key: 'vita', label: 'Vita e casa', color: 'var(--color-vita)', phase: 4, route: '/vita', subs: ['Scadenze di auto, casa e documenti'] },
+  { key: 'nutrizione', label: 'Nutrizione', color: 'var(--color-nutrizione)', icon: 'cibo', route: '/nutrizione', hint: 'Piano, menu e spesa' },
+  { key: 'ricette', label: 'Ricette', color: '#c2742f', icon: 'ricette', route: '/ricette', hint: 'Centinaia di idee' },
+  { key: 'allenamento', label: 'Palestra', color: 'var(--color-allenamento)', icon: 'palestra', route: '/allenamento', hint: 'Schede e progressi' },
+  { key: 'corpo', label: 'Corpo', color: 'var(--color-corpo)', icon: 'corpo', route: '/corpo', hint: 'Peso e BMI' },
+  { key: 'acqua', label: 'Acqua', color: 'var(--color-acqua)', icon: 'acqua', route: '/acqua', hint: 'Obiettivo e promemoria' },
+  { key: 'relax', label: 'Relax', color: 'var(--color-relax)', icon: 'relax', route: '/relax', hint: 'Respiro e giochi' },
+  { key: 'lavoro', label: 'Lavoro', color: 'var(--color-lavoro)', icon: 'lavoro', route: '/lavoro', hint: 'Calendario e Gantt' },
+  { key: 'finanze', label: 'Finanze', color: 'var(--color-finanze)', icon: 'finanze', route: '/finanze', hint: 'Spese e budget' },
+  { key: 'vita', label: 'Casa', color: 'var(--color-vita)', icon: 'vita', route: '/vita', hint: 'Scadenze' },
 ]
 
-type IconName = 'oggi' | 'corpo' | 'acqua' | 'aree' | 'impostazioni' | 'cibo' | 'palestra' | 'lavoro' | 'finanze' | 'vita'
+export type IconName = 'oggi' | 'corpo' | 'acqua' | 'aree' | 'impostazioni' | 'cibo' | 'palestra' | 'lavoro' | 'finanze' | 'vita' | 'relax' | 'ricette'
 
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
@@ -36,6 +38,18 @@ export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
           <path d="M5 11h14a7 7 0 0 1-14 0z" />
           <path d="M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5" />
           <path d="M8 21h8" />
+        </g>
+      )}
+      {name === 'relax' && (
+        <g {...p}>
+          <path d="M12 20c-4.5-2.2-7-5.4-7-9.2C8.2 11 10.6 12.6 12 15c1.4-2.4 3.8-4 7-4.2 0 3.8-2.5 7-7 9.2z" />
+          <path d="M12 15c-.9-3.6-.6-7.4 0-11 .6 3.6.9 7.4 0 11z" />
+        </g>
+      )}
+      {name === 'ricette' && (
+        <g {...p}>
+          <path d="M6 4.5h10a2 2 0 0 1 2 2V20H8a2 2 0 0 1-2-2z" />
+          <path d="M6 18a2 2 0 0 1 2-2h10M10 8.5h5M10 11.5h3" />
         </g>
       )}
       {name === 'palestra' && (

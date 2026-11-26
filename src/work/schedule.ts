@@ -16,11 +16,11 @@ export const DEFAULT_WORK: WorkSettings = { dayStart: '09:00', dayEnd: '18:00', 
 export type Status = 'fatta' | 'scaduta' | 'in ritardo' | 'a rischio' | 'in linea' | 'senza scadenza'
 
 export const STATUS_INFO: Record<Status, { label: string; color: string; order: number }> = {
-  scaduta: { label: 'Scaduta', color: '#c83e5d', order: 0 },
+  scaduta: { label: 'Scaduta', color: '#d0425f', order: 0 },
   'in ritardo': { label: 'In ritardo', color: '#e2582f', order: 1 },
-  'a rischio': { label: 'A rischio', color: '#d9780f', order: 2 },
+  'a rischio': { label: 'A rischio', color: '#e07a12', order: 2 },
   'in linea': { label: 'In linea', color: '#2f9e44', order: 3 },
-  'senza scadenza': { label: 'Senza scadenza', color: '#6151c4', order: 4 },
+  'senza scadenza': { label: 'Senza scadenza', color: '#5b4fd1', order: 4 },
   fatta: { label: 'Fatta', color: '#8a96a5', order: 5 },
 }
 

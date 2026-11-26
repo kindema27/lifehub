@@ -13,6 +13,11 @@ import Sessione from './pages/allenamento/Sessione'
 import Lavoro from './pages/Lavoro'
 import Finanze from './pages/Finanze'
 import Vita from './pages/Vita'
+import Ricette from './pages/ricette/Ricette'
+import Ricetta from './pages/ricette/Ricetta'
+import RecipeEditor from './pages/ricette/Editor'
+import Relax from './pages/relax/Relax'
+import RelaxSession from './pages/relax/Session'
 import { scheduleDeadlineReminders } from './finance/data'
 import { syncHealthIfConnected } from './health'
 import { addWater, refreshWaterReminders } from './data'
@@ -20,25 +25,25 @@ import { createChannels, isNative, registerWaterActions } from './lib/notify'
 import { getSetting } from './settings'
 
 const NAV = [
-  { to: '/', label: 'Oggi', icon: 'oggi' as const, color: '#46566a' },
+  { to: '/', label: 'Oggi', icon: 'oggi' as const, color: '#15181e' },
   { to: '/nutrizione', label: 'Cibo', icon: 'cibo' as const, color: 'var(--color-nutrizione)' },
   { to: '/allenamento', label: 'Palestra', icon: 'palestra' as const, color: 'var(--color-allenamento)' },
   { to: '/lavoro', label: 'Lavoro', icon: 'lavoro' as const, color: 'var(--color-lavoro)' },
-  { to: '/aree', label: 'Altro', icon: 'aree' as const, color: '#46566a' },
+  { to: '/aree', label: 'Altro', icon: 'aree' as const, color: '#15181e' },
 ]
 
 function BottomNav() {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 px-3" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 10px)' }}>
-      <div className="mx-auto grid max-w-xl grid-cols-5 rounded-[22px] bg-ink/95 p-1.5 shadow-[0_8px_24px_rgba(24,34,47,0.28)] backdrop-blur">
+    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}>
+      <div className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 rounded-full border border-white/60 bg-white/80 p-1.5 shadow-[0_10px_30px_-10px_rgba(16,24,40,0.35)] backdrop-blur-xl backdrop-saturate-150">
         {NAV.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.to === '/'} className="flex flex-col items-center gap-0.5 rounded-[16px] py-1.5 text-[11px] font-medium transition">
+          <NavLink key={n.to} to={n.to} end={n.to === '/'} className="flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-semibold transition active:scale-95">
             {({ isActive }) => (
               <>
-                <span className="flex h-8 w-12 items-center justify-center rounded-full transition" style={{ background: isActive ? n.color : 'transparent', color: isActive ? '#fff' : 'rgba(255,255,255,0.6)' }}>
+                <span className="flex h-7 w-12 items-center justify-center rounded-full transition" style={{ background: isActive ? `color-mix(in srgb, ${n.color} 14%, transparent)` : 'transparent', color: isActive ? n.color : '#8b929d' }}>
                   <Icon name={n.icon} size={21} />
                 </span>
-                <span style={{ color: isActive ? '#fff' : 'rgba(255,255,255,0.55)' }}>{n.label}</span>
+                <span style={{ color: isActive ? 'var(--color-ink)' : '#8b929d' }}>{n.label}</span>
               </>
             )}
           </NavLink>
@@ -90,6 +95,12 @@ export default function App() {
           <Route path="/finanze" element={<Finanze />} />
           <Route path="/finanze/:tab" element={<Finanze />} />
           <Route path="/vita" element={<Vita />} />
+          <Route path="/ricette" element={<Ricette />} />
+          <Route path="/ricette/nuova" element={<RecipeEditor />} />
+          <Route path="/ricette/r/:id" element={<Ricetta />} />
+          <Route path="/ricette/r/:id/modifica" element={<RecipeEditor />} />
+          <Route path="/relax" element={<Relax />} />
+          <Route path="/relax/:kind" element={<RelaxSession />} />
           <Route path="/corpo" element={<Corpo />} />
           <Route path="/acqua" element={<Acqua />} />
           <Route path="/aree" element={<Aree />} />

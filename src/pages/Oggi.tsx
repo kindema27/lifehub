@@ -4,7 +4,9 @@ import { toPoints, useWaterToday, useWeights } from '../data'
 import { bmi, bmiClass, change, dateKey, maAt } from '../lib/calc'
 import { useSetting } from '../settings'
 import { Icon } from '../areas'
-import { Card, fmtDate, fmtKg, fmtL, fmtSigned } from '../ui'
+import { Card, Page, Rings, fmtDate, fmtKg, fmtL, fmtSigned } from '../ui'
+import { useRelaxLogs } from '../relax/data'
+import { minutesOn } from '../relax/logic'
 import { WaterQuick } from './Acqua'
 import { useTodayMeals } from '../nutrition/data'
 import { mealLabel } from '../nutrition/types'
@@ -37,9 +39,9 @@ function MealsToday() {
   return (
     <Card title="Pasti di oggi" right={<More to="/nutrizione/oggi" color={C}>{data.plan ? 'Cambia' : 'Imposta'}</More>}>
       {!data.plan ? (
-        <Link to="/nutrizione" className="block rounded-[12px] bg-paper px-3 py-4 text-center text-sm text-muted">Inserisci il piano nutrizionale</Link>
+        <Link to="/nutrizione" className="block rounded-[16px] bg-field px-3 py-4 text-center text-sm text-muted">Inserisci il piano nutrizionale</Link>
       ) : slots.length === 0 ? (
-        <Link to="/nutrizione/oggi" className="block rounded-[12px] bg-paper px-3 py-4 text-center text-sm text-muted">Crea il menu della settimana</Link>
+        <Link to="/nutrizione/oggi" className="block rounded-[16px] bg-field px-3 py-4 text-center text-sm text-muted">Crea il menu della settimana</Link>
       ) : (
         <ul className="space-y-2">
           {slots.map((s) => (
@@ -79,7 +81,7 @@ function TrainingToday() {
         </div>
         <div className="flex gap-1">
           {Array.from({ length: gym.weeklyTarget }, (_, i) => (
-            <span key={i} className="h-3 w-3 rounded-full" style={{ background: i < n ? '#d9780f' : '#e3e8ef' }} />
+            <span key={i} className="h-3 w-3 rounded-full" style={{ background: i < n ? '#e07a12' : '#e3e8ef' }} />
           ))}
         </div>
       </div>
@@ -128,12 +130,12 @@ function MoneyAndDeadlines() {
   const soon = deadlines.filter((d) => deadlineState(d, today) !== 'ok').slice(0, 3)
   return (
     <div className="grid grid-cols-2 gap-3">
-      <Link to="/finanze" className="rounded-[20px] bg-card p-4 shadow-[0_1px_2px_rgba(24,34,47,0.06)] ring-1 ring-line/70">
+      <Link to="/finanze" className="surface p-4">
         <div className="flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--color-finanze)' }}><Icon name="finanze" size={18} /> Spese del mese</div>
         <div className="display num mt-2 text-[26px] font-semibold leading-tight">{eur(rep.expenses)}</div>
         <div className="text-xs text-muted">{alerts.length ? `${alerts.length} budget in allerta` : rep.uncategorized ? `${eur(rep.uncategorized)} da smistare` : 'tutto in ordine'}</div>
       </Link>
-      <Link to="/vita" className="rounded-[20px] bg-card p-4 shadow-[0_1px_2px_rgba(24,34,47,0.06)] ring-1 ring-line/70">
+      <Link to="/vita" className="surface p-4">
         <div className="flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--color-vita)' }}><Icon name="vita" size={18} /> Scadenze</div>
         {soon.length ? (
           <ul className="mt-2 space-y-1 text-sm">
@@ -160,23 +162,32 @@ export default function Oggi() {
   const cls = b != null ? bmiClass(b) : null
   const weighedToday = last && new Date(last.at).toDateString() === new Date().toDateString()
   const water = useWaterToday()
-  const plan = usePlan()
-  const openTasks = new Set(plan.blocks.filter((b) => b.date === dateKey()).map((b) => b.taskId)).size
-  const pct = water.goal ? Math.round((water.drunk / water.goal.total) * 100) : 0
+  const gym = useSetting('gym')
+  const sessions = useSessions()
+  const gymDone = weekCount(sessions.map((x) => x.date), dateKey())
+  const relaxCfg = useSetting('relax')
+  const relaxMin = minutesOn(useRelaxLogs(), dateKey())
 
   return (
-    <Page2 name={profile.name} band={
-      <div className="grid grid-cols-3 gap-2">
-        {[
-          [`${fmtL(water.drunk)} L`, `acqua · ${pct}%`],
-          [current != null ? `${fmtKg(current)}` : '—', 'kg, media 7 giorni'],
-          [String(openTasks), openTasks === 1 ? 'attività oggi' : 'attività oggi'],
-        ].map(([v, l]) => (
-          <div key={l} className="rounded-[14px] bg-white/10 px-3 py-2.5">
-            <div className="display num text-[22px] font-bold leading-tight">{v}</div>
-            <div className="text-xs text-white/70">{l}</div>
-          </div>
-        ))}
+    <Page title={greeting(profile.name)} subtitle={fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })} accent="var(--color-ink)" action={<Link to="/impostazioni" aria-label="Impostazioni" className="surface flex h-10 w-10 items-center justify-center rounded-full! text-ink"><Icon name="impostazioni" size={20} /></Link>} band={
+      <div className="flex items-center gap-5">
+        <Rings rings={[
+          { value: water.drunk, max: water.goal?.total ?? 1, color: '#5fb0ff' },
+          { value: gymDone, max: gym.weeklyTarget, color: '#ffa94d' },
+          { value: relaxMin, max: relaxCfg.dailyGoalMin, color: '#b4a6ff' },
+        ]} />
+        <div className="min-w-0 flex-1 space-y-2">
+          {[
+            ['#5fb0ff', 'Acqua', `${fmtL(water.drunk)} / ${fmtL(water.goal?.total ?? 0)} L`, '/acqua'],
+            ['#ffa94d', 'Palestra', `${gymDone} / ${gym.weeklyTarget} a settimana`, '/allenamento'],
+            ['#b4a6ff', 'Relax', `${Math.round(relaxMin)} / ${relaxCfg.dailyGoalMin} min`, '/relax'],
+          ].map(([c, l, v, to]) => (
+            <Link key={l} to={to} className="block">
+              <div className="text-[13px] font-semibold" style={{ color: c }}>{l}</div>
+              <div className="display num text-[18px] font-semibold leading-tight text-white">{v}</div>
+            </Link>
+          ))}
+        </div>
       </div>
     }>
       <MealsToday />
@@ -190,7 +201,7 @@ export default function Oggi() {
 
       <Card title="Peso" right={<More to="/corpo" color="var(--color-corpo)">{weighedToday ? 'Dettagli' : 'Pesati'}</More>}>
         {current == null ? (
-          <Link to="/corpo" className="block rounded-[12px] bg-paper px-3 py-4 text-center text-sm text-muted">Registra la prima pesata</Link>
+          <Link to="/corpo" className="block rounded-[16px] bg-field px-3 py-4 text-center text-sm text-muted">Registra la prima pesata</Link>
         ) : (
           <div className="flex items-end justify-between gap-3">
             <div>
@@ -207,29 +218,6 @@ export default function Oggi() {
       </Card>
 
       <MoneyAndDeadlines />
-    </Page2>
-  )
-}
-
-/** Home header: dark band with the date, greeting and the day at a glance. */
-function Page2({ name, band, children }: { name: string; band: ReactNode; children: ReactNode }) {
-  return (
-    <div className="min-h-screen">
-      <header className="text-white" style={{ background: 'var(--color-ink)', paddingTop: 'calc(env(safe-area-inset-top) + 18px)' }}>
-        <div className="mx-auto max-w-xl px-5 pb-10">
-          <div className="flex items-start justify-between">
-            <div>
-              <div className="text-[15px] text-white/70 first-letter:uppercase">{fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-              <h1 className="display mt-0.5 text-[34px] font-bold leading-[1.05]">{greeting(name)}</h1>
-            </div>
-            <Link to="/impostazioni" aria-label="Impostazioni" className="mt-1 rounded-full bg-white/10 p-2 text-white"><Icon name="impostazioni" size={20} /></Link>
-          </div>
-          <div className="mt-4">{band}</div>
-        </div>
-      </header>
-      <div className="relative -mt-6 rounded-t-[28px] bg-paper">
-        <div className="mx-auto max-w-xl space-y-4 px-4 pb-32 pt-5">{children}</div>
-      </div>
-    </div>
+    </Page>
   )
 }

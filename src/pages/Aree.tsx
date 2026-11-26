@@ -1,29 +1,29 @@
 import { Link } from 'react-router-dom'
-import { AREAS } from '../areas'
+import { AREAS, Icon } from '../areas'
 import { Page } from '../ui'
 
 export default function Aree() {
   return (
-    <Page title="Aree" subtitle="Le macroaree di Life Hub" action={<Link to="/impostazioni" className="rounded-[12px] bg-white/15 px-3 py-2 text-sm font-semibold text-white">Impostazioni</Link>}>
-      <div className="grid grid-cols-2 gap-3">
-        {AREAS.map((a) => {
-          const body = (
-            <>
-              <div className="mb-3 h-1.5 w-10 rounded-full" style={{ background: a.color }} />
-              <div className="font-semibold">{a.label}</div>
-              <div className="mt-1 text-xs text-muted">{a.subs.join(' · ')}</div>
-              <div className="mt-3 text-xs font-medium" style={{ color: a.route ? a.color : '#8a96a5' }}>
-                {a.route ? 'Attiva' : `Fase ${a.phase}`}
-              </div>
-            </>
-          )
-          return a.route ? (
-            <Link key={a.key} to={a.route} className="rounded-[20px] bg-card shadow-[0_1px_2px_rgba(24,34,47,0.06)] ring-1 ring-line/70 p-4 active:scale-[0.98]">{body}</Link>
-          ) : (
-            <div key={a.key} className="rounded-2xl border border-dashed border-line p-4 opacity-80">{body}</div>
-          )
-        })}
+    <Page title="Tutte le aree" subtitle="Life Hub">
+      <div className="grid grid-cols-3 gap-3">
+        {AREAS.map((a) => (
+          <Link key={a.key} to={a.route} className="surface flex flex-col items-start p-3.5 active:scale-[0.97]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-[14px] text-white" style={{ background: a.color }}>
+              <Icon name={a.icon} size={22} />
+            </span>
+            <span className="mt-3 text-[15px] font-semibold leading-tight">{a.label}</span>
+            <span className="mt-0.5 text-[12px] leading-tight text-muted">{a.hint}</span>
+          </Link>
+        ))}
       </div>
+      <Link to="/impostazioni" className="surface flex items-center gap-3 p-3.5 active:scale-[0.99]">
+        <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-field text-ink"><Icon name="impostazioni" size={22} /></span>
+        <span className="flex-1">
+          <span className="block font-semibold">Impostazioni</span>
+          <span className="block text-[13px] text-muted">Profilo, promemoria, Google Watch, backup, sincronizzazione</span>
+        </span>
+        <span className="text-xl text-faint">›</span>
+      </Link>
     </Page>
   )
 }

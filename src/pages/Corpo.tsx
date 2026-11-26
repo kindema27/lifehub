@@ -6,7 +6,7 @@ import { setSetting, useSetting, type Sex } from '../settings'
 import { Button, Card, Chip, Empty, Field, Page, Stat, fmtDate, fmtKg, fmtSigned, fmtTime, inputCls } from '../ui'
 
 const C = 'var(--color-corpo)'
-const HEX = '#c83e5d'
+const HEX = '#d0425f'
 
 function toLocalInput(d: Date) {
   const off = d.getTimezoneOffset() * 60000
@@ -186,17 +186,17 @@ export default function Corpo() {
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={chartData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                 <CartesianGrid stroke="#e3e8ef" vertical={false} />
-                <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={(t) => fmtDate(new Date(t))} tick={{ fontSize: 11, fill: '#5e6b7a' }} tickLine={false} axisLine={false} minTickGap={24} />
-                <YAxis allowDecimals={false} domain={[(m: number) => Math.floor(m) - 1, (m: number) => Math.ceil(m) + 1]} tick={{ fontSize: 11, fill: '#5e6b7a' }} tickLine={false} axisLine={false} />
+                <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={(t) => fmtDate(new Date(t))} tick={{ fontSize: 11, fill: '#646c78' }} tickLine={false} axisLine={false} minTickGap={24} />
+                <YAxis allowDecimals={false} domain={[(m: number) => Math.floor(m) - 1, (m: number) => Math.ceil(m) + 1]} tick={{ fontSize: 11, fill: '#646c78' }} tickLine={false} axisLine={false} />
                 <Tooltip labelFormatter={(t) => fmtDate(new Date(Number(t)), { day: 'numeric', month: 'long' })} formatter={(v, n) => [`${fmtKg(Number(v), 1)} kg`, n === 'ma' ? 'Media 7 g' : 'Pesata']} />
-                <Scatter dataKey="kg" fill="#c83e5d55" />
+                <Scatter dataKey="kg" fill="#d0425f55" />
                 <Line dataKey="ma" stroke={HEX} strokeWidth={2.5} dot={false} type="monotone" />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
         )}
         <div className="mt-2 flex gap-4 text-xs text-muted">
-          <span><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: '#c83e5d55' }} />pesate</span>
+          <span><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ background: '#d0425f55' }} />pesate</span>
           <span><span className="mr-1 inline-block h-0.5 w-4 align-middle" style={{ background: HEX }} />media 7 giorni</span>
         </div>
       </Card>

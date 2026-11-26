@@ -12,7 +12,7 @@ import { Button, Card, Chip, Empty, Field, Page, Stat, fmtDate, inputCls } from 
 import { Tabs } from '../nutrizione/common'
 
 export const GC = 'var(--color-allenamento)'
-export const GHEX = '#d9780f'
+export const GHEX = '#e07a12'
 
 type Tab = 'oggi' | 'schede' | 'progressi' | 'esercizi'
 
@@ -274,8 +274,8 @@ function ProgressiTab() {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={series} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                 <CartesianGrid stroke="#e3e8ef" vertical={false} />
-                <XAxis dataKey="date" tickFormatter={(d) => fmtDate(d + 'T12:00')} tick={{ fontSize: 11, fill: '#5e6b7a' }} tickLine={false} axisLine={false} minTickGap={20} />
-                <YAxis tick={{ fontSize: 11, fill: '#5e6b7a' }} tickLine={false} axisLine={false} domain={['dataMin - 5', 'dataMax + 5']} allowDecimals={false} />
+                <XAxis dataKey="date" tickFormatter={(d) => fmtDate(d + 'T12:00')} tick={{ fontSize: 11, fill: '#646c78' }} tickLine={false} axisLine={false} minTickGap={20} />
+                <YAxis tick={{ fontSize: 11, fill: '#646c78' }} tickLine={false} axisLine={false} domain={['dataMin - 5', 'dataMax + 5']} allowDecimals={false} />
                 <Tooltip labelFormatter={(d) => fmtDate(String(d) + 'T12:00', { day: 'numeric', month: 'long' })} formatter={(v, n) => [`${v} kg`, n === 'e1rm' ? 'Massimale stimato' : 'Carico massimo']} />
                 <Line dataKey="e1rm" stroke={GHEX} strokeWidth={2.5} dot={{ r: 3 }} />
                 <Line dataKey="maxKg" stroke="#8a96a5" strokeWidth={1.5} strokeDasharray="4 4" dot={false} />

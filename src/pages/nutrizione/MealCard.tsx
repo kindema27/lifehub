@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { rerollSlot, updateSlot } from '../../nutrition/data'
 import { mealLabel, type MenuSlot, type Plan } from '../../nutrition/types'
+import { Link } from 'react-router-dom'
 import { Button } from '../../ui'
+import { useRecipe } from '../../recipes/data'
 import { NC, NHEX, Reasons, choiceText, optionById, pickedLines, slotOptions, summary } from './common'
 
 /** One meal of the menu: shows the picked foods, lets you swap equivalents, change option, re-roll, lock. */
@@ -9,9 +11,10 @@ export function MealCard({ slot, plan, weekId, compact = false }: { slot: MenuSl
   const [open, setOpen] = useState(false)
   const option = optionById(plan, slot.optionId)
   const options = slotOptions(plan, slot)
+  const recipe = useRecipe(slot.recipeId ?? '__none')
 
   return (
-    <div className="rounded-[14px] bg-paper/60 p-3 ring-1 ring-line">
+    <div className="rounded-[18px] bg-field p-3.5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="text-xs font-semibold" style={{ color: NHEX }}>
@@ -32,8 +35,8 @@ export function MealCard({ slot, plan, weekId, compact = false }: { slot: MenuSl
                           <button
                             key={ci}
                             onClick={() => updateSlot(weekId, slot.date, slot.meal, { picks: { ...slot.picks, [item.id]: ci } })}
-                            className="rounded-full border px-2 py-0.5 text-sm"
-                            style={ci === idx ? { background: NHEX, borderColor: NHEX, color: '#fff' } : { borderColor: 'var(--color-line)', color: '#5e6b7a' }}
+                            className="rounded-full px-2.5 py-0.5 text-sm font-medium"
+                            style={ci === idx ? { background: NHEX, color: '#fff' } : { background: '#fff', color: '#646c78' }}
                           >
                             {choiceText(c)}
                           </button>
@@ -47,6 +50,13 @@ export function MealCard({ slot, plan, weekId, compact = false }: { slot: MenuSl
             </ul>
           )}
           {!compact && <Reasons reasons={slot.reasons} />}
+          {recipe ? (
+            <Link to={`/ricette/r/${recipe.id}`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[13px] font-semibold" style={{ color: '#c2742f' }}>
+              Ricetta: {recipe.title}
+            </Link>
+          ) : (
+            !compact && <Link to={`/ricette?per=${slot.date}|${slot.meal}`} className="mt-2 inline-block text-[13px] font-semibold" style={{ color: '#c2742f' }}>Ricette con questi alimenti</Link>
+          )}
         </div>
         <button className="shrink-0 text-sm text-muted" onClick={() => setOpen(!open)}>
           {open ? 'Chiudi' : 'Cambia'}
@@ -62,7 +72,7 @@ export function MealCard({ slot, plan, weekId, compact = false }: { slot: MenuSl
                   key={o.id}
                   onClick={() => updateSlot(weekId, slot.date, slot.meal, { optionId: o.id, picks: {} })}
                   className="block w-full rounded-lg border px-3 py-2 text-left text-sm"
-                  style={o.id === slot.optionId ? { borderColor: NHEX, background: '#3e8e5a12' } : { borderColor: 'var(--color-line)' }}
+                  style={o.id === slot.optionId ? { borderColor: NHEX, background: '#2f8f5b12' } : { borderColor: 'var(--color-line)' }}
                 >
                   <b>{o.label}</b> <span className="text-muted">— {summary(o, {})}</span>
                 </button>

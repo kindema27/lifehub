@@ -3,19 +3,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #eef1f5;
+  --color-paper: #f2f3f6;
   --color-card: #ffffff;
-  --color-ink: #18222f;
-  --color-muted: #5e6b7a;
-  --color-faint: #8a96a5;
-  --color-line: #dce2ea;
-  --color-nutrizione: #3e8e5a;
-  --color-allenamento: #d9780f;
-  --color-corpo: #c83e5d;
-  --color-acqua: #2878c8;
-  --color-lavoro: #6151c4;
-  --color-finanze: #0f8f86;
-  --color-vita: #a8508a;
+  --color-ink: #15181e;
+  --color-muted: #646c78;
+  --color-faint: #9aa1ac;
+  --color-line: #e3e6eb;
+  --color-field: #f2f4f7;
+  --color-nutrizione: #2f8f5b;
+  --color-allenamento: #e07a12;
+  --color-corpo: #d0425f;
+  --color-acqua: #2b7fd4;
+  --color-lavoro: #5b4fd1;
+  --color-finanze: #0e8f86;
+  --color-vita: #b0508c;
+  --color-relax: #3d4f9a;
   --font-sans: "Figtree Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
 }
@@ -35,6 +37,7 @@ body {
   line-height: 1.45;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 input,
@@ -48,7 +51,7 @@ textarea {
 :focus-visible {
   outline: 2px solid var(--color-acqua);
   outline-offset: 2px;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 .num {
@@ -58,11 +61,51 @@ textarea {
 .display {
   font-family: var(--font-display);
   font-optical-sizing: auto;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+}
+
+/* Cards: white, no outline, two very soft shadows (depth without borders) */
+.surface {
+  background: var(--color-card);
+  border-radius: 22px;
+  box-shadow: 0 1px 1px rgba(16, 24, 40, 0.03), 0 6px 20px -6px rgba(16, 24, 40, 0.08);
+}
+
+/* Hero panel highlight: one soft light in the top-right corner */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: -40% -30% auto auto;
+  width: 75%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.page-in {
+  animation: rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
     animation: none !important;
   }

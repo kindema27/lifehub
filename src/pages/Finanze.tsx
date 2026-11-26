@@ -8,11 +8,11 @@ import { budgetStatus, detectRecurring, merchantKey, monthOf, monthReport, prevM
 import type { Category, Txn } from '../finance/types'
 import { dateKey } from '../lib/calc'
 import { useSetting } from '../settings'
-import { Button, Card, Chip, Empty, Page, fmtDate, inputCls } from '../ui'
+import { Button, Card, Chip, Empty, HeaderButton, Page, fmtDate, inputCls } from '../ui'
 import { Tabs } from './nutrizione/common'
 
 export const FC = 'var(--color-finanze)'
-const FHEX = '#0f8f86'
+const FHEX = '#0e8f86'
 const eur = (n: number, d = 0) => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: d, maximumFractionDigits: d })
 const monthLabel = (m: string) => new Date(m + '-15T12:00').toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })
 const nextMonth = (m: string) => { const [y, mm] = m.split('-').map(Number); return mm === 12 ? `${y + 1}-01` : `${y}-${String(mm + 1).padStart(2, '0')}` }
@@ -47,7 +47,7 @@ function TxnRow({ t, cats, open, onToggle }: { t: Txn; cats: Category[]; open: b
         <span className="h-9 w-1.5 shrink-0 rounded-full" style={{ background: macro?.color ?? '#dce2ea' }} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px]">{t.description}</span>
-          <span className="block text-xs text-muted">{fmtDate(t.date + 'T12:00', { day: 'numeric', month: 'short' })} · {c ? (c.parentId ? `${macro?.name} › ${c.name}` : c.name) : <b style={{ color: '#c83e5d' }}>da smistare</b>}</span>
+          <span className="block text-xs text-muted">{fmtDate(t.date + 'T12:00', { day: 'numeric', month: 'short' })} · {c ? (c.parentId ? `${macro?.name} › ${c.name}` : c.name) : <b style={{ color: '#d0425f' }}>da smistare</b>}</span>
         </span>
         <span className={`num shrink-0 font-semibold ${t.amount > 0 ? 'text-[#2f9e44]' : ''}`}>{t.amount > 0 ? '+' : ''}{eur(t.amount, 2)}</span>
       </button>
@@ -85,7 +85,7 @@ function MeseTab({ month, setMonth }: { month: string; setMonth: (m: string) => 
       {alerts.length > 0 && (
         <Card>
           {alerts.map((a) => (
-            <p key={a.budget.id} className="text-sm" style={{ color: a.level === 'over' ? '#c83e5d' : '#9a5408' }}>
+            <p key={a.budget.id} className="text-sm" style={{ color: a.level === 'over' ? '#d0425f' : '#9a5408' }}>
               {cats.find((c) => c.id === a.budget.categoryId)?.name}: {a.level === 'over' ? 'budget superato' : `${Math.round(a.pct * 100)}% del budget`} ({eur(a.spent)} di {eur(a.budget.monthly)})
             </p>
           ))}
@@ -102,7 +102,7 @@ function MeseTab({ month, setMonth }: { month: string; setMonth: (m: string) => 
                 <li key={b.id}>
                   <div className="flex items-baseline justify-between text-[15px]">
                     <span>{b.name}</span>
-                    <span className="num"><b>{eur(b.amount)}</b>{b.prev > 0 && <span className="ml-2 text-xs" style={{ color: diff > 0 ? '#c83e5d' : '#2f9e44' }}>{diff > 0 ? '+' : '−'}{eur(Math.abs(diff))}</span>}</span>
+                    <span className="num"><b>{eur(b.amount)}</b>{b.prev > 0 && <span className="ml-2 text-xs" style={{ color: diff > 0 ? '#d0425f' : '#2f9e44' }}>{diff > 0 ? '+' : '−'}{eur(Math.abs(diff))}</span>}</span>
                   </div>
                   <div className="relative mt-1 h-2.5 rounded-full bg-paper">
                     <div className="absolute inset-y-0 left-0 rounded-full opacity-30" style={{ width: `${(b.prev / max) * 100}%`, background: b.color ?? '#8a96a5' }} />
@@ -114,7 +114,7 @@ function MeseTab({ month, setMonth }: { month: string; setMonth: (m: string) => 
           </ul>
         )}
         {rep.uncategorized > 0 && (
-          <button className="mt-4 w-full rounded-[12px] px-3 py-2.5 text-sm font-semibold" style={{ background: '#c83e5d14', color: '#c83e5d' }} onClick={() => nav('/finanze/movimenti')}>
+          <button className="mt-4 w-full rounded-[12px] px-3 py-2.5 text-sm font-semibold" style={{ background: '#d0425f14', color: '#d0425f' }} onClick={() => nav('/finanze/movimenti')}>
             {eur(rep.uncategorized)} da smistare: categorizzali
           </button>
         )}
@@ -192,7 +192,7 @@ function BudgetTab({ month }: { month: string }) {
               {s && (
                 <>
                   <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-paper">
-                    <div className="h-full rounded-full" style={{ width: `${Math.min(100, s.pct * 100)}%`, background: s.level === 'over' ? '#c83e5d' : s.level === 'warn' ? '#d9780f' : m.color }} />
+                    <div className="h-full rounded-full" style={{ width: `${Math.min(100, s.pct * 100)}%`, background: s.level === 'over' ? '#d0425f' : s.level === 'warn' ? '#e07a12' : m.color }} />
                   </div>
                   <div className="mt-0.5 text-xs text-muted num">{eur(s.spent)} di {eur(s.budget.monthly)} · {Math.round(s.pct * 100)}%</div>
                 </>
@@ -254,7 +254,7 @@ function ContiTab() {
           Serve la sincronizzazione Supabase con la funzione "bank" installata (vedi README).
         </p>
         {daysLeft != null && (
-          <p className="mb-3 rounded-[10px] px-3 py-2 text-sm" style={daysLeft <= 7 ? { background: '#c83e5d14', color: '#c83e5d' } : { background: '#0f8f8614', color: FHEX }}>
+          <p className="mb-3 rounded-[10px] px-3 py-2 text-sm" style={daysLeft <= 7 ? { background: '#d0425f14', color: '#d0425f' } : { background: '#0e8f8614', color: FHEX }}>
             {daysLeft > 0 ? `Accesso valido ancora ${daysLeft} giorni.` : 'Accesso scaduto: ricollega la banca.'}
             {bank.lastSync && ` Ultimo aggiornamento ${new Date(bank.lastSync).toLocaleString('it-IT')}.`}
           </p>
@@ -317,7 +317,7 @@ export default function Finanze() {
       title="Finanze"
       subtitle={monthLabel(month)}
       accent={FC}
-      action={<button onClick={() => nav('/finanze/conti')} className="rounded-[12px] bg-white/15 px-3 py-2 text-sm font-semibold text-white">Banca e import</button>}
+      action={<HeaderButton onClick={() => nav('/finanze/conti')}>Banca e import</HeaderButton>}
       band={
         <div className="flex gap-8">
           <div>

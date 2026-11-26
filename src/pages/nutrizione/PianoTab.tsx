@@ -177,7 +177,7 @@ export default function PianoTab({ plan }: { plan: Plan }) {
 
   return (
     <>
-      <Card title="Piano attivo" right={!saved ? <span className="text-xs font-medium" style={{ color: '#c83e5d' }}>modifiche non salvate</span> : undefined}>
+      <Card title="Piano attivo">
         <input className={inputCls + ' font-semibold'} value={draft.name} onChange={(e) => change({ ...draft, name: e.target.value })} />
         {draft.notes && <p className="mt-2 text-xs text-muted">{draft.notes}</p>}
 
@@ -222,12 +222,18 @@ export default function PianoTab({ plan }: { plan: Plan }) {
         )}
       </Card>
 
-      <div className="sticky bottom-20 z-10 flex gap-2">
-        <Button color={NC} className="flex-1 shadow-lg" disabled={saved} onClick={async () => { await savePlan({ ...draft, active: true }); setSaved(true) }}>
-          Salva piano
-        </Button>
-        {!saved && <Button variant="soft" className="bg-white shadow-lg" onClick={() => { setDraft(clone(plan)); setSaved(true) }}>Annulla</Button>}
-      </div>
+      {!saved && (
+        <>
+          <div className="h-20" aria-hidden />
+          <div className="fixed inset-x-0 z-30 px-4" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 92px)' }}>
+            <div className="mx-auto flex max-w-md items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-white shadow-[0_12px_30px_-10px_rgba(16,24,40,0.5)]">
+              <span className="flex-1 whitespace-nowrap text-sm font-medium">Non salvato</span>
+              <button className="rounded-full px-3 py-2 text-sm font-semibold text-white/70" onClick={() => { setDraft(clone(plan)); setSaved(true) }}>Annulla</button>
+              <button className="rounded-full px-5 py-2 text-sm font-semibold text-white" style={{ background: NHEX }} onClick={async () => { await savePlan({ ...draft, active: true }); setSaved(true) }}>Salva piano</button>
+            </div>
+          </div>
+        </>
+      )}
 
       <VarietyCard />
 

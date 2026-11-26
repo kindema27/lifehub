@@ -54,7 +54,7 @@ export default function SettimanaTab({ plan }: { plan: Plan }) {
           const isOpen = openDay === d
           const today = d === todayKey()
           return (
-            <section key={d} className="rounded-[20px] bg-card shadow-[0_1px_2px_rgba(24,34,47,0.06)] ring-1 ring-line/70">
+            <section key={d} className="surface">
               <button className="flex w-full items-center justify-between px-4 py-3" onClick={() => setOpenDay(isOpen ? '' : d)}>
                 <span className="font-semibold capitalize">
                   {fmtDate(d + 'T12:00', { weekday: 'long', day: 'numeric' })}

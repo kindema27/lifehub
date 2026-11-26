@@ -80,8 +80,17 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Home: blocchi di lavoro di oggi + avviso sulle attività che finiranno dopo la scadenza
 - Nota: il vecchio campo `day` (v0.4) resta nei dati ma non è più usato
 
+## v0.6 — Relax, ricettario, grafica (richiesta del 26/11)
+- [x] Grafica: titoli grandi su fondo chiaro, pannello hero nel colore dell'area, schede senza bordi con ombra morbida (`.surface`), controlli segmentati stile iOS, barra in basso in vetro smerigliato, anelli di attività in home (acqua, palestra, relax), pagina "Altro" a icone
+- [x] Fix: "Salva piano" ora è una barra flottante sopra la navigazione, visibile solo con modifiche non salvate (prima era attaccata alla barra)
+- [x] Ricettario (`src/recipes`): 281 ricette originali per 1 porzione, composte da basi × condimenti, proteine × cotture, bowl, più ricette scritte a mano (colazioni, spuntini, zuppe, contorni, dolci). Ricerca, filtri a chip (pasto, veloci, stagione, vegetariane, vegane, proteiche, tipo, preferite, mie), "Per oggi dal tuo piano", porzioni, aggiungi alla spesa, "si abbina a"
+- [x] Collegamento al piano: "Ricette con questi alimenti" su ogni pasto, "Usa per il pranzo di …" salva la ricetta sul pasto (MenuSlot.recipeId)
+- [x] Ricette proprie: crea/modifica/elimina, "Incolla una ricetta" che riconosce titolo, ingredienti e passaggi (tabella myRecipes, sincronizzata)
+- [x] Relax (`src/relax`, `pages/relax`): percorso di 14 tappe, 5 respirazioni guidate con cerchio animato, suono e vibrazione (lento 4-6, quadrato, 4-7-8, coerenza cardiaca, sospiro fisiologico), 5-4-3-2-1, giochi Bolle / Giardino zen / Lucciole / Mandala, minuti al giorno e giorni di fila (tabella relaxLogs)
+- DB v5: myRecipes, relaxLogs. Test: 56/56
+
 ## Punto di ripresa
-Ultimo passo completato: Lavoro riprogettato con pianificatore automatico (v0.5.0), 45/45 test verdi, schermate verificate.
+Ultimo passo completato: v0.6.0 (Relax, ricettario, nuova grafica, fix Salva piano), 56/56 test verdi, schermate verificate.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Diario pasti e dispensa (NUT-08…10); abitudini (X-04)

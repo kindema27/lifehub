@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { addSet, finishSession, removeSet, scheduleRest, cancelRest, updateSet, useExercises, useSession, useSessions, useTemplates } from '../../gym/data'
 import { lastSetsFor, suggestLoad, volume } from '../../gym/logic'
 import { useSetting } from '../../settings'
-import { Button, Card, Empty, Page, fmtDate } from '../../ui'
+import { Button, Card, Empty, HeaderButton, Page, fmtDate } from '../../ui'
 import { GC, GHEX } from './Allenamento'
 
 function useRestTimer() {
@@ -61,7 +61,7 @@ export default function Sessione() {
       title={s.kind}
       subtitle={fmtDate(s.date + 'T12:00', { weekday: 'long', day: 'numeric', month: 'long' })}
       accent={GC}
-      action={<button className="rounded-[12px] bg-white/15 px-3 py-2 text-sm font-semibold" onClick={() => nav('/allenamento/oggi')}>Chiudi</button>}
+      action={<HeaderButton onClick={() => nav('/allenamento/oggi')}>Chiudi</HeaderButton>}
       band={
         <div className="flex gap-8">
           <div><div className="display num text-[32px] font-bold leading-none">{doneSets}<span className="text-lg text-white/70">/{s.sets.length}</span></div><div className="text-sm text-white/80">serie fatte</div></div>
@@ -78,7 +78,7 @@ export default function Sessione() {
         const last = lastSetsFor(eid, sessions, s.id)
         return (
           <Card key={eid} title={name(eid)} right={te ? <span className="num text-sm text-muted">{te.sets}×{te.reps}</span> : undefined}>
-            {live && sug?.reason && <p className="mb-2 rounded-[10px] px-3 py-2 text-sm" style={{ background: '#d9780f14', color: '#9a5408' }}>{sug.reason}</p>}
+            {live && sug?.reason && <p className="mb-2 rounded-[10px] px-3 py-2 text-sm" style={{ background: '#e07a1214', color: '#9a5408' }}>{sug.reason}</p>}
             {last.length > 0 && <p className="mb-2 text-xs text-muted">Ultima volta: {last.map((x) => `${x.reps ?? '–'}×${x.kg ?? 0}`).join(', ')} kg</p>}
             <div className="space-y-1.5">
               {s.sets.filter((x) => x.exerciseId === eid).map((set, i) => (

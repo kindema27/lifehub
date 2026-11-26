@@ -2,7 +2,7 @@ import type { MenuSlot, Plan, PlanOption } from '../../nutrition/types'
 import { formatQty, normUnit } from '../../nutrition/shopping'
 
 export const NC = 'var(--color-nutrizione)'
-export const NHEX = '#3e8e5a'
+export const NHEX = '#2f8f5b'
 
 export function optionById(plan: Plan | null | undefined, id: string | null): PlanOption | undefined {
   if (!plan || !id) return undefined
@@ -32,13 +32,13 @@ export const summary = (option: PlanOption | undefined, picks: Record<string, nu
 
 export function Tabs<T extends string>({ value, onChange, tabs, color = NHEX }: { value: T; onChange: (t: T) => void; tabs: { key: T; label: string }[]; color?: string }) {
   return (
-    <div className="flex gap-1 rounded-[16px] bg-white p-1 ring-1 ring-line">
+    <div className="flex gap-1 rounded-full bg-[#e7eaef] p-1">
       {tabs.map((t) => (
         <button
           key={t.key}
           onClick={() => onChange(t.key)}
-          className="flex-1 rounded-[12px] py-2 text-sm font-semibold transition"
-          style={value === t.key ? { background: color, color: '#fff' } : { color: '#5e6b7a' }}
+          className="flex-1 rounded-full py-2 text-[14px] font-semibold transition"
+          style={value === t.key ? { background: '#fff', color, boxShadow: '0 1px 2px rgba(16,24,40,.08), 0 2px 8px rgba(16,24,40,.06)' } : { color: '#646c78' }}
         >
           {t.label}
         </button>
@@ -52,7 +52,7 @@ export function Reasons({ reasons }: { reasons?: string[] }) {
   return (
     <div className="mt-1.5 flex flex-wrap gap-1">
       {reasons.map((r) => (
-        <span key={r} className="rounded-full px-2 py-0.5 text-[11px]" style={{ background: '#3e8e5a17', color: NHEX }}>
+        <span key={r} className="rounded-full px-2 py-0.5 text-[11px]" style={{ background: '#2f8f5b17', color: NHEX }}>
           {r}
         </span>
       ))}

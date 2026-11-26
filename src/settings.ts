@@ -92,6 +92,8 @@ export const DEFAULTS = {
   health: { connected: false, lastSync: 0, stepsGoal: 8000 } as HealthSettings,
   bank: { validUntil: null, lastSync: null, bankName: 'Intesa Sanpaolo' } as BankSettings,
   work: DEFAULT_WORK as WorkSettings,
+  recipes: { favorites: [] as string[] },
+  relax: { dailyGoalMin: 10, sound: true, haptics: true, pathDay: 0 },
 }
 
 export type SettingKey = keyof typeof DEFAULTS

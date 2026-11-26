@@ -31,10 +31,10 @@ export interface BmiClass {
 
 export const BMI_CLASSES: BmiClass[] = [
   { key: 'under', label: 'Sottopeso', min: 0, max: 18.5, color: '#7aa6c2' },
-  { key: 'normal', label: 'Normopeso', min: 18.5, max: 25, color: '#3e8e5a' },
+  { key: 'normal', label: 'Normopeso', min: 18.5, max: 25, color: '#2f8f5b' },
   { key: 'over', label: 'Sovrappeso', min: 25, max: 30, color: '#d9a400' },
   { key: 'ob1', label: 'Obesità classe I', min: 30, max: 35, color: '#e07a3f' },
-  { key: 'ob2', label: 'Obesità classe II', min: 35, max: 40, color: '#c83e5d' },
+  { key: 'ob2', label: 'Obesità classe II', min: 35, max: 40, color: '#d0425f' },
   { key: 'ob3', label: 'Obesità classe III', min: 40, max: Infinity, color: '#9b2c2c' },
 ]
 

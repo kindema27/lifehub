@@ -7,11 +7,13 @@ import SettimanaTab from './SettimanaTab'
 import SpesaTab from './SpesaTab'
 import PianoTab from './PianoTab'
 import { StartEmpty } from './Import'
+import Browser from '../ricette/Browser'
 
-type Tab = 'oggi' | 'settimana' | 'spesa' | 'piano'
+type Tab = 'oggi' | 'settimana' | 'ricette' | 'spesa' | 'piano'
 const TABS: { key: Tab; label: string }[] = [
   { key: 'oggi', label: 'Oggi' },
   { key: 'settimana', label: 'Settimana' },
+  { key: 'ricette', label: 'Ricette' },
   { key: 'spesa', label: 'Spesa' },
   { key: 'piano', label: 'Piano' },
 ]
@@ -31,6 +33,7 @@ export default function Nutrizione() {
           <Tabs value={t} onChange={(k) => nav(`/nutrizione/${k}`, { replace: true })} tabs={TABS} />
           {t === 'oggi' && <OggiTab plan={plan} />}
           {t === 'settimana' && <SettimanaTab plan={plan} />}
+          {t === 'ricette' && <Browser />}
           {t === 'spesa' && <SpesaTab />}
           {t === 'piano' && <PianoTab plan={plan} />}
         </>

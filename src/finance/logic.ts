@@ -20,8 +20,8 @@ export const DEFAULT_CATEGORIES: [string, string, Category['type'], string[]][] 
 ]
 
 export const CATEGORY_COLORS: Record<string, string> = {
-  casa: '#6151c4', alimentari: '#3e8e5a', ristoranti: '#d9780f', trasporti: '#2878c8', salute: '#c83e5d',
-  shopping: '#a8508a', svago: '#0f8f86', finanza: '#5e6b7a', entrate: '#2f9e44', trasferimenti: '#8a96a5',
+  casa: '#5b4fd1', alimentari: '#2f8f5b', ristoranti: '#e07a12', trasporti: '#2b7fd4', salute: '#d0425f',
+  shopping: '#b0508c', svago: '#0e8f86', finanza: '#646c78', entrate: '#2f9e44', trasferimenti: '#8a96a5',
 }
 
 /** Starter rules for common Italian merchants and bank wording. */

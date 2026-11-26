@@ -12,10 +12,10 @@ import { Button, Card, Chip, Empty, Field, Page, fmtDate, inputCls } from '../ui
 import { Tabs } from './nutrizione/common'
 
 export const WC = 'var(--color-lavoro)'
-const WHEX = '#6151c4'
+const WHEX = '#5b4fd1'
 const PRIO: Record<number, { label: string; color: string }> = {
-  1: { label: 'Alta', color: '#c83e5d' },
-  2: { label: 'Media', color: '#d9780f' },
+  1: { label: 'Alta', color: '#d0425f' },
+  2: { label: 'Media', color: '#e07a12' },
   3: { label: 'Bassa', color: '#8a96a5' },
 }
 const H = (min: number) => {
@@ -231,13 +231,13 @@ function Calendar({ onTask, onMeeting }: { onTask: (id: string) => void; onMeeti
         <Chip active={!three} color={WHEX} onClick={() => setThree(false)}>Settimana</Chip>
         <Chip active={three} color={WHEX} onClick={() => setThree(true)}>3 giorni</Chip>
       </div>
-      <section className="overflow-hidden rounded-[20px] bg-card shadow-[0_1px_2px_rgba(24,34,47,0.06)] ring-1 ring-line/70">
+      <section className="overflow-hidden surface">
         <div className="grid border-b border-line" style={{ gridTemplateColumns: `34px repeat(${days.length}, 1fr)` }}>
           <div />
           {days.map((d) => {
             const used = blocks.filter((b) => b.date === d).reduce((t, b) => t + b.end - b.start, 0)
             return (
-              <div key={d} className="px-1 py-2 text-center" style={d === today ? { background: '#6151c40f' } : undefined}>
+              <div key={d} className="px-1 py-2 text-center" style={d === today ? { background: '#5b4fd10f' } : undefined}>
                 <div className="text-[11px] capitalize text-muted">{fmtDate(d + 'T12:00', { weekday: 'short' })}</div>
                 <div className="display num text-lg font-semibold leading-none" style={d === today ? { color: WHEX } : undefined}>{Number(d.slice(8))}</div>
                 <div className="num mt-0.5 text-[10px] text-muted">{d < today ? '' : used ? `${H(used)} di lavoro` : 'libero'}</div>
@@ -254,7 +254,7 @@ function Calendar({ onTask, onMeeting }: { onTask: (id: string) => void; onMeeti
           {days.map((d) => {
             const lunchTop = ((hm(work.lunchStart) - startMin) / 60) * PX
             return (
-              <div key={d} className="relative border-l border-line" style={d === today ? { background: '#6151c408' } : undefined}>
+              <div key={d} className="relative border-l border-line" style={d === today ? { background: '#5b4fd108' } : undefined}>
                 {hours.map((h) => <div key={h} className="absolute inset-x-0 border-t border-line/60" style={{ top: ((h - startMin) / 60) * PX }} />)}
                 <div className="absolute inset-x-0 bg-paper" style={{ top: lunchTop, height: (work.lunchMin / 60) * PX }} />
                 {meetingsOn(d, meetings).map((m) => (
@@ -274,7 +274,7 @@ function Calendar({ onTask, onMeeting }: { onTask: (id: string) => void; onMeeti
                   )
                 })}
                 {d === today && nowMin >= startMin && nowMin <= endMin && (
-                  <div className="pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-[#c83e5d]" style={{ top: ((nowMin - startMin) / 60) * PX }} />
+                  <div className="pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-[#d0425f]" style={{ top: ((nowMin - startMin) / 60) * PX }} />
                 )}
               </div>
             )
@@ -307,7 +307,7 @@ function Gantt({ onTask }: { onTask: (id: string) => void }) {
         <div className="text-sm font-semibold">{fmtDate(start + 'T12:00')} – {fmtDate(days[days.length - 1] + 'T12:00')}</div>
         <button className="px-3 py-2 text-xl text-muted" onClick={() => setStart(addDays(start, 7))} aria-label="Avanti">›</button>
       </div>
-      <section className="overflow-hidden rounded-[20px] bg-card shadow-[0_1px_2px_rgba(24,34,47,0.06)] ring-1 ring-line/70">
+      <section className="overflow-hidden surface">
         {open.length === 0 ? (
           <div className="p-4"><Empty>Nessuna attività aperta.</Empty></div>
         ) : (
@@ -333,7 +333,7 @@ function Gantt({ onTask }: { onTask: (id: string) => void }) {
                   {days.map((d) => {
                     const wd = isoWeekday(d)
                     return (
-                      <div key={d} className="flex shrink-0 flex-col items-center justify-center text-[10px]" style={{ width: COL, color: d === today ? WHEX : work.workdays.includes(wd) ? '#5e6b7a' : '#b5bfcc', fontWeight: d === today ? 700 : 400, borderLeft: wd === 1 ? '1px solid #dce2ea' : undefined }}>
+                      <div key={d} className="flex shrink-0 flex-col items-center justify-center text-[10px]" style={{ width: COL, color: d === today ? WHEX : work.workdays.includes(wd) ? '#646c78' : '#b5bfcc', fontWeight: d === today ? 700 : 400, borderLeft: wd === 1 ? '1px solid #dce2ea' : undefined }}>
                         <span>{'LMMGVSD'[wd - 1]}</span>
                         <span className="num">{Number(d.slice(8))}</span>
                       </div>
@@ -349,7 +349,7 @@ function Gantt({ onTask }: { onTask: (id: string) => void }) {
                         const mins = p?.blocks.filter((b) => b.date === d).reduce((s, b) => s + b.end - b.start, 0) ?? 0
                         const wd = isoWeekday(d)
                         return (
-                          <div key={d} className="relative shrink-0" style={{ width: COL, background: d === today ? '#6151c40c' : !work.workdays.includes(wd) ? '#f5f7fa' : undefined, borderLeft: wd === 1 ? '1px solid #dce2ea' : undefined }}>
+                          <div key={d} className="relative shrink-0" style={{ width: COL, background: d === today ? '#5b4fd10c' : !work.workdays.includes(wd) ? '#f5f7fa' : undefined, borderLeft: wd === 1 ? '1px solid #dce2ea' : undefined }}>
                             {mins > 0 && <div className="absolute inset-x-0 top-1/2 h-4 -translate-y-1/2" style={{ background: c, opacity: 0.35 + Math.min(1, mins / 480) * 0.65 }} />}
                             {t.due === d && <div className="absolute top-1/2 left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rotate-45 border-2 border-white" style={{ background: '#18222f' }} title="Scadenza" />}
                           </div>
@@ -412,7 +412,7 @@ function TaskList({ onTask, tags }: { onTask: (id: string) => void; tags: string
                   <button className="min-w-0 flex-1 text-left" onClick={() => onTask(t.id)}>
                     <div className={t.done ? 'text-muted line-through' : 'font-medium'}>{t.title}</div>
                     <div className="mt-0.5 text-xs text-muted">
-                      {t.tag && <span className="mr-1.5 rounded-full px-1.5 py-0.5" style={{ background: '#6151c414', color: WHEX }}>{t.tag}</span>}
+                      {t.tag && <span className="mr-1.5 rounded-full px-1.5 py-0.5" style={{ background: '#5b4fd114', color: WHEX }}>{t.tag}</span>}
                       {t.due && <>scade {dayLabel(t.due, today)} · </>}
                       {!t.done && <>{H(rem)} rimaste · </>}
                       {finishText(p, t, today)}
@@ -473,7 +473,7 @@ function Diario({ tags }: { tags: string[] }) {
             <ul className="space-y-2">
               {list.map((l) => (
                 <li key={l.id} className="flex items-start justify-between gap-2 text-[15px]">
-                  <span>{l.tag && <span className="mr-2 rounded-full px-2 py-0.5 text-xs" style={{ background: '#6151c414', color: WHEX }}>{l.tag}</span>}{l.text}</span>
+                  <span>{l.tag && <span className="mr-2 rounded-full px-2 py-0.5 text-xs" style={{ background: '#5b4fd114', color: WHEX }}>{l.tag}</span>}{l.text}</span>
                   <button className="text-xs text-muted" onClick={() => deleteLog(l.id)} aria-label="Elimina">✕</button>
                 </li>
               ))}

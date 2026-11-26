@@ -67,7 +67,7 @@ export default function SpesaTab() {
         <Empty>Niente da comprare.</Empty>
       ) : (
         Object.entries(groups).map(([aisle, rows]) => (
-          <section key={aisle} className="rounded-[20px] bg-card shadow-[0_1px_2px_rgba(24,34,47,0.06)] ring-1 ring-line/70 px-4 py-2">
+          <section key={aisle} className="surface px-4 py-2">
             <h3 className="py-1 text-xs font-semibold text-muted">{aisle}</h3>
             <ul>
               {rows.map((i) => (
