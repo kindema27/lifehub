@@ -20,7 +20,7 @@ export const AREAS: Area[] = [
   { key: 'vita', label: 'Casa', color: 'var(--color-vita)', icon: 'vita', route: '/vita', hint: 'Scadenze' },
 ]
 
-export type IconName = 'oggi' | 'corpo' | 'acqua' | 'aree' | 'impostazioni' | 'cibo' | 'palestra' | 'lavoro' | 'finanze' | 'vita' | 'relax' | 'ricette'
+export type IconName = 'oggi' | 'corpo' | 'acqua' | 'aree' | 'impostazioni' | 'cibo' | 'palestra' | 'lavoro' | 'finanze' | 'vita' | 'relax' | 'ricette' | 'piu'
 
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
@@ -97,8 +97,13 @@ export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
       )}
       {name === 'impostazioni' && (
         <g {...p}>
+          <path d="M18.79 10.31 L21.11 10.70 L21.11 13.30 L18.79 13.69 A7 7 0 0 1 18.00 15.61 L19.36 17.52 L17.52 19.36 L15.61 18.00 A7 7 0 0 1 13.69 18.79 L13.30 21.11 L10.70 21.11 L10.31 18.79 A7 7 0 0 1 8.39 18.00 L6.48 19.36 L4.64 17.52 L6.00 15.61 A7 7 0 0 1 5.21 13.69 L2.89 13.30 L2.89 10.70 L5.21 10.31 A7 7 0 0 1 6.00 8.39 L4.64 6.48 L6.48 4.64 L8.39 6.00 A7 7 0 0 1 10.31 5.21 L10.70 2.89 L13.30 2.89 L13.69 5.21 A7 7 0 0 1 15.61 6.00 L17.52 4.64 L19.36 6.48 L18.00 8.39 A7 7 0 0 1 18.79 10.31Z" />
           <circle cx="12" cy="12" r="3" />
-          <path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" />
+        </g>
+      )}
+      {name === 'piu' && (
+        <g {...p} strokeWidth={2.2}>
+          <path d="M12 5v14M5 12h14" />
         </g>
       )}
     </svg>

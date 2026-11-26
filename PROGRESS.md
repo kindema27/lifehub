@@ -89,8 +89,15 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Relax (`src/relax`, `pages/relax`): percorso di 14 tappe, 5 respirazioni guidate con cerchio animato, suono e vibrazione (lento 4-6, quadrato, 4-7-8, coerenza cardiaca, sospiro fisiologico), 5-4-3-2-1, giochi Bolle / Giardino zen / Lucciole / Mandala, minuti al giorno e giorni di fila (tabella relaxLogs)
 - DB v5: myRecipes, relaxLogs. Test: 56/56
 
+## v0.7 — scorciatoie e nuovi giochi (richiesta del 26/11)
+- [x] Icona Impostazioni a ingranaggio
+- [x] Pulsante + globale al centro della barra in basso (`src/QuickAdd.tsx`): bicchiere d'acqua (un tocco), allenamento fatto (tipo + durata), inizia scheda, peso, attività di lavoro (titolo, ore, scadenza), voce nella lista della spesa, spesa in contanti (importo, descrizione, categoria), respira 1 minuto, scadenza casa, nuova ricetta. Conferma con un messaggio in basso. Tolto il + che c'era solo in Lavoro
+- [x] Barra in basso: Oggi, Cibo, +, Lavoro, Altro (Palestra resta in Altro, in home e nel +)
+- [x] Giochi nuovi su canvas: Stagno di koi (ispirato a Zen Koi: tocchi l'acqua, cade il cibo e i pesci arrivano), Seta (ispirato a weavesilk.com: fili di luce con simmetria e specchio), Sfumature (ispirato a I Love Hue: riordina una sfumatura, livelli via via più difficili, logica in `src/relax/hue.ts` con test), Lanterne (lanterne che salgono sopra un lago al tramonto, con riflessi)
+- Test: 60/60
+
 ## Punto di ripresa
-Ultimo passo completato: v0.6.0 (Relax, ricettario, nuova grafica, fix Salva piano), 56/56 test verdi, schermate verificate.
+Ultimo passo completato: v0.7.0 (ingranaggio, + globale con scorciatoie, 4 nuovi giochi relax), 60/60 test verdi, schermate verificate.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Diario pasti e dispensa (NUT-08…10); abitudini (X-04)

@@ -4,13 +4,13 @@ import { logRelax } from '../../relax/data'
 import { GROUNDING, breathByKey, cycleSec, cyclesFor, phaseAt, scaleFor, type Breath } from '../../relax/logic'
 import { buzz, chime } from '../../lib/sound'
 import { setSetting, useSetting } from '../../settings'
-import { Bolle, Lucciole, Mandala, Zen } from './games'
+import { Koi, Lanterne, Seta, Sfumature } from './games'
 
 const NIGHT = '#1b2350'
 
-function Shell({ title, onClose, dark = true, children, closeLabel = 'Fine' }: { title: string; onClose: () => void; dark?: boolean; children: ReactNode; closeLabel?: string }) {
+function Shell({ title, onClose, dark = true, bg, children, closeLabel = 'Fine' }: { title: string; onClose: () => void; dark?: boolean; bg?: string; children: ReactNode; closeLabel?: string }) {
   return (
-    <div className="fixed inset-0 z-50 flex flex-col" style={{ background: dark ? NIGHT : '#fff', color: dark ? '#fff' : 'var(--color-ink)' }}>
+    <div className="fixed inset-0 z-50 flex flex-col" style={{ background: bg ?? (dark ? NIGHT : '#fff'), color: dark ? '#fff' : 'var(--color-ink)' }}>
       <div className="flex items-center justify-between px-5 pb-3" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 14px)' }}>
         <div className="display text-[20px] font-semibold">{title}</div>
         <button onClick={onClose} className="rounded-full px-4 py-2 text-sm font-semibold" style={{ background: dark ? 'rgba(255,255,255,.12)' : 'var(--color-field)' }}>{closeLabel}</button>
@@ -180,11 +180,11 @@ function Grounding({ step }: { step?: number }) {
 
 // ---------------------------------------------------------------- games wrapper
 
-const GAMES: Record<string, { title: string; dark: boolean; C: typeof Bolle }> = {
-  bolle: { title: 'Bolle', dark: false, C: Bolle },
-  zen: { title: 'Giardino zen', dark: false, C: Zen },
-  lucciole: { title: 'Lucciole', dark: true, C: Lucciole },
-  mandala: { title: 'Mandala', dark: false, C: Mandala },
+const GAMES: Record<string, { title: string; dark: boolean; bg?: string; C: typeof Koi }> = {
+  koi: { title: 'Stagno di koi', dark: true, bg: '#0e4450', C: Koi },
+  seta: { title: 'Seta', dark: true, bg: '#0f1330', C: Seta },
+  sfumature: { title: 'Sfumature', dark: false, C: Sfumature },
+  lanterne: { title: 'Lanterne', dark: true, bg: '#141a4a', C: Lanterne },
 }
 
 function Game({ kind }: { kind: string }) {
@@ -198,7 +198,7 @@ function Game({ kind }: { kind: string }) {
   }, [kind])
   if (!g) return null
   return (
-    <Shell title={g.title} dark={g.dark} onClose={() => nav(-1)}>
+    <Shell title={g.title} dark={g.dark} bg={g.bg} onClose={() => nav(-1)}>
       <g.C sound={cfg.sound} haptics={cfg.haptics} />
     </Shell>
   )

@@ -9,46 +9,102 @@ export const XC = 'var(--color-relax)'
 export const XHEX = '#3d4f9a'
 
 const GAMES = [
-  { key: 'bolle', name: 'Bolle', hint: 'Scoppiale una a una', art: 'bolle' },
-  { key: 'zen', name: 'Giardino zen', hint: 'Disegna onde nella sabbia', art: 'zen' },
-  { key: 'lucciole', name: 'Lucciole', hint: 'Toccale e ascolta', art: 'lucciole' },
-  { key: 'mandala', name: 'Mandala', hint: 'Disegna a specchio', art: 'mandala' },
+  { key: 'koi', name: 'Stagno di koi', hint: 'Dai da mangiare ai pesci' },
+  { key: 'seta', name: 'Seta', hint: 'Tessi luce a specchio' },
+  { key: 'sfumature', name: 'Sfumature', hint: 'Rimetti in ordine i colori' },
+  { key: 'lanterne', name: 'Lanterne', hint: 'Lasciale salire nel cielo' },
 ] as const
 
-function GameArt({ kind }: { kind: (typeof GAMES)[number]['art'] }) {
+type GameKey = (typeof GAMES)[number]['key']
+
+function Fish({ x, y, rot, s = 1, base, spot }: { x: number; y: number; rot: number; s?: number; base: string; spot?: string }) {
   return (
-    <svg viewBox="0 0 120 72" className="h-full w-full" aria-hidden>
-      {kind === 'bolle' && (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+      <path d="M-2 0 C 4 -7, 20 -6, 26 0 C 20 6, 4 7, -2 0 Z" fill="rgba(3,30,36,.3)" transform="translate(4 5)" />
+      <path d="M-4 0 L -13 -6 Q -10 0 -13 6 Z" fill="rgba(255,240,228,.6)" />
+      <ellipse cx="17" cy="-6" rx="5" ry="2" transform="rotate(-35 17 -6)" fill="rgba(255,245,235,.55)" />
+      <ellipse cx="17" cy="6" rx="5" ry="2" transform="rotate(35 17 6)" fill="rgba(255,245,235,.55)" />
+      <path d="M-4 0 C 4 -7, 20 -6, 26 0 C 20 6, 4 7, -4 0 Z" fill={base} />
+      {spot && <ellipse cx="14" cy="-1" rx="6" ry="3.4" fill={spot} />}
+      {spot && <ellipse cx="4" cy="1.5" rx="3.5" ry="2.2" fill={spot} />}
+    </g>
+  )
+}
+
+function GameArt({ kind }: { kind: GameKey }) {
+  return (
+    <svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden>
+      {kind === 'koi' && (
         <g>
-          <rect width="120" height="72" fill="#e6ecfb" />
-          {[0, 1, 2, 3, 4].map((x) => [0, 1, 2].map((y) => (
-            <circle key={`${x}${y}`} cx={18 + x * 21 + (y % 2) * 10} cy={16 + y * 20} r="8.5" fill={x === 2 && y === 1 ? '#e6ecfb' : '#fff'} stroke="#9fb0e6" strokeWidth="1.2" />
-          )))}
+          <defs>
+            <radialGradient id="ga-pond" cx="45%" cy="40%" r="75%"><stop offset="0" stopColor="#2f8f8a" /><stop offset=".6" stopColor="#1c6a6d" /><stop offset="1" stopColor="#0e4450" /></radialGradient>
+            <radialGradient id="ga-pad" cx="35%" cy="35%" r="70%"><stop offset="0" stopColor="#79b169" /><stop offset="1" stopColor="#3d7a49" /></radialGradient>
+          </defs>
+          <rect width="160" height="100" fill="url(#ga-pond)" />
+          <circle cx="104" cy="58" r="10" fill="none" stroke="rgba(230,255,250,.35)" />
+          <circle cx="104" cy="58" r="17" fill="none" stroke="rgba(230,255,250,.18)" />
+          <Fish x={44} y={62} rot={-18} base="#f8f2ea" spot="#e3502a" />
+          <Fish x={96} y={30} rot={160} s={0.9} base="#ef7a30" />
+          <Fish x={112} y={72} rot={200} s={0.8} base="#f3b23f" />
+          <path d="M28 24 L 28 4 A 20 20 0 1 0 45 14 Z" fill="url(#ga-pad)" transform="translate(-4 0)" />
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <ellipse key={i} cx="31" cy="22" rx="6" ry="2.6" transform={`rotate(${i * 45} 24 22) translate(-1 0)`} fill="#f4a9bf" />)}
+          <circle cx="24" cy="22" r="3" fill="#f7d36b" />
+          <path d="M140 96 L 140 78 A 18 18 0 1 0 155 88 Z" fill="url(#ga-pad)" />
         </g>
       )}
-      {kind === 'zen' && (
+      {kind === 'seta' && (
         <g>
-          <rect width="120" height="72" fill="#efe6d6" />
-          {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M-5 ${14 + i * 9} C 30 ${4 + i * 9}, 60 ${26 + i * 9}, 125 ${12 + i * 9}`} fill="none" stroke="#d8c8ad" strokeWidth="2" />)}
-          <ellipse cx="88" cy="40" rx="11" ry="8" fill="#9a958c" />
-          <ellipse cx="86" cy="37" rx="5" ry="3" fill="#b3aea4" />
+          <rect width="160" height="100" fill="#0f1330" />
+          <g style={{ mixBlendMode: 'screen' }} fill="none" strokeWidth=".8">
+            {Array.from({ length: 6 }, (_, i) => (
+              <g key={i} transform={`rotate(${i * 60} 80 50)`}>
+                {[0, 1, 2, 3, 4].map((k) => (
+                  <path key={k} d={`M80 50 C ${92 + k * 3} ${40 - k * 4}, ${104 + k * 2} ${18 + k}, ${86 - k * 2} ${8 + k * 3}`} stroke={`hsla(${200 + i * 22 + k * 8},85%,65%,.55)`} />
+                ))}
+                {[0, 1, 2, 3].map((k) => (
+                  <path key={`m${k}`} d={`M80 50 C ${68 - k * 3} ${40 - k * 4}, ${56 - k * 2} ${18 + k}, ${74 + k * 2} ${8 + k * 3}`} stroke={`hsla(${280 + i * 12 + k * 8},85%,68%,.45)`} />
+                ))}
+              </g>
+            ))}
+          </g>
+          <circle cx="80" cy="50" r="10" fill="rgba(200,190,255,.18)" />
         </g>
       )}
-      {kind === 'lucciole' && (
+      {kind === 'sfumature' && (
         <g>
-          <rect width="120" height="72" fill="#1d2550" />
-          {[[22, 20, 3], [52, 44, 4], [80, 18, 2.5], [96, 50, 3.5], [36, 58, 2], [66, 30, 2]].map(([x, y, r], i) => (
-            <g key={i}><circle cx={x} cy={y} r={r * 3.2} fill="#f6e27a" opacity=".16" /><circle cx={x} cy={y} r={r} fill="#fbeea3" /></g>
+          <rect width="160" height="100" fill="#fff" />
+          {Array.from({ length: 7 }, (_, x) => Array.from({ length: 4 }, (_, y) => {
+            const u = x / 6, v = y / 3
+            const mix = (a: number[], b: number[], t: number) => a.map((c, i) => c + (b[i] - c) * t)
+            const top = mix([253, 226, 167], [243, 166, 180], u), bot = mix([159, 211, 199], [107, 127, 198], u)
+            const swapped = (x === 2 && y === 1) || (x === 4 && y === 2)
+            const c = mix(top, bot, v).map(Math.round)
+            const c2 = mix(mix([253, 226, 167], [243, 166, 180], x === 2 ? 4 / 6 : 2 / 6), mix([159, 211, 199], [107, 127, 198], x === 2 ? 4 / 6 : 2 / 6), x === 2 ? 2 / 3 : 1 / 3).map(Math.round)
+            const col = swapped ? c2 : c
+            return <rect key={`${x}${y}`} x={6 + x * 21.4} y={6 + y * 22.4} width="19.4" height="20.4" rx="4" fill={`rgb(${col.join(',')})`} />
+          }))}
+          {[[0, 0], [6, 0], [0, 3], [6, 3]].map(([x, y]) => <circle key={`${x}${y}`} cx={6 + x * 21.4 + 9.7} cy={6 + y * 22.4 + 10.2} r="1.4" fill="rgba(21,24,30,.35)" />)}
+        </g>
+      )}
+      {kind === 'lanterne' && (
+        <g>
+          <defs>
+            <linearGradient id="ga-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#141a4a" /><stop offset=".55" stopColor="#2e2d6e" /><stop offset=".85" stopColor="#6a4a86" /><stop offset="1" stopColor="#c27887" /></linearGradient>
+            <radialGradient id="ga-glow"><stop offset="0" stopColor="rgba(255,180,90,.6)" /><stop offset="1" stopColor="rgba(255,180,90,0)" /></radialGradient>
+          </defs>
+          <rect width="160" height="72" fill="url(#ga-sky)" />
+          <rect y="70" width="160" height="30" fill="#14163f" />
+          {[[18, 10], [40, 22], [70, 8], [100, 18], [132, 30], [148, 12], [58, 34]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r=".9" fill="#fff8e6" opacity=".8" />)}
+          <circle cx="122" cy="16" r="7" fill="#fbf0d4" />
+          {([[46, 40, 1], [78, 26, 0.75], [104, 50, 0.6], [26, 58, 0.5]] as const).map(([x, y, s], i) => (
+            <g key={i}>
+              <circle cx={x} cy={y} r={14 * s} fill="url(#ga-glow)" />
+              <path d={`M${x - 5 * s} ${y - 7 * s} L ${x + 5 * s} ${y - 7 * s} L ${x + 3.8 * s} ${y + 7 * s} L ${x - 3.8 * s} ${y + 7 * s} Z`} fill="#f7b45a" />
+              <ellipse cx={x} cy={72 + (72 - y) * 0.35} rx={4 * s} ry={2 * s} fill="rgba(255,200,120,.55)" />
+            </g>
           ))}
-        </g>
-      )}
-      {kind === 'mandala' && (
-        <g>
-          <rect width="120" height="72" fill="#f3e9f6" />
-          {Array.from({ length: 8 }, (_, i) => (
-            <path key={i} transform={`rotate(${i * 45} 60 36)`} d="M60 36 C 64 26, 70 22, 60 10 C 50 22, 56 26, 60 36" fill="none" stroke="#b0508c" strokeWidth="1.4" opacity=".75" />
-          ))}
-          <circle cx="60" cy="36" r="4" fill="#b0508c" opacity=".6" />
+          <path d="M0 72 Q 20 64 40 69 T 80 67 T 120 70 T 160 66 V 72 Z" fill="#121433" />
+          {[0, 1, 2, 3].map((i) => <line key={i} x1={114 - 8 + i} x2={130 - i * 2} y1={78 + i * 5} y2={78 + i * 5} stroke="rgba(255,236,200,.25)" strokeWidth="1.2" />)}
         </g>
       )}
     </svg>
@@ -147,7 +203,7 @@ export default function Relax() {
         <div className="grid grid-cols-2 gap-3">
           {GAMES.map((g) => (
             <Link key={g.key} to={`/relax/${g.key}`} className="surface overflow-hidden p-0! active:scale-[0.98]">
-              <div className="h-[84px]"><GameArt kind={g.art} /></div>
+              <div className="h-[104px]"><GameArt kind={g.key} /></div>
               <div className="p-3">
                 <div className="font-semibold">{g.name}</div>
                 <div className="text-[12px] text-muted">{g.hint}</div>

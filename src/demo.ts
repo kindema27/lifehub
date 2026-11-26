@@ -168,9 +168,9 @@ async function seedRelax(now: number) {
     { d: -4, kind: 'breath-rilassante', minutes: 2, pathDay: 1 },
     { d: -3, kind: 'breath-rilassante', minutes: 3, pathDay: 2 },
     { d: -2, kind: 'breath-quadrato', minutes: 3, pathDay: 3 },
-    { d: -2, kind: 'bolle', minutes: 2 },
+    { d: -2, kind: 'koi', minutes: 2 },
     { d: -1, kind: 'breath-sospiro', minutes: 2, pathDay: 4 },
-    { d: 0, kind: 'lucciole', minutes: 3 },
+    { d: 0, kind: 'lanterne', minutes: 3 },
   ]
   await db.relaxLogs.bulkPut(rows.map((r) => ({ id: newId(), date: day(r.d), at: new Date(now + r.d * DAY_MS).toISOString(), kind: r.kind, minutes: r.minutes, pathDay: r.pathDay, updatedAt: now })))
   await setSetting('recipes', { favorites: ['porridge-con-mela-e-cannella', 'farro-con-ceci-e-rosmarino', 'salmone-al-cartoccio-con-pomodorini', 'vellutata-di-zucca'] })

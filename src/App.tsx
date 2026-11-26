@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
 import { App as CapApp } from '@capacitor/app'
 import { Icon } from './areas'
+import QuickAdd from './QuickAdd'
 import Oggi from './pages/Oggi'
 import Corpo from './pages/Corpo'
 import Acqua from './pages/Acqua'
@@ -27,29 +28,43 @@ import { getSetting } from './settings'
 const NAV = [
   { to: '/', label: 'Oggi', icon: 'oggi' as const, color: '#15181e' },
   { to: '/nutrizione', label: 'Cibo', icon: 'cibo' as const, color: 'var(--color-nutrizione)' },
-  { to: '/allenamento', label: 'Palestra', icon: 'palestra' as const, color: 'var(--color-allenamento)' },
   { to: '/lavoro', label: 'Lavoro', icon: 'lavoro' as const, color: 'var(--color-lavoro)' },
   { to: '/aree', label: 'Altro', icon: 'aree' as const, color: '#15181e' },
 ]
 
-function BottomNav() {
+function NavItem({ n }: { n: (typeof NAV)[number] }) {
   return (
-    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}>
-      <div className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 rounded-full border border-white/60 bg-white/80 p-1.5 shadow-[0_10px_30px_-10px_rgba(16,24,40,0.35)] backdrop-blur-xl backdrop-saturate-150">
-        {NAV.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.to === '/'} className="flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-semibold transition active:scale-95">
-            {({ isActive }) => (
-              <>
-                <span className="flex h-7 w-12 items-center justify-center rounded-full transition" style={{ background: isActive ? `color-mix(in srgb, ${n.color} 14%, transparent)` : 'transparent', color: isActive ? n.color : '#8b929d' }}>
-                  <Icon name={n.icon} size={21} />
-                </span>
-                <span style={{ color: isActive ? 'var(--color-ink)' : '#8b929d' }}>{n.label}</span>
-              </>
-            )}
-          </NavLink>
-        ))}
-      </div>
-    </nav>
+    <NavLink to={n.to} end={n.to === '/'} className="flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-semibold transition active:scale-95">
+      {({ isActive }) => (
+        <>
+          <span className="flex h-7 w-11 items-center justify-center rounded-full transition" style={{ background: isActive ? `color-mix(in srgb, ${n.color} 14%, transparent)` : 'transparent', color: isActive ? n.color : '#8b929d' }}>
+            <Icon name={n.icon} size={21} />
+          </span>
+          <span style={{ color: isActive ? 'var(--color-ink)' : '#8b929d' }}>{n.label}</span>
+        </>
+      )}
+    </NavLink>
+  )
+}
+
+function BottomNav() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}>
+        <div className="pointer-events-auto mx-auto grid max-w-md grid-cols-5 items-center rounded-full border border-white/60 bg-white/80 p-1.5 shadow-[0_10px_30px_-10px_rgba(16,24,40,0.35)] backdrop-blur-xl backdrop-saturate-150">
+          {NAV.slice(0, 2).map((n) => <NavItem key={n.to} n={n} />)}
+          <div className="flex justify-center">
+            <button onClick={() => setOpen((o) => !o)} aria-label={open ? 'Chiudi aggiunta rapida' : 'Aggiunta rapida'} aria-expanded={open}
+              className="flex h-[50px] w-[50px] items-center justify-center rounded-full shadow-[0_8px_18px_-6px_rgba(21,24,30,.55)] transition active:scale-90" style={{ background: 'var(--color-ink)', color: '#fff' }}>
+              <span className="transition-transform duration-300" style={{ transform: open ? 'rotate(45deg)' : 'none' }}><Icon name="piu" size={24} /></span>
+            </button>
+          </div>
+          {NAV.slice(2).map((n) => <NavItem key={n.to} n={n} />)}
+        </div>
+      </nav>
+      <QuickAdd open={open} onClose={() => setOpen(false)} />
+    </>
   )
 }
 

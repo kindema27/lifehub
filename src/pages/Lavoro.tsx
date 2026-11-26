@@ -536,14 +536,6 @@ export default function Lavoro() {
       )}
       {t === 'diario' && <Diario tags={tags} />}
 
-      {t !== 'attivita' && t !== 'diario' && (
-        <button
-          onClick={() => nav('/lavoro/attivita')}
-          className="fixed right-5 z-20 flex h-14 w-14 items-center justify-center rounded-full text-3xl text-white shadow-lg"
-          style={{ background: WHEX, bottom: 'calc(env(safe-area-inset-bottom) + 96px)' }}
-          aria-label="Nuova attività"
-        >+</button>
-      )}
 
       {sel && <TaskSheet t={sel} p={planned.get(sel.id)} tags={tags} onClose={() => setTaskId(null)} />}
       {meeting && <MeetingSheet m={meeting} onClose={() => setMeeting(null)} />}
