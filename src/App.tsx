@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
+import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { SCENES, areaOfPath } from './art/scenes'
 import { App as CapApp } from '@capacitor/app'
 import { Icon } from './areas'
 import QuickAdd from './QuickAdd'
@@ -26,12 +27,12 @@ import { createChannels, isNative } from './lib/notify'
 import { drainQuickActions, openDeepLink, startWidgetSync } from './native/widget'
 
 const NAV = [
-  { to: '/', label: 'Oggi', icon: 'oggi' as const, color: '#15181e' },
+  { to: '/', label: 'Oggi', icon: 'oggi' as const, color: '#3c3e7c' },
   { to: '/nutrizione', label: 'Cibo', icon: 'cibo' as const, color: 'var(--color-nutrizione)' },
   { to: '/allenamento', label: 'Sport', icon: 'palestra' as const, color: 'var(--color-allenamento)' },
   { to: '/lavoro', label: 'Lavoro', icon: 'lavoro' as const, color: 'var(--color-lavoro)' },
   { to: '/finanze', label: 'Spese', icon: 'finanze' as const, color: 'var(--color-finanze)' },
-  { to: '/aree', label: 'Altro', icon: 'aree' as const, color: '#15181e' },
+  { to: '/aree', label: 'Altro', icon: 'aree' as const, color: 'var(--color-pietra)' },
 ]
 
 function NavItem({ n }: { n: (typeof NAV)[number] }) {
@@ -39,10 +40,10 @@ function NavItem({ n }: { n: (typeof NAV)[number] }) {
     <NavLink to={n.to} end={n.to === '/'} className="flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-semibold transition active:scale-95">
       {({ isActive }) => (
         <>
-          <span className="flex h-7 w-10 items-center justify-center rounded-full transition" style={{ background: isActive ? `color-mix(in srgb, ${n.color} 14%, transparent)` : 'transparent', color: isActive ? n.color : '#8b929d' }}>
+          <span className="flex h-7 w-10 items-center justify-center rounded-full transition" style={{ background: isActive ? `color-mix(in srgb, ${n.color} 16%, rgb(255 255 255 / .5))` : 'transparent', color: isActive ? n.color : '#7d8196' }}>
             <Icon name={n.icon} size={21} />
           </span>
-          <span style={{ color: isActive ? 'var(--color-ink)' : '#8b929d' }}>{n.label}</span>
+          <span style={{ color: isActive ? 'var(--color-ink)' : '#7d8196' }}>{n.label}</span>
         </>
       )}
     </NavLink>
@@ -51,6 +52,7 @@ function NavItem({ n }: { n: (typeof NAV)[number] }) {
 
 function BottomNav() {
   const [open, setOpen] = useState(false)
+  const sc = SCENES[areaOfPath(useLocation().pathname)]
   useEffect(() => {
     const o = () => setOpen(true)
     window.addEventListener('lifehub:quick', o)
@@ -59,11 +61,12 @@ function BottomNav() {
   return (
     <>
       <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}>
-        <div className="pointer-events-auto mx-auto grid max-w-md grid-cols-7 items-center rounded-full border border-white/60 bg-white/80 p-1.5 shadow-[0_10px_30px_-10px_rgba(16,24,40,0.35)] backdrop-blur-xl backdrop-saturate-150">
+        <div className="glass-bar pointer-events-auto mx-auto grid max-w-md grid-cols-7 items-center rounded-full p-1.5">
           {NAV.slice(0, 3).map((n) => <NavItem key={n.to} n={n} />)}
           <div className="flex justify-center">
             <button onClick={() => setOpen((o) => !o)} aria-label={open ? 'Chiudi aggiunta rapida' : 'Aggiunta rapida'} aria-expanded={open}
-              className="flex h-[48px] w-[48px] items-center justify-center rounded-full shadow-[0_8px_18px_-6px_rgba(21,24,30,.55)] transition active:scale-90" style={{ background: 'var(--color-ink)', color: '#fff' }}>
+              className="flex h-[48px] w-[48px] items-center justify-center rounded-full border border-white/40 transition-[transform,background] duration-500 active:scale-90"
+              style={{ background: `linear-gradient(150deg, ${sc.sky[0]} 0%, ${sc.deep} 78%)`, color: '#fff', boxShadow: `inset 0 1px 0 rgb(255 255 255 / .45), 0 10px 22px -8px ${sc.deep}` }}>
               <span className="transition-transform duration-300" style={{ transform: open ? 'rotate(45deg)' : 'none' }}><Icon name="piu" size={24} /></span>
             </button>
           </div>

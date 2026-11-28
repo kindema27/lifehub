@@ -1,6 +1,9 @@
+import { useLocation } from 'react-router-dom'
+import { Landscape } from './art/Landscape'
+import { SCENES, areaOfPath } from './art/scenes'
 import type { ReactNode } from 'react'
 
-export function Page({ title, subtitle, accent, children, action, band }: {
+export function Page({ title, subtitle, children, action, band }: {
   title: string
   subtitle?: string
   accent?: string
@@ -8,26 +11,36 @@ export function Page({ title, subtitle, accent, children, action, band }: {
   action?: ReactNode
   band?: ReactNode
 }) {
-  const color = accent ?? 'var(--color-ink)'
+  const area = areaOfPath(useLocation().pathname)
+  const sc = SCENES[area]
   return (
-    <div className="page-in min-h-screen pb-36">
-      <header className="mx-auto max-w-xl px-5" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 20px)' }}>
-        <div className="flex items-end justify-between gap-3">
+    <div
+      className="page-in relative min-h-screen overflow-x-clip pb-36"
+      style={{ ['--deep' as string]: sc.deep, background: `linear-gradient(180deg, ${sc.bg[0]} 0%, ${sc.bg[1]} 45%, ${sc.bg[2]} 100%)` }}
+      data-area={area}
+    >
+      {/* the world of this section: illustrated landscape fading into the page */}
+      <div className="scene-fade pointer-events-none absolute inset-x-0 top-0" style={{ height: `calc(env(safe-area-inset-top) + ${band ? 330 : 270}px)` }}>
+        <Landscape area={area} className="h-full w-full" />
+      </div>
+      <div className="pointer-events-none absolute -left-24 top-[380px] h-72 w-72 rounded-full opacity-60 blur-3xl" style={{ background: sc.glow }} />
+      <div className="pointer-events-none absolute -right-28 top-[720px] h-80 w-80 rounded-full opacity-40 blur-3xl" style={{ background: sc.glow }} />
+
+      <header className="relative mx-auto max-w-xl px-5" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 22px)' }}>
+        <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            {subtitle && <div className="text-[15px] font-medium text-muted first-letter:uppercase">{subtitle}</div>}
-            <h1 className="display mt-0.5 text-[34px] font-bold leading-[1.05]">{title}</h1>
+            {subtitle && <div className="text-[15px] font-medium first-letter:uppercase" style={{ color: sc.dark ? 'rgb(255 255 255 / .78)' : `color-mix(in srgb, ${sc.deep} 72%, transparent)` }}>{subtitle}</div>}
+            <h1 className="display mt-0.5 text-[36px] font-semibold leading-[1.04]" style={{ color: sc.dark ? '#fff' : sc.deep }}>{title}</h1>
           </div>
-          {action && <div className="shrink-0 pb-1">{action}</div>}
+          {action && <div className="shrink-0 pt-1">{action}</div>}
         </div>
       </header>
       {band && (
-        <div className="mx-auto max-w-xl px-4 pt-4">
-          <div className="hero relative overflow-hidden rounded-[28px] p-5 text-white shadow-[0_12px_28px_-14px_rgba(16,24,40,0.45)]" style={{ background: color }}>
-            <div className="relative">{band}</div>
-          </div>
+        <div className="relative mx-auto max-w-xl px-4 pt-[92px]">
+          <div className="glass-band relative overflow-hidden rounded-[28px] p-5 text-white">{band}</div>
         </div>
       )}
-      <div className="mx-auto max-w-xl space-y-4 px-4 pt-5">{children}</div>
+      <div className={`relative mx-auto max-w-xl space-y-4 px-4 ${band ? 'pt-5' : 'pt-[132px]'}`}>{children}</div>
     </div>
   )
 }

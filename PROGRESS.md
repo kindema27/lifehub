@@ -119,8 +119,15 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Inizio: scegli una scheda o "Nuova scheda". Fine: salva la scheda (nome proposto), aggiorna quella usata se l'hai cambiata, salva come nuova o lascia com'è / scarta
 - Test: 71/71
 
+## v1.0 — restyle "aesthetic" (richiesta del 28/11)
+- [x] Ogni sezione è un "mondo" illustrato con lo stesso stile: paesaggio a strati in SVG generato dal codice (`src/art/Landscape.tsx`, `src/art/scenes.ts`) che sfuma nello sfondo della pagina. Oggi = alba sul lago con ciliegi, Cibo = prati, Ricette = campi dorati, Sport = tramonto in vetta, Corpo = dune rosa, Acqua = laguna, Lavoro = crepuscolo lilla, Spese = scogliere, Casa = colline con la casetta, Relax = notte con luna, Aree/Impostazioni = pietra e salvia
+- [x] Schede in vetro smerigliato (`.surface`), fascia in vetro scuro tinto col colore della sezione (`.glass-band`), barra in basso in vetro con il + sfumato nei colori della sezione aperta
+- [x] Font dei titoli: Outfit; titoli nel tono scuro della sezione
+- [x] Pagina "Tutte le aree" con un'anteprima del paesaggio di ogni sezione
+- Riferimenti: le 3 immagini dell'utente (paesaggi pastello illustrati, vetro neutro salvia, vetro iridescente lilla) + ricerca su glassmorphism e app di benessere con illustrazioni pastello
+
 ## Punto di ripresa
-Ultimo passo completato: v0.9.0 (sessione guidata in palestra: cronometro per serie, recupero automatico con vibrazione, note e pesi per esercizio, salva o scarta la scheda), 71/71 test verdi. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero.
+Ultimo passo completato: v1.0.0 (restyle con paesaggi illustrati per sezione e vetro smerigliato), 71/71 test verdi. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Diario pasti e dispensa (NUT-08…10); abitudini (X-04)

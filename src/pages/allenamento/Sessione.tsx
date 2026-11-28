@@ -193,8 +193,8 @@ function ExercisePicker({ s, onClose }: { s: WorkoutSession; onClose: () => void
           </button>
   )
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-paper" role="dialog" aria-label="Aggiungi esercizio">
-      <div className="flex items-center gap-2 bg-paper px-4 pb-3" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 14px)' }}>
+    <div className="fixed inset-0 z-50 flex flex-col bg-[#f6eee9]" role="dialog" aria-label="Aggiungi esercizio">
+      <div className="flex items-center gap-2 px-4 pb-3" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 14px)' }}>
         <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca un esercizio" className="h-11 min-w-0 flex-1 rounded-full bg-white px-4 text-[16px] shadow-sm outline-none ring-1 ring-line" />
         <button onClick={onClose} className="px-2 text-[15px] font-semibold text-muted">Chiudi</button>
       </div>

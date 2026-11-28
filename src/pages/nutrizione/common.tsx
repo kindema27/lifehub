@@ -32,13 +32,13 @@ export const summary = (option: PlanOption | undefined, picks: Record<string, nu
 
 export function Tabs<T extends string>({ value, onChange, tabs, color = NHEX, small }: { value: T; onChange: (t: T) => void; tabs: { key: T; label: string }[]; color?: string; small?: boolean }) {
   return (
-    <div className="flex gap-1 rounded-full bg-[#e7eaef] p-1">
+    <div className="flex gap-1 rounded-full border border-white/60 bg-white/35 p-1 backdrop-blur-xl">
       {tabs.map((t) => (
         <button
           key={t.key}
           onClick={() => onChange(t.key)}
           className={`flex-1 whitespace-nowrap rounded-full py-2 font-semibold transition ${small ? 'px-0.5 text-[13px]' : 'text-[14px]'}`}
-          style={value === t.key ? { background: '#fff', color, boxShadow: '0 1px 2px rgba(16,24,40,.08), 0 2px 8px rgba(16,24,40,.06)' } : { color: '#646c78' }}
+          style={value === t.key ? { background: 'rgb(255 255 255 / .9)', color, boxShadow: '0 1px 2px rgba(30,30,70,.08), 0 4px 12px -2px rgba(30,30,70,.12)' } : { color: '#5f637a' }}
         >
           {t.label}
         </button>

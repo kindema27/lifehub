@@ -1,15 +1,18 @@
-@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/outfit";
 @import "@fontsource-variable/figtree";
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f2f3f6;
+  /* wells and fields are translucent tints, so they sit well on frosted glass */
+  --color-paper: rgb(44 48 84 / 0.06);
   --color-card: #ffffff;
-  --color-ink: #15181e;
-  --color-muted: #646c78;
-  --color-faint: #9aa1ac;
-  --color-line: #e3e6eb;
-  --color-field: #f2f4f7;
+  --color-ink: #1b1d33;
+  --color-muted: #5f637a;
+  --color-faint: #9a9db0;
+  --color-line: rgb(44 48 84 / 0.1);
+  --color-field: rgb(44 48 84 / 0.055);
+  --color-ricette: #c2742f;
+  --color-pietra: #6f7a63;
   --color-nutrizione: #2f8f5b;
   --color-allenamento: #e07a12;
   --color-corpo: #d0425f;
@@ -19,7 +22,7 @@
   --color-vita: #b0508c;
   --color-relax: #3d4f9a;
   --font-sans: "Figtree Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
+  --font-display: "Outfit Variable", "Figtree Variable", system-ui, sans-serif;
 }
 
 html,
@@ -30,7 +33,7 @@ body,
 
 body {
   margin: 0;
-  background: var(--color-paper);
+  background: #f1f0f6;
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -61,26 +64,46 @@ textarea {
 .display {
   font-family: var(--font-display);
   font-optical-sizing: auto;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
-/* Cards: white, no outline, two very soft shadows (depth without borders) */
+/* Cards: frosted glass over the illustrated world of each section */
 .surface {
-  background: var(--color-card);
-  border-radius: 22px;
-  box-shadow: 0 1px 1px rgba(16, 24, 40, 0.03), 0 6px 20px -6px rgba(16, 24, 40, 0.08);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.5));
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  border-radius: 24px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    0 12px 32px -16px color-mix(in srgb, var(--deep, #3c3e7c) 38%, transparent);
 }
 
-/* Hero panel highlight: one soft light in the top-right corner */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: -40% -30% auto auto;
-  width: 75%;
-  aspect-ratio: 1;
-  border-radius: 9999px;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
-  pointer-events: none;
+/* The section's band: tinted dark glass, white text */
+.glass-band {
+  background: linear-gradient(140deg, color-mix(in srgb, var(--deep) 70%, transparent), color-mix(in srgb, var(--deep) 46%, transparent));
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 20px 44px -20px var(--deep);
+}
+
+/* Bottom bar and floating controls */
+.glass-bar {
+  background: rgb(255 255 255 / 0.62);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 14px 34px -14px rgb(30 30 70 / 0.35);
+}
+
+.scene-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
 }
 
 .no-scrollbar::-webkit-scrollbar {
