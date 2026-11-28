@@ -1,5 +1,8 @@
 package com.ema.lifehub;
 
+import android.content.Context;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -48,6 +51,19 @@ public class LifeHubPlugin extends Plugin {
         JSArray items = call.getArray("items", new JSArray());
         Notifs.ensureChannels(getContext());
         Reminders.replaceGroup(getContext(), group, items);
+        call.resolve();
+    }
+
+    /** Vibration pattern { pattern: [on, off, on, …] } in ms (the WebView ignores navigator.vibrate). */
+    @PluginMethod
+    public void vibrate(PluginCall call) {
+        JSArray p = call.getArray("pattern", new JSArray());
+        int n = p.length();
+        long[] timings = new long[n + 1];
+        timings[0] = 0;
+        for (int i = 0; i < n; i++) timings[i + 1] = Math.max(0, p.optLong(i, 0));
+        Vibrator v = (Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
+        if (v != null && v.hasVibrator() && n > 0) v.vibrate(VibrationEffect.createWaveform(timings, -1));
         call.resolve();
     }
 

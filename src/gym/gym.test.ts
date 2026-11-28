@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { epley, exerciseTimes, fmtClock, heatmap, isTimed, sportOf, typicalMinutes, lastSetsFor, mondayKey, progressSeries, repsTarget, suggestLoad, volume, weekCount, weeklyStreak } from './logic'
+import { differsFromTemplate, epley, exerciseTimes, nextSet, nextTemplateName, restFor, runningSet, setPosition, templateExercisesFrom, fmtClock, heatmap, isTimed, sportOf, typicalMinutes, lastSetsFor, mondayKey, progressSeries, repsTarget, suggestLoad, volume, weekCount, weeklyStreak } from './logic'
 import type { WorkoutSession } from './types'
 
 const sess = (id: string, date: string, sets: [number, number][], ex = 'squat'): WorkoutSession => ({
@@ -86,5 +86,41 @@ describe('sport e tempi', () => {
     expect(typicalMinutes([])).toBe(60)
     expect(typicalMinutes([mk(70), mk(80), mk(75), mk(30, 'Corsa')])).toBe(75)
     expect(typicalMinutes([mk(70), mk(30, 'Corsa')], 'Corsa')).toBe(30)
+  })
+})
+
+describe('sessione guidata', () => {
+  const set = (id: string, ex: string, extra = {}) => ({ id, exerciseId: ex, reps: 8, kg: 60, done: false, ...extra })
+  const tpl = { id: 't', name: 'Scheda A', order: 0, updatedAt: 0, exercises: [
+    { id: 'te1', exerciseId: 'panca', sets: 2, reps: '8', kg: 60, restSec: 120 },
+    { id: 'te2', exerciseId: 'lat', sets: 1, reps: '10', kg: 50, restSec: 90 },
+  ] }
+  it('finds the running set and the next one in exercise order', () => {
+    const s = { sets: [set('1', 'panca', { done: true }), set('2', 'lat'), set('3', 'panca')] }
+    expect(nextSet(s)?.id).toBe('3') // panca comes first
+    expect(runningSet(s)).toBeNull()
+    expect(runningSet({ sets: [set('1', 'panca', { startAt: 'x' })] })?.id).toBe('1')
+    expect(setPosition(s, '3')).toEqual({ n: 2, of: 2 })
+    expect(nextSet({ sets: [set('1', 'panca', { done: true })] })).toBeNull()
+  })
+  it('rest: session override, then card, then standard', () => {
+    expect(restFor({ ex: [{ exerciseId: 'panca', restSec: 150 }] }, 'panca', tpl, 90)).toBe(150)
+    expect(restFor({}, 'panca', tpl, 90)).toBe(120)
+    expect(restFor({}, 'squat', tpl, 75)).toBe(75)
+  })
+  it('builds a card from a free session and detects changes', () => {
+    let n = 0
+    const s = { sets: [set('1', 'squat', { done: true, reps: 10, kg: 80 }), set('2', 'squat', { done: true, reps: 10, kg: 85 }), set('3', 'squat', { reps: 8 })], ex: [{ exerciseId: 'squat', notes: 'scarpe piatte' }] }
+    const ex = templateExercisesFrom(s, null, 90, () => 'id' + n++)
+    expect(ex).toEqual([{ id: 'id0', exerciseId: 'squat', sets: 3, reps: '10', kg: 85, restSec: 90, notes: 'scarpe piatte' }])
+    const same = { sets: [set('1', 'panca'), set('2', 'panca'), set('3', 'lat')] }
+    expect(differsFromTemplate(same, tpl, 90)).toBe(false)
+    expect(differsFromTemplate({ sets: [...same.sets, set('4', 'lat')] }, tpl, 90)).toBe(true)
+    expect(differsFromTemplate({ ...same, ex: [{ exerciseId: 'lat', restSec: 60 }] }, tpl, 90)).toBe(true)
+    expect(nextTemplateName(['Scheda A', 'Scheda B'])).toBe('Scheda C')
+    // every set now has a duration: only real timed exercises become "N min"
+    const withSec = { sets: [set('1', 'squat', { done: true, reps: 10, kg: 80, sec: 40 }), set('2', 'tapis', { done: true, reps: null, kg: null, sec: 900 })] }
+    const ex2 = templateExercisesFrom(withSec, null, 90, () => 'x', (id) => id === 'tapis')
+    expect(ex2.map((e) => e.reps)).toEqual(['10', '15 min'])
   })
 })

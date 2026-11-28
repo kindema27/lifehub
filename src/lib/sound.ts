@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core'
+import { LifeHub } from '../native/plugin'
 // Soft sounds made with Web Audio (no files): chimes, pops, a breathing tone.
 let ctx: AudioContext | null = null
 function ac(): AudioContext | null {
@@ -56,7 +58,13 @@ export function pop() {
 const PENTA = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784]
 export const randomNote = () => PENTA[Math.floor(Math.random() * PENTA.length)]
 
+/** Vibration: native on the Android app (the WebView ignores navigator.vibrate), browser API elsewhere. */
 export function buzz(ms: number | number[] = 12) {
+  const pattern = Array.isArray(ms) ? ms : [ms]
+  if (Capacitor.isNativePlatform()) {
+    void LifeHub.vibrate({ pattern }).catch(() => undefined)
+    return
+  }
   try {
     navigator.vibrate?.(ms)
   } catch {

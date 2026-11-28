@@ -34,8 +34,16 @@ export interface SetLog {
   reps: number | null
   kg: number | null
   done: boolean
+  startAt?: string | null // when the set was started
   at?: string | null // when the set was completed
   sec?: number | null // duration, for timed exercises (cardio, plank…)
+}
+
+/** Per-session settings of an exercise. */
+export interface SessionExercise {
+  exerciseId: string
+  notes?: string
+  restSec?: number | null // overrides the card / standard rest
 }
 
 export interface WorkoutSession extends Base {
@@ -47,6 +55,9 @@ export interface WorkoutSession extends Base {
   source: 'app' | 'watch'
   kind: string // "Scheda A", "Corsa", ...
   sport?: string // "Palestra" (default), "Corsa", "Calcetto"…
+  ex?: SessionExercise[]
+  restUntil?: number | null // ms: rest countdown in progress
+  restLen?: number | null // seconds of the current rest (for the progress bar)
   durationMin?: number
   notes?: string
   externalId?: string

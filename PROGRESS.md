@@ -109,8 +109,18 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - Codice Java verificato solo in compilazione su classi finte (qui manca l'SDK Android): la prova vera è la build su GitHub e il telefono
 - Test: 68/68
 
+## v0.9 — sessione guidata in palestra (richiesta del 28/11)
+- [x] Fix: aggiungere esercizi a un allenamento senza scheda non funzionava sul telefono (la lista dei risultati finiva sotto la tastiera e la barra in basso). Ora c'è un selettore a tutto schermo con ricerca, gruppi muscolari e "Crea esercizio"
+- [x] Ogni serie ha il suo cronometro: ▶ Inizia / ■ Fine serie, ora di inizio e fine salvate (`SetLog.startAt`, `at`, `sec`); inizio e fine di ogni esercizio
+- [x] A fine serie parte da solo il recupero; a fine recupero vibrazione (nativa, `LifeHub.vibrate`, permesso VIBRATE) + suono + notifica se l'app è in background; poi "Inizia" sulla serie successiva
+- [x] Recupero standard impostabile nella sessione, e per singolo esercizio (`SessionExercise.restSec`); +15 s e "Inizia ora" durante il recupero
+- [x] Per ogni esercizio: ripetizioni, peso (si copia sulle serie successive), note, serie in più o in meno, togli esercizio
+- [x] Barra in basso sempre a portata: serie in corso, recupero con barra, prossimo esercizio
+- [x] Inizio: scegli una scheda o "Nuova scheda". Fine: salva la scheda (nome proposto), aggiorna quella usata se l'hai cambiata, salva come nuova o lascia com'è / scarta
+- Test: 71/71
+
 ## Punto di ripresa
-Ultimo passo completato: v0.8.0 (Sport con sessione e tempi, ordine di inserimento nel Gantt, widget e pulsanti nelle notifiche), 68/68 test verdi, schermate verificate. Da provare sul telefono: widget, pulsanti delle notifiche, riavvio.
+Ultimo passo completato: v0.9.0 (sessione guidata in palestra: cronometro per serie, recupero automatico con vibrazione, note e pesi per esercizio, salva o scarta la scheda), 71/71 test verdi. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Diario pasti e dispensa (NUT-08…10); abitudini (X-04)

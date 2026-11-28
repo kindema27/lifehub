@@ -32,6 +32,8 @@ interface LifeHubNative {
   setWidget(o: { data: WidgetData }): Promise<void>
   takeActions(): Promise<{ actions: QuickAction[] }>
   schedule(o: { group: 'water' | 'deadline' | 'plain'; items: ReminderItem[] }): Promise<void>
+  /** pattern: vibrate, pause, vibrate… in ms */
+  vibrate(o: { pattern: number[] }): Promise<void>
   addListener(event: 'quickAction', fn: () => void): Promise<PluginListenerHandle>
 }
 

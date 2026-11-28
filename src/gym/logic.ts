@@ -1,5 +1,5 @@
 // Pure training calculations (covered by gym.test.ts).
-import type { ExerciseKind, SetLog, TemplateExercise, WorkoutSession } from './types'
+import type { ExerciseKind, SetLog, TemplateExercise, WorkoutSession, WorkoutTemplate } from './types'
 
 /** Epley estimate of the one-rep max. */
 export function epley(kg: number, reps: number): number {
@@ -156,10 +156,11 @@ export function exerciseTimes(s: Pick<WorkoutSession, 'sets' | 'startAt'>): Exer
   return order.map((id) => {
     const sets = s.sets.filter((x) => x.exerciseId === id)
     const ats = sets.filter((x) => x.done && x.at).map((x) => x.at!).sort()
-    const from = ats[0] ?? null
+    const starts = sets.filter((x) => x.startAt).map((x) => x.startAt!).sort()
+    const from = starts[0] ?? ats[0] ?? null
     const to = ats[ats.length - 1] ?? null
-    // an exercise starts when the previous one ended (or the session started)
-    const start = from && prevEnd && prevEnd < from ? prevEnd : from
+    // without explicit start, an exercise starts when the previous one ended (or the session started)
+    const start = starts[0] ? starts[0] : from && prevEnd && prevEnd < from ? prevEnd : from
     const timed = sets.reduce((t, x) => t + (x.done ? x.sec ?? 0 : 0), 0)
     const minutes = start && to ? Math.max(Math.round((Date.parse(to) - Date.parse(start)) / 60000), Math.round(timed / 60)) : Math.round(timed / 60)
     if (to) prevEnd = to
@@ -173,4 +174,84 @@ export function typicalMinutes(sessions: WorkoutSession[], sport = DEFAULT_SPORT
   if (!mins.length) return 60
   const sorted = [...mins].sort((a, b) => a - b)
   return Math.round(sorted[Math.floor(sorted.length / 2)] / 5) * 5 || 60
+}
+
+// ---------- guided session ----------
+
+/** Exercise ids in the order they appear in the session. */
+export function exerciseOrder(s: Pick<WorkoutSession, 'sets'>): string[] {
+  const ids: string[] = []
+  s.sets.forEach((x) => !ids.includes(x.exerciseId) && ids.push(x.exerciseId))
+  return ids
+}
+
+/** The set being performed right now (started, not finished). */
+export const runningSet = (s: Pick<WorkoutSession, 'sets'>) => s.sets.find((x) => x.startAt && !x.done) ?? null
+
+/** Next set to do: first not done, following the exercise order. */
+export function nextSet(s: Pick<WorkoutSession, 'sets'>): SetLog | null {
+  for (const id of exerciseOrder(s)) {
+    const x = s.sets.find((y) => y.exerciseId === id && !y.done && !y.startAt)
+    if (x) return x
+  }
+  return null
+}
+
+/** Position of a set inside its exercise: { n: 2, of: 4 }. */
+export function setPosition(s: Pick<WorkoutSession, 'sets'>, setId: string) {
+  const set = s.sets.find((x) => x.id === setId)
+  if (!set) return { n: 0, of: 0 }
+  const same = s.sets.filter((x) => x.exerciseId === set.exerciseId)
+  return { n: same.indexOf(set) + 1, of: same.length }
+}
+
+/** Rest after a set of this exercise: session override → card → standard. */
+export function restFor(s: Pick<WorkoutSession, 'ex'>, exerciseId: string, tpl: WorkoutTemplate | null | undefined, standard: number): number {
+  const own = s.ex?.find((e) => e.exerciseId === exerciseId)?.restSec
+  if (own) return own
+  return tpl?.exercises.find((e) => e.exerciseId === exerciseId)?.restSec ?? standard
+}
+
+const mode = (xs: number[]) => {
+  const c = new Map<number, number>()
+  xs.forEach((x) => c.set(x, (c.get(x) ?? 0) + 1))
+  return [...c.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0]
+}
+
+/** Exercises of a card built from what was planned / done in a session. */
+export function templateExercisesFrom(s: Pick<WorkoutSession, 'sets' | 'ex'>, tpl: WorkoutTemplate | null | undefined, standard: number, newId: () => string, timedEx: (exerciseId: string) => boolean = () => false): TemplateExercise[] {
+  return exerciseOrder(s).map((id) => {
+    const sets = s.sets.filter((x) => x.exerciseId === id)
+    const done = sets.filter((x) => x.done)
+    const src = done.length ? done : sets
+    const old = tpl?.exercises.find((e) => e.exerciseId === id)
+    const reps = mode(src.map((x) => x.reps).filter((x): x is number => x != null))
+    const kgs = src.map((x) => x.kg).filter((x): x is number => x != null && x > 0)
+    const timed = timedEx(id)
+    return {
+      id: old?.id ?? newId(),
+      exerciseId: id,
+      sets: sets.length,
+      reps: old && (reps == null || String(reps) === old.reps.split(/[-–]/).pop()) ? old.reps : timed ? `${Math.round(Math.max(...src.map((x) => x.sec ?? 0)) / 60) || 1} min` : String(reps ?? 10),
+      kg: kgs.length ? Math.max(...kgs) : old?.kg ?? null,
+      restSec: restFor(s, id, tpl, standard),
+      notes: s.ex?.find((e) => e.exerciseId === id)?.notes || old?.notes,
+    }
+  })
+}
+
+/** Did the structure (exercises, number of sets, rest) change compared to the card? */
+export function differsFromTemplate(s: Pick<WorkoutSession, 'sets' | 'ex'>, tpl: WorkoutTemplate, standard: number): boolean {
+  const order = exerciseOrder(s)
+  if (order.join() !== tpl.exercises.map((e) => e.exerciseId).join()) return true
+  return tpl.exercises.some((te) => s.sets.filter((x) => x.exerciseId === te.exerciseId).length !== te.sets || restFor(s, te.exerciseId, tpl, standard) !== te.restSec)
+}
+
+/** "Scheda C" after A and B. */
+export function nextTemplateName(names: string[]): string {
+  for (let i = 0; i < 26; i++) {
+    const n = `Scheda ${String.fromCharCode(65 + i)}`
+    if (!names.includes(n)) return n
+  }
+  return `Scheda ${names.length + 1}`
 }

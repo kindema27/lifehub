@@ -75,7 +75,7 @@ function OggiTab() {
             ))}
           </div>
           {isGym && (templates.length === 0 ? (
-            <Empty>Crea la tua prima scheda nella sezione Schede, oppure inizia un allenamento libero.</Empty>
+            <Empty>Non hai ancora schede: inizia con "Nuova scheda", aggiungi gli esercizi mentre ti alleni e alla fine salvala.</Empty>
           ) : (
             <div className="grid grid-cols-2 gap-2">
               {templates.map((t) => (
@@ -88,7 +88,7 @@ function OggiTab() {
           ))}
           {!isGym && <Button color={GC} className="w-full py-3" onClick={() => go(null)}>Inizia {sport.toLowerCase()} adesso</Button>}
           <div className="mt-3 flex flex-wrap gap-2">
-            {isGym && <Button variant="soft" color={GC} onClick={() => go(null)}>Allenamento libero</Button>}
+            {isGym && <Button variant="soft" color={GC} onClick={() => go(null)}>+ Nuova scheda</Button>}
             <Button variant="ghost" onClick={() => setManual(!manual)}>Segna come già fatto</Button>
           </div>
           {manual && (
@@ -164,8 +164,8 @@ function SessioneTab() {
   if (active) return <SessionView id={active.id} onFinished={() => nav('/allenamento/oggi', { replace: true })} />
   return (
     <>
-      <Card title="Nessuna sessione in corso">
-        <p className="mb-3 text-sm text-muted">Quando inizi, qui trovi il cronometro, l'ora di inizio e di fine, le serie con i pesi e il recupero.</p>
+      <Card title="Inizia la sessione">
+        <p className="mb-3 text-sm text-muted">Scegli una scheda o creane una nuova mentre ti alleni: per ogni esercizio segni peso, note, inizio e fine; il recupero parte da solo.</p>
         <div className="grid grid-cols-2 gap-2">
           {templates.map((t) => (
             <button key={t.id} onClick={async () => nav('/allenamento/sessione', { state: await startSession(t.id), replace: true })} className="rounded-[14px] p-3 text-left active:scale-[0.98]" style={{ background: GHEX, color: '#fff' }}>
@@ -174,8 +174,8 @@ function SessioneTab() {
             </button>
           ))}
           <button onClick={async () => nav('/allenamento/sessione', { state: await startSession(null), replace: true })} className="rounded-[14px] p-3 text-left active:scale-[0.98]" style={{ background: 'color-mix(in srgb, #e07a12 12%, #fff)', color: '#9a5408' }}>
-            <div className="display text-lg font-semibold">Libero</div>
-            <div className="text-xs opacity-80">Palestra senza scheda</div>
+            <div className="display text-lg font-semibold">+ Nuova scheda</div>
+            <div className="text-xs opacity-80">Alla fine la salvi o la scarti</div>
           </button>
         </div>
         <button className="mt-3 text-sm font-semibold" style={{ color: GHEX }} onClick={() => nav('/allenamento/oggi')}>Altri sport</button>

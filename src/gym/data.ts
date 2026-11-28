@@ -5,8 +5,8 @@ import { dateKey } from '../lib/calc'
 import { isNative } from '../lib/notify'
 import { setDayMeta } from '../data'
 import { getSetting } from '../settings'
-import { DEFAULT_SPORT, SPORTS, lastSetsFor, repsTarget, suggestLoad } from './logic'
-import type { Exercise, SetLog, WorkoutSession, WorkoutTemplate } from './types'
+import { DEFAULT_SPORT, SPORTS, isTimed, lastSetsFor, nextSet, repsTarget, restFor, suggestLoad, templateExercisesFrom } from './logic'
+import type { Exercise, SessionExercise, SetLog, WorkoutSession, WorkoutTemplate } from './types'
 
 const DEFAULT_EXERCISES: [string, string, Exercise['kind']][] = [
   ['Panca piana', 'Petto', 'pesi'], ['Panca inclinata con manubri', 'Petto', 'pesi'], ['Croci ai cavi', 'Petto', 'pesi'], ['Piegamenti', 'Petto', 'corpo libero'],
@@ -36,8 +36,10 @@ export const useSessions = () =>
 
 export const useSession = (id: string) => useLiveQuery(() => db.sessions.get(id), [id])
 
-export async function saveExercise(e: Omit<Exercise, 'id' | 'updatedAt'> & { id?: string }) {
-  await db.exercises.put({ ...e, id: e.id ?? newId(), updatedAt: Date.now() } as Exercise)
+export async function saveExercise(e: Omit<Exercise, 'id' | 'updatedAt'> & { id?: string }): Promise<string> {
+  const id = e.id ?? newId()
+  await db.exercises.put({ ...e, id, updatedAt: Date.now() } as Exercise)
+  return id
 }
 
 export async function saveTemplate(t: WorkoutTemplate) {
@@ -73,7 +75,7 @@ export async function startSession(templateId: string | null, sport: string = DE
     templateId,
     sets,
     source: 'app',
-    kind: tpl?.name ?? (sport === DEFAULT_SPORT ? 'Allenamento libero' : sport),
+    kind: tpl?.name ?? (sport === DEFAULT_SPORT ? 'Nuova scheda' : sport),
     sport,
     updatedAt: Date.now(),
   }
@@ -114,7 +116,7 @@ export async function finishSession(id: string) {
   if (!s) return
   const end = new Date()
   const durationMin = Math.max(1, Math.round((end.getTime() - Date.parse(s.startAt)) / 60000))
-  await db.sessions.put({ ...s, endAt: end.toISOString(), durationMin, sets: s.sets.filter((x) => x.done || x.reps != null || x.sec != null), updatedAt: Date.now() })
+  await db.sessions.put({ ...s, endAt: end.toISOString(), durationMin, restUntil: null, sets: s.sets.filter((x) => x.done), updatedAt: Date.now() })
   await cancelRest()
   await syncTrainingMinutes(s.date)
 }
@@ -160,4 +162,109 @@ export async function scheduleRest(seconds: number) {
 }
 export async function cancelRest() {
   if (isNative()) await LocalNotifications.cancel({ notifications: [{ id: REST_ID }] })
+}
+
+// ---------- guided session: start / end a set, rest ----------
+
+/** Start a set: its own stopwatch starts, any rest in progress stops. */
+export async function startSet(id: string, setId: string) {
+  await cancelRest()
+  await patchSession(id, (s) => ({
+    ...s,
+    restUntil: null,
+    sets: s.sets.map((x) => (x.id === setId ? { ...x, startAt: new Date().toISOString() } : x.startAt && !x.done ? { ...x, startAt: null } : x)),
+  }))
+}
+
+/** Finish a set: save its time, mark it done and start the rest (if something is left to do). Returns the rest in seconds. */
+export async function endSet(id: string, setId: string): Promise<number> {
+  const s = await db.sessions.get(id)
+  if (!s) return 0
+  const gym = await getSetting('gym')
+  const tpl = s.templateId ? await db.templates.get(s.templateId) : null
+  const now = new Date()
+  const sets = s.sets.map((x) => {
+    if (x.id !== setId) return x
+    const start = x.startAt ? Date.parse(x.startAt) : null
+    const sec = start ? Math.max(1, Math.round((now.getTime() - start) / 1000)) : x.sec ?? null
+    return { ...x, done: true, at: now.toISOString(), sec }
+  })
+  const set = sets.find((x) => x.id === setId)!
+  const more = nextSet({ sets }) != null
+  const rest = more ? restFor(s, set.exerciseId, tpl, gym.defaultRestSec) : 0
+  await db.sessions.put({ ...s, sets, restUntil: rest ? now.getTime() + rest * 1000 : null, restLen: rest || null, updatedAt: Date.now() })
+  if (rest) await scheduleRest(rest)
+  return rest
+}
+
+export async function addRest(id: string, sec: number) {
+  const s = await db.sessions.get(id)
+  if (!s?.restUntil) return
+  const until = s.restUntil + sec * 1000
+  await db.sessions.put({ ...s, restUntil: until, restLen: (s.restLen ?? 0) + sec, updatedAt: Date.now() })
+  await scheduleRest(Math.max(1, Math.round((until - Date.now()) / 1000)))
+}
+
+export async function stopRest(id: string) {
+  await cancelRest()
+  await patchSession(id, (s) => ({ ...s, restUntil: null }))
+}
+
+/** Undo a finished set (or cancel a started one). */
+export const resetSet = (id: string, setId: string) =>
+  patchSession(id, (s) => ({ ...s, sets: s.sets.map((x) => (x.id === setId ? { ...x, done: false, at: null, startAt: null } : x)) }))
+
+/** Weight typed in a set also goes to the following sets of the same exercise not done yet. */
+export const setKg = (id: string, setId: string, kg: number | null) =>
+  patchSession(id, (s) => {
+    const i = s.sets.findIndex((x) => x.id === setId)
+    const ex = s.sets[i]?.exerciseId
+    return { ...s, sets: s.sets.map((x, j) => (j === i || (j > i && x.exerciseId === ex && !x.done) ? { ...x, kg } : x)) }
+  })
+
+export const setExerciseMeta = (id: string, exerciseId: string, patch: Partial<SessionExercise>) =>
+  patchSession(id, (s) => {
+    const ex = [...(s.ex ?? [])]
+    const i = ex.findIndex((e) => e.exerciseId === exerciseId)
+    if (i >= 0) ex[i] = { ...ex[i], ...patch }
+    else ex.push({ exerciseId, ...patch })
+    return { ...s, ex }
+  })
+
+/** Add an exercise to a session: 3 sets, with reps and weight of the last time. */
+export async function addExercise(id: string, exerciseId: string, count = 3) {
+  const history = alive(await db.sessions.toArray())
+  const last = lastSetsFor(exerciseId, history, id)
+  await patchSession(id, (s) => ({
+    ...s,
+    sets: [
+      ...s.sets,
+      ...Array.from({ length: Math.max(count, last.length ? Math.min(last.length, 6) : count) }, (_, i): SetLog => ({
+        id: newId(), exerciseId, reps: last[i]?.reps ?? last[last.length - 1]?.reps ?? 10, kg: last[i]?.kg ?? last[last.length - 1]?.kg ?? null, done: false,
+      })),
+    ],
+  }))
+}
+
+export const removeExercise = (id: string, exerciseId: string) =>
+  patchSession(id, (s) => ({ ...s, sets: s.sets.filter((x) => x.exerciseId !== exerciseId), ex: (s.ex ?? []).filter((e) => e.exerciseId !== exerciseId) }))
+
+/** Save the session's exercises as a new card (or update the card it came from). Returns the card id. */
+export async function saveCardFromSession(id: string, mode: { newName: string } | 'update'): Promise<string | null> {
+  const s = await db.sessions.get(id)
+  if (!s) return null
+  const gym = await getSetting('gym')
+  const tpl = s.templateId ? await db.templates.get(s.templateId) : null
+  const kinds = new Map((await db.exercises.toArray()).map((e) => [e.id, e.kind]))
+  const timed = (exId: string) => isTimed(kinds.get(exId), tpl?.exercises.find((e) => e.exerciseId === exId)?.reps)
+  if (mode === 'update') {
+    if (!tpl) return null
+    await db.templates.put({ ...tpl, exercises: templateExercisesFrom(s, tpl, gym.defaultRestSec, newId, timed), updatedAt: Date.now() })
+    return tpl.id
+  }
+  const count = alive(await db.templates.toArray()).length
+  const t: WorkoutTemplate = { id: newId(), name: mode.newName.trim() || 'Nuova scheda', order: count, exercises: templateExercisesFrom(s, tpl, gym.defaultRestSec, newId, timed), updatedAt: Date.now() }
+  await db.templates.put(t)
+  await db.sessions.put({ ...s, templateId: t.id, kind: s.templateId ? s.kind : t.name, updatedAt: Date.now() })
+  return t.id
 }
