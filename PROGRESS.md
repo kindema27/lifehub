@@ -96,8 +96,21 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Giochi nuovi su canvas: Stagno di koi (ispirato a Zen Koi: tocchi l'acqua, cade il cibo e i pesci arrivano), Seta (ispirato a weavesilk.com: fili di luce con simmetria e specchio), Sfumature (ispirato a I Love Hue: riordina una sfumatura, livelli via via più difficili, logica in `src/relax/hue.ts` con test), Lanterne (lanterne che salgono sopra un lago al tramonto, con riflessi)
 - Test: 60/60
 
+## v0.8 — Sport, Gantt, widget (richiesta del 28/11)
+- [x] Area "Sport" (prima Palestra), Palestra come sport predefinito; altri sport: corsa, camminata, bici, calcetto, nuoto, padel (`SPORTS` in `gym/logic.ts`, campo `sport` sulle sessioni)
+- [x] Tab "Sessione": cronometro dell'allenamento in corso, ora di inizio e di fine modificabili, ora di ogni serie (`SetLog.at`), tempi per esercizio, serie a tempo con cronometro per cardio e plank (`SetLog.sec`), recupero; "Termina allenamento" salva la fine
+- [x] "Segna come già fatto" con durata abituale calcolata dalle ultime sessioni
+- [x] Barra in basso: Oggi, Cibo, Sport, +, Lavoro, Spese, Altro
+- [x] Lavoro: a pari scadenza e priorità il Gantt mette prima l'attività inserita prima (`Task.createdAt`, DB v6 con migrazione)
+- [x] Widget Android (`LifeHubWidget.java`, `res/layout/widget_lifehub.xml`): acqua con "+150 ml", sport con "Palestra fatta", prossimo blocco di lavoro, prossima scadenza, scorciatoie Peso / Respira / + Altro. Tema chiaro e scuro
+- [x] Promemoria nativi con pulsanti che funzionano senza aprire l'app (`Reminders`, `Notifs`, `QuickActionReceiver`): acqua "Bevuto 150 ml" / "Tra 30 min", scadenze "Fatto" / "Domani". Riarmati dopo il riavvio (`BootReceiver`)
+- [x] Plugin `LifeHub` (setWidget, takeActions, schedule) + coda delle azioni applicata al database all'apertura (`src/native/widget.ts`), link `lifehub://…`
+- [x] Anteprima del widget in Impostazioni → Widget e notifiche
+- Codice Java verificato solo in compilazione su classi finte (qui manca l'SDK Android): la prova vera è la build su GitHub e il telefono
+- Test: 68/68
+
 ## Punto di ripresa
-Ultimo passo completato: v0.7.0 (ingranaggio, + globale con scorciatoie, 4 nuovi giochi relax), 60/60 test verdi, schermate verificate.
+Ultimo passo completato: v0.8.0 (Sport con sessione e tempi, ordine di inserimento nel Gantt, widget e pulsanti nelle notifiche), 68/68 test verdi, schermate verificate. Da provare sul telefono: widget, pulsanti delle notifiche, riavvio.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Diario pasti e dispensa (NUT-08…10); abitudini (X-04)

@@ -8,6 +8,7 @@ import { Button, Card, Field, Page, inputCls } from '../ui'
 import { ProfileForm } from './Corpo'
 import { seedDemo } from '../demo'
 import { connectHealth, healthAvailable, syncHealth } from '../health'
+import WidgetCard from './WidgetCard'
 
 function NumberField({ label, value, onSave, hint }: { label: string; value: number; onSave: (n: number) => void; hint?: string }) {
   return (
@@ -228,6 +229,7 @@ export default function Impostazioni() {
         <ProfileForm />
       </Card>
       <WaterSettingsCard />
+      <WidgetCard />
       <HealthCard />
       <BackupCard />
       <Card title="Dati di esempio">
@@ -235,7 +237,7 @@ export default function Impostazioni() {
         <Button variant="soft" onClick={() => seedDemo()}>Carica dati di esempio</Button>
       </Card>
       <SyncCard />
-      <p className="px-1 text-center text-xs text-muted">Life Hub · v0.7 · calcoli indicativi, non sostituiscono il parere medico</p>
+      <p className="px-1 text-center text-xs text-muted">Life Hub · v0.8 · calcoli indicativi, non sostituiscono il parere medico</p>
     </Page>
   )
 }

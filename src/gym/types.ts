@@ -34,6 +34,8 @@ export interface SetLog {
   reps: number | null
   kg: number | null
   done: boolean
+  at?: string | null // when the set was completed
+  sec?: number | null // duration, for timed exercises (cardio, plank…)
 }
 
 export interface WorkoutSession extends Base {
@@ -43,7 +45,8 @@ export interface WorkoutSession extends Base {
   templateId?: string | null
   sets: SetLog[]
   source: 'app' | 'watch'
-  kind: string // "Scheda A", "corsa", ...
+  kind: string // "Scheda A", "Corsa", ...
+  sport?: string // "Palestra" (default), "Corsa", "Calcetto"…
   durationMin?: number
   notes?: string
   externalId?: string

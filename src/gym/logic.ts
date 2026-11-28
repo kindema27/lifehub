@@ -1,5 +1,5 @@
 // Pure training calculations (covered by gym.test.ts).
-import type { SetLog, TemplateExercise, WorkoutSession } from './types'
+import type { ExerciseKind, SetLog, TemplateExercise, WorkoutSession } from './types'
 
 /** Epley estimate of the one-rep max. */
 export function epley(kg: number, reps: number): number {
@@ -114,4 +114,63 @@ export function heatmap(dates: string[], today: string, weeks = 16): { date: str
     cols.push(col)
   }
   return cols
+}
+
+// ---------- sport & times ----------
+
+/** Sports you can track. Palestra is the default: it uses cards (schede), sets and weights. */
+export const SPORTS = ['Palestra', 'Corsa', 'Camminata', 'Bici', 'Calcetto', 'Nuoto', 'Padel'] as const
+export const DEFAULT_SPORT = 'Palestra'
+
+export const sportOf = (s: Pick<WorkoutSession, 'sport' | 'kind'>) =>
+  s.sport ?? ((SPORTS as readonly string[]).includes(s.kind) ? s.kind : DEFAULT_SPORT)
+
+/** Timed exercises (cardio, plank "30s", "10 min") record a duration instead of reps × kg. */
+export function isTimed(kind: ExerciseKind | undefined, reps?: string): boolean {
+  if (kind === 'cardio') return true
+  return !!reps && /\d\s*(s|sec|min|')\s*$/i.test(reps.trim())
+}
+
+/** "1:02:05" or "12:05". */
+export function fmtClock(ms: number): string {
+  const t = Math.max(0, Math.floor(ms / 1000))
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60
+  const mm = String(m).padStart(h ? 2 : 1, '0'), ss = String(sec).padStart(2, '0')
+  return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`
+}
+
+export interface ExerciseTime {
+  exerciseId: string
+  from: string | null // first completed set
+  to: string | null // last completed set
+  minutes: number
+  done: number
+  total: number
+}
+
+/** Per-exercise timeline from the time each set was completed, in the order the exercises appear. */
+export function exerciseTimes(s: Pick<WorkoutSession, 'sets' | 'startAt'>): ExerciseTime[] {
+  const order: string[] = []
+  s.sets.forEach((x) => !order.includes(x.exerciseId) && order.push(x.exerciseId))
+  let prevEnd: string | null = s.startAt
+  return order.map((id) => {
+    const sets = s.sets.filter((x) => x.exerciseId === id)
+    const ats = sets.filter((x) => x.done && x.at).map((x) => x.at!).sort()
+    const from = ats[0] ?? null
+    const to = ats[ats.length - 1] ?? null
+    // an exercise starts when the previous one ended (or the session started)
+    const start = from && prevEnd && prevEnd < from ? prevEnd : from
+    const timed = sets.reduce((t, x) => t + (x.done ? x.sec ?? 0 : 0), 0)
+    const minutes = start && to ? Math.max(Math.round((Date.parse(to) - Date.parse(start)) / 60000), Math.round(timed / 60)) : Math.round(timed / 60)
+    if (to) prevEnd = to
+    return { exerciseId: id, from: start, to, minutes, done: sets.filter((x) => x.done).length, total: sets.length }
+  })
+}
+
+/** Usual length of a sport, from the last sessions (fallback 60 min). */
+export function typicalMinutes(sessions: WorkoutSession[], sport = DEFAULT_SPORT): number {
+  const mins = sessions.filter((s) => sportOf(s) === sport && (s.durationMin ?? 0) > 0).sort((a, b) => b.startAt.localeCompare(a.startAt)).slice(0, 5).map((s) => s.durationMin!)
+  if (!mins.length) return 60
+  const sorted = [...mins].sort((a, b) => a - b)
+  return Math.round(sorted[Math.floor(sorted.length / 2)] / 5) * 5 || 60
 }

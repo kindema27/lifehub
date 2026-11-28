@@ -80,12 +80,12 @@ export function useWaterToday() {
   }
 }
 
-export async function addWater(ml: number, drinkKey = 'acqua') {
+export async function addWater(ml: number, drinkKey = 'acqua', at: Date = new Date()) {
   const water = await getSetting('water')
   const drink = water.drinks.find((d) => d.key === drinkKey) ?? water.drinks[0]
   await db.waterLogs.put({
     id: newId(),
-    at: new Date().toISOString(),
+    at: at.toISOString(),
     ml,
     drink: drink.key,
     coef: drink.coef,
@@ -136,10 +136,12 @@ export async function refreshWaterReminders(): Promise<Date[]> {
   const missing = Math.max(0, goal.total - drunk)
   const reminders = times.map((at, i) => ({
     at,
+    ml: water.dose,
     body: `${water.dose} ml · ne mancano circa ${Math.max(water.dose, missing - i * water.dose)} ml`,
   }))
   const tomorrow = await computeGoalFor(dateKey(new Date(Date.now() + DAY_MS)))
   reminders.push({
+    ml: water.dose,
     at: firstReminderTomorrow(now, water.start, water.end, water.dose, tomorrow.total),
     body: `Buongiorno! Obiettivo di oggi: ${(tomorrow.total / 1000).toFixed(1)} L`,
   })

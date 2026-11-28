@@ -4,7 +4,7 @@ import {
   addLog, addSubtask, addTask, deleteLog, deleteMeeting, deleteTask, logHours, removeSubtask, saveMeeting, toggleSubtask, toggleTask, updateTask,
   usePlan, useWorkLogs,
 } from '../work/data'
-import { STATUS_INFO, addDays, capacityMin, fmtHM, hm, isoWeekday, meetingsOn, type Planned, type Status } from '../work/schedule'
+import { STATUS_INFO, addDays, addedAt, capacityMin, fmtHM, hm, isoWeekday, meetingsOn, type Planned, type Status } from '../work/schedule'
 import type { Meeting, Task } from '../work/types'
 import { dateKey } from '../lib/calc'
 import { setSetting } from '../settings'
@@ -103,6 +103,9 @@ function TaskSheet({ t, p, tags, onClose }: { t: Task; p?: Planned; tags: string
         <span className="self-center text-sm text-muted">Priorità</span>
         {[1, 2, 3].map((n) => <Chip key={n} active={t.priority === n} color={PRIO[n].color} onClick={() => updateTask(t.id, { priority: n as Task['priority'] })}>{PRIO[n].label}</Chip>)}
       </div>
+      <p className="mt-2 text-xs text-muted">
+        Inserita {new Date(addedAt(t)).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })} alle {new Date(addedAt(t)).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}. A parità di scadenza e priorità, nel Gantt va prima quella inserita prima.
+      </p>
 
       <div className="mt-4">
         <div className="mb-1 text-sm text-muted">Passi</div>

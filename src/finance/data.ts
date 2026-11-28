@@ -3,6 +3,7 @@ import { LocalNotifications } from '@capacitor/local-notifications'
 import { alive, db, newId } from '../db'
 import { dateKey } from '../lib/calc'
 import { isNative } from '../lib/notify'
+import { LifeHub } from '../native/plugin'
 import { getClient, syncNow } from '../lib/sync'
 import { CATEGORY_COLORS, DEFAULT_CATEGORIES, DEFAULT_RULES, categorize, completeDeadline, merchantKey, parseCsv, tableToRows, withHashes } from './logic'
 import type { Account, Category, Deadline, Rule, Txn } from './types'
@@ -181,16 +182,25 @@ export async function deleteDeadline(id: string) {
 const DL_BASE = 3000
 export async function scheduleDeadlineReminders() {
   if (!isNative()) return
-  await LocalNotifications.cancel({ notifications: Array.from({ length: 100 }, (_, i) => ({ id: DL_BASE + i })) })
+  // versions before 0.8 used the notifications plugin: clear those
+  await LocalNotifications.cancel({ notifications: Array.from({ length: 100 }, (_, i) => ({ id: DL_BASE + i })) }).catch(() => undefined)
   const list = alive(await db.deadlines.toArray()).filter((d) => !d.done)
   const today = dateKey()
-  const notes = list
+  const items = list
     .map((d, i) => {
       const at = new Date(d.due + 'T09:00:00')
       at.setDate(at.getDate() - d.remindDays)
       if (at.getTime() < Date.now()) at.setTime(Date.now() + 60_000 * (i + 1))
-      return { id: DL_BASE + i, title: d.due < today ? `Scaduto: ${d.title}` : `Scadenza: ${d.title}`, body: `Entro il ${new Date(d.due + 'T12:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}`, schedule: { at, allowWhileIdle: true }, channelId: 'promemoria' }
+      return {
+        id: DL_BASE + i,
+        at: at.getTime(),
+        title: d.due < today ? `Scaduto: ${d.title}` : `Scadenza: ${d.title}`,
+        body: `Entro il ${new Date(d.due + 'T12:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}`,
+        type: 'deadline' as const,
+        ref: d.id,
+        route: 'vita',
+      }
     })
     .slice(0, 100)
-  if (notes.length) await LocalNotifications.schedule({ notifications: notes })
+  await LifeHub.schedule({ group: 'deadline', items })
 }

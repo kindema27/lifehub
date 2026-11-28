@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_bg">#FF1E222B</color>
+    <color name="w_ink">#FFF2F4F7</color>
+    <color name="w_muted">#FF9AA1AC</color>
+    <color name="w_track">#FF2C3442</color>
+    <color name="w_chip">#FF2A2F3A</color>
+</resources>

@@ -62,15 +62,18 @@ function TrainingToday() {
   const gym = useSetting('gym')
   const today = dateKey()
   const C = 'var(--color-allenamento)'
-  const done = sessions.filter((s) => s.date === today)
+  const done = sessions.filter((s) => s.date === today && s.endAt)
+  const live = sessions.find((s) => !s.endAt && s.source === 'app')
   const n = weekCount(sessions.map((s) => s.date), today)
   const lastApp = sessions.find((s) => s.source === 'app' && s.templateId)
   const nextTpl = templates.length ? templates[(templates.findIndex((t) => t.id === lastApp?.templateId) + 1) % templates.length] : null
   return (
-    <Card title="Allenamento" right={<More to="/allenamento" color={C}>Apri</More>}>
+    <Card title="Sport" right={<More to="/allenamento" color={C}>Apri</More>}>
       <div className="flex items-center justify-between gap-3">
         <div>
-          {done.length ? (
+          {live ? (
+            <Link to="/allenamento/sessione" className="font-semibold" style={{ color: '#c2650b' }}>In corso: {live.kind} · da {new Date(live.startAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</Link>
+          ) : done.length ? (
             <div className="font-semibold">Fatto oggi: {done.map((s) => s.kind).join(', ')}</div>
           ) : nextTpl ? (
             <div className="font-semibold">Prossima: {nextTpl.name}</div>
@@ -179,7 +182,7 @@ export default function Oggi() {
         <div className="min-w-0 flex-1 space-y-2">
           {[
             ['#5fb0ff', 'Acqua', `${fmtL(water.drunk)} / ${fmtL(water.goal?.total ?? 0)} L`, '/acqua'],
-            ['#ffa94d', 'Palestra', `${gymDone} / ${gym.weeklyTarget} a settimana`, '/allenamento'],
+            ['#ffa94d', 'Sport', `${gymDone} / ${gym.weeklyTarget} a settimana`, '/allenamento'],
             ['#b4a6ff', 'Relax', `${Math.round(relaxMin)} / ${relaxCfg.dailyGoalMin} min`, '/relax'],
           ].map(([c, l, v, to]) => (
             <Link key={l} to={to} className="block">

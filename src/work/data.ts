@@ -27,7 +27,7 @@ export function usePlan() {
 export async function addTask(p: Partial<Task> & { title: string }) {
   const t: Task = {
     id: newId(), priority: 2, tag: '', done: false, subtasks: [], due: null, estimateH: 1, doneH: 0, notBefore: null,
-    ...p, updatedAt: Date.now(),
+    createdAt: Date.now(), ...p, updatedAt: Date.now(),
   }
   await db.tasks.put(t)
   return t

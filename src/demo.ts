@@ -96,8 +96,9 @@ async function seedWork(now: number) {
     }
     return d
   }
+  let seq = 0
   const t = (title: string, estimateH: number, due: string | null, priority: 1 | 2 | 3, tag: string, extra = {}) =>
-    ({ id: newId(), title, estimateH, doneH: 0, due, priority, tag, done: false, subtasks: [], updatedAt: now, ...extra })
+    ({ id: newId(), title, estimateH, doneH: 0, due, priority, tag, done: false, subtasks: [], createdAt: now - 3 * DAY_MS + seq++ * 60_000, updatedAt: now, ...extra })
   await db.tasks.bulkPut([
     t('Preparare la demo del modulo questionari', 6, wd(1), 1, 'Cliente A', { doneH: 2, subtasks: [{ id: newId(), title: 'Dati di test', done: true }, { id: newId(), title: 'Script della demo', done: false }, { id: newId(), title: 'Prova generale', done: false }] }),
     t('Correggere la regola sul punteggio', 3, wd(1), 1, 'Cliente A'),

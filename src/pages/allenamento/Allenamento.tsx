@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { deleteSession, ensureExercises, newTemplate, saveExercise, saveTemplate, deleteTemplate, startSession, useExercises, useSessions, useTemplates, addManualSession } from '../../gym/data'
-import { heatmap, progressSeries, weekCount, weeklyStreak } from '../../gym/logic'
+import { DEFAULT_SPORT, SPORTS, heatmap, progressSeries, sportOf, typicalMinutes, weekCount, weeklyStreak } from '../../gym/logic'
+import { SessionView } from './Sessione'
 import type { Exercise, WorkoutTemplate } from '../../gym/types'
 import { dateKey } from '../../lib/calc'
 import { newId } from '../../db'
@@ -14,7 +15,7 @@ import { Tabs } from '../nutrizione/common'
 export const GC = 'var(--color-allenamento)'
 export const GHEX = '#e07a12'
 
-type Tab = 'oggi' | 'schede' | 'progressi' | 'esercizi'
+type Tab = 'oggi' | 'sessione' | 'schede' | 'progressi' | 'esercizi'
 
 function Heatmap({ dates }: { dates: string[] }) {
   const today = dateKey()
@@ -51,48 +52,55 @@ function OggiTab() {
   const active = sessions.find((s) => !s.endAt && s.source === 'app' && s.sets.length >= 0 && s.date === dateKey())
   const dates = sessions.map((s) => s.date)
   const health = useHealthToday()
+  const [sport, setSport] = useState<string>(DEFAULT_SPORT)
   const [manual, setManual] = useState(false)
+  const [mins, setMins] = useState<number | null>(null)
+  const isGym = sport === DEFAULT_SPORT
+  const usual = typicalMinutes(sessions, sport)
+  const go = async (templateId: string | null) => nav(`/allenamento/sessione`, { state: await startSession(templateId, sport) })
 
   return (
     <>
       {active ? (
         <Card title="Allenamento in corso">
           <p className="mb-3 text-sm text-muted">{active.kind} · iniziato alle {new Date(active.startAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</p>
-          <Button color={GC} className="w-full" onClick={() => nav(`/allenamento/sessione/${active.id}`)}>Riprendi</Button>
+          <Button color={GC} className="w-full" onClick={() => nav('/allenamento/sessione')}>Vai alla sessione</Button>
         </Card>
       ) : (
-        <Card title="Inizia un allenamento">
-          {templates.length === 0 ? (
-            <Empty>Crea la tua prima scheda nella sezione Schede.</Empty>
+        <Card title="Inizia">
+          <div className="no-scrollbar -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1">
+            {SPORTS.map((sp) => (
+              <button key={sp} onClick={() => { setSport(sp); setMins(null) }} className="shrink-0 rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition"
+                style={sport === sp ? { background: GHEX, color: '#fff' } : { background: 'var(--color-field)', color: 'var(--color-ink)' }}>{sp}</button>
+            ))}
+          </div>
+          {isGym && (templates.length === 0 ? (
+            <Empty>Crea la tua prima scheda nella sezione Schede, oppure inizia un allenamento libero.</Empty>
           ) : (
             <div className="grid grid-cols-2 gap-2">
               {templates.map((t) => (
-                <button key={t.id} onClick={async () => nav(`/allenamento/sessione/${await startSession(t.id)}`)} className="rounded-[14px] p-3 text-left text-white active:scale-[0.98]" style={{ background: GHEX }}>
+                <button key={t.id} onClick={() => go(t.id)} className="rounded-[14px] p-3 text-left active:scale-[0.98]" style={{ background: GHEX, color: '#fff' }}>
                   <div className="display text-lg font-semibold">{t.name}</div>
-                  <div className="text-xs text-white/80">{t.exercises.length} esercizi</div>
+                  <div className="text-xs opacity-80">{t.exercises.length} esercizi</div>
                 </button>
               ))}
             </div>
-          )}
+          ))}
+          {!isGym && <Button color={GC} className="w-full py-3" onClick={() => go(null)}>Inizia {sport.toLowerCase()} adesso</Button>}
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button variant="soft" color={GC} onClick={async () => nav(`/allenamento/sessione/${await startSession(null)}`)}>Allenamento libero</Button>
-            <Button variant="ghost" onClick={() => setManual(!manual)}>Segna attività fatta</Button>
+            {isGym && <Button variant="soft" color={GC} onClick={() => go(null)}>Allenamento libero</Button>}
+            <Button variant="ghost" onClick={() => setManual(!manual)}>Segna come già fatto</Button>
           </div>
           {manual && (
-            <form
-              className="mt-3 grid grid-cols-[1fr_90px_auto] gap-2"
-              onSubmit={async (e) => {
-                e.preventDefault()
-                const f = new FormData(e.currentTarget)
-                await addManualSession(String(f.get('date')), String(f.get('kind')) || 'Allenamento', Number(f.get('min')) || 60)
-                setManual(false)
-              }}
-            >
-              <input name="kind" className={inputCls} placeholder="Corsa, calcetto…" />
-              <input name="min" className={inputCls} inputMode="numeric" placeholder="min" />
-              <input name="date" type="hidden" value={dateKey()} />
-              <Button type="submit" color={GC}>Salva</Button>
-            </form>
+            <div className="mt-3 rounded-[14px] bg-field p-3">
+              <div className="mb-2 text-sm text-muted">{sport} di oggi, finito adesso. Quanto è durato?</div>
+              <div className="flex flex-wrap gap-1.5">
+                {[...new Set([30, 45, 60, 75, 90, usual])].sort((x, y) => x - y).map((m) => (
+                  <button key={m} onClick={() => setMins(m)} className="rounded-full px-3 py-1.5 text-[14px] font-semibold" style={(mins ?? usual) === m ? { background: GHEX, color: '#fff' } : { background: '#fff' }}>{m} min</button>
+                ))}
+              </div>
+              <Button color={GC} className="mt-3 w-full" onClick={async () => { await addManualSession(dateKey(), sport, mins ?? usual); setManual(false); setMins(null) }}>Salva</Button>
+            </div>
           )}
         </Card>
       )}
@@ -119,7 +127,7 @@ function OggiTab() {
               <li key={s.id} className="flex items-center justify-between py-2.5">
                 <Link to={`/allenamento/sessione/${s.id}`} className="min-w-0 flex-1">
                   <div className="font-medium">{s.kind}{s.source === 'watch' && <span className="ml-2 text-xs text-muted">dal watch</span>}</div>
-                  <div className="text-sm text-muted">{fmtDate(s.date + 'T12:00', { weekday: 'short', day: 'numeric', month: 'short' })} · {s.durationMin ?? '—'} min{s.sets.length ? ` · ${s.sets.filter((x) => x.done).length} serie` : ''}</div>
+                  <div className="text-sm text-muted">{sportOf(s) !== s.kind ? `${sportOf(s)} · ` : ''}{fmtDate(s.date + 'T12:00', { weekday: 'short', day: 'numeric', month: 'short' })} · {new Date(s.startAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })} · {s.durationMin ?? '—'} min{s.sets.length ? ` · ${s.sets.filter((x) => x.done).length} serie` : ''}</div>
                 </Link>
                 <button className="text-xs text-muted underline" onClick={() => deleteSession(s.id)}>elimina</button>
               </li>
@@ -141,6 +149,45 @@ function OggiTab() {
           </Field>
         </div>
       </Card>
+    </>
+  )
+}
+
+function SessioneTab() {
+  const sessions = useSessions()
+  const templates = useTemplates()
+  const nav = useNavigate()
+  const loc = useLocation()
+  const justStarted = (loc.state as string | null) ?? null
+  const active = sessions.find((s) => !s.endAt && s.source === 'app') ?? (justStarted ? sessions.find((s) => s.id === justStarted) : undefined)
+  const lastToday = sessions.find((s) => s.endAt && s.date === dateKey())
+  if (active) return <SessionView id={active.id} onFinished={() => nav('/allenamento/oggi', { replace: true })} />
+  return (
+    <>
+      <Card title="Nessuna sessione in corso">
+        <p className="mb-3 text-sm text-muted">Quando inizi, qui trovi il cronometro, l'ora di inizio e di fine, le serie con i pesi e il recupero.</p>
+        <div className="grid grid-cols-2 gap-2">
+          {templates.map((t) => (
+            <button key={t.id} onClick={async () => nav('/allenamento/sessione', { state: await startSession(t.id), replace: true })} className="rounded-[14px] p-3 text-left active:scale-[0.98]" style={{ background: GHEX, color: '#fff' }}>
+              <div className="display text-lg font-semibold">{t.name}</div>
+              <div className="text-xs opacity-80">Palestra · {t.exercises.length} esercizi</div>
+            </button>
+          ))}
+          <button onClick={async () => nav('/allenamento/sessione', { state: await startSession(null), replace: true })} className="rounded-[14px] p-3 text-left active:scale-[0.98]" style={{ background: 'color-mix(in srgb, #e07a12 12%, #fff)', color: '#9a5408' }}>
+            <div className="display text-lg font-semibold">Libero</div>
+            <div className="text-xs opacity-80">Palestra senza scheda</div>
+          </button>
+        </div>
+        <button className="mt-3 text-sm font-semibold" style={{ color: GHEX }} onClick={() => nav('/allenamento/oggi')}>Altri sport</button>
+      </Card>
+      {lastToday && (
+        <Card title="Oggi hai già fatto">
+          <Link to={`/allenamento/sessione/${lastToday.id}`} className="flex items-center justify-between">
+            <span className="font-semibold">{lastToday.kind}</span>
+            <span className="num text-sm text-muted">{new Date(lastToday.startAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}–{new Date(lastToday.endAt!).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })} · {lastToday.durationMin} min</span>
+          </Link>
+        </Card>
+      )}
     </>
   )
 }
@@ -332,13 +379,14 @@ export default function Allenamento() {
   useEffect(() => void ensureExercises(), [])
   const dates = sessions.map((s) => s.date)
   const today = dateKey()
-  const t = (['oggi', 'schede', 'progressi', 'esercizi'].includes(tab) ? tab : 'oggi') as Tab
+  const hasActive = sessions.some((s) => !s.endAt && s.source === 'app')
+  const t = (['oggi', 'sessione', 'schede', 'progressi', 'esercizi'].includes(tab) ? tab : hasActive ? 'sessione' : 'oggi') as Tab
   const done = weekCount(dates, today)
   const streak = weeklyStreak(dates, gym.weeklyTarget, today)
   return (
     <Page
-      title="Allenamento"
-      subtitle="Schede, presenze e progressi"
+      title="Sport"
+      subtitle="Palestra, sessioni e progressi"
       accent={GC}
       band={
         <div className="flex gap-8 text-white">
@@ -353,8 +401,9 @@ export default function Allenamento() {
         </div>
       }
     >
-      <Tabs value={t} onChange={(k) => nav(`/allenamento/${k}`, { replace: true })} tabs={[{ key: 'oggi', label: 'Oggi' }, { key: 'schede', label: 'Schede' }, { key: 'progressi', label: 'Progressi' }, { key: 'esercizi', label: 'Esercizi' }]} color={GHEX} />
+      <Tabs value={t} onChange={(k) => nav(`/allenamento/${k}`, { replace: true })} tabs={[{ key: 'oggi', label: 'Oggi' }, { key: 'sessione', label: hasActive ? '● Sessione' : 'Sessione' }, { key: 'schede', label: 'Schede' }, { key: 'progressi', label: 'Progressi' }, { key: 'esercizi', label: 'Esercizi' }]} color={GHEX} small />
       {t === 'oggi' && <OggiTab />}
+      {t === 'sessione' && <SessioneTab />}
       {t === 'schede' && <SchedeTab />}
       {t === 'progressi' && <ProgressiTab />}
       {t === 'esercizi' && <EserciziTab />}

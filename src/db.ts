@@ -100,6 +100,12 @@ export class LifeHubDB extends Dexie {
       myRecipes: '&id, updatedAt',
       relaxLogs: '&id, date, updatedAt',
     })
+    // v6: tasks remember when they were added (tie-break of the planner)
+    this.version(6).stores({}).upgrade((tx) =>
+      tx.table('tasks').toCollection().modify((t: { createdAt?: number; updatedAt: number }) => {
+        if (t.createdAt == null) t.createdAt = t.updatedAt
+      }),
+    )
   }
 }
 

@@ -1,5 +1,5 @@
 // Automatic planning of work tasks into working hours (pure; covered by schedule.test.ts).
-// Earliest deadline first, then priority. Each task's remaining hours are placed into the free
+// Earliest deadline first, then priority, then insertion order. Each task's remaining hours are placed into the free
 // time of working days (working hours minus lunch and meetings), starting from now.
 import type { Meeting, Task } from './types'
 
@@ -83,11 +83,16 @@ export function remainingMin(t: Task) {
   return round15(Math.max(0, ((t.estimateH ?? 1) - (t.doneH ?? 0)) * 60))
 }
 
+/** When a task was added (older tasks without the field fall back to their last change). */
+export const addedAt = (t: Task) => t.createdAt ?? t.updatedAt
+
+/** Deadline first, then priority, then the order in which tasks were added. */
 export function sortForPlanning(tasks: Task[]): Task[] {
   return [...tasks].sort(
     (a, b) =>
       (a.due ?? '9999-12-31').localeCompare(b.due ?? '9999-12-31') ||
       a.priority - b.priority ||
+      addedAt(a) - addedAt(b) ||
       a.title.localeCompare(b.title, 'it'),
   )
 }

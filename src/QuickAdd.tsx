@@ -1,9 +1,10 @@
 // Global "+" — a bottom sheet with one-tap shortcuts for every area.
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon, type IconName } from './areas'
 import { addWater, addWeight, useWeights } from './data'
-import { addManualSession, useTemplates } from './gym/data'
+import { addManualSession, useSessions } from './gym/data'
+import { SPORTS, typicalMinutes } from './gym/logic'
 import { addTask } from './work/data'
 import { addManualItem, thisMonday } from './nutrition/data'
 import { addManualTxn, useCategories } from './finance/data'
@@ -87,17 +88,19 @@ function PesoForm({ done, back }: { done: (m: string) => void; back: () => void 
 }
 
 function AllenamentoForm({ done, back }: { done: (m: string) => void; back: () => void }) {
-  const templates = useTemplates()
-  const kinds = useMemo(() => [...templates.map((t) => t.name), 'Corsa', 'Camminata', 'Calcetto', 'Bici'], [templates])
-  const [kind, setKind] = useState('')
-  const [min, setMin] = useState(60)
-  const k = kind || kinds[0] || 'Allenamento'
+  const sessions = useSessions()
+  const kinds = [...SPORTS] as string[]
+  const [kind, setKind] = useState('Palestra')
+  const k = kind
+  const usual = typicalMinutes(sessions, k)
+  const [picked, setMin] = useState<number | null>(null)
+  const min = picked ?? usual
   return (
     <FormShell title="Allenamento fatto" color={HEX.allenamento} icon="palestra" onBack={back} canSave onSave={async () => { await addManualSession(dateKey(), k, min); done(`Segnato: ${k}, ${min} min`) }}>
       <div className="text-xs font-semibold text-muted">Cosa</div>
-      <Pills items={kinds} value={k} onPick={setKind} color={HEX.allenamento} />
+      <Pills items={kinds} value={k} onPick={(x) => { setKind(x); setMin(null) }} color={HEX.allenamento} />
       <div className="text-xs font-semibold text-muted">Durata</div>
-      <Pills items={[20, 30, 45, 60, 75, 90]} value={min} onPick={setMin} color={HEX.allenamento} fmt={(m) => `${m} min`} />
+      <Pills items={[...new Set([20, 30, 45, 60, 75, 90, usual])].sort((a, b) => a - b)} value={min} onPick={setMin} color={HEX.allenamento} fmt={(m) => `${m} min`} />
     </FormShell>
   )
 }
@@ -165,8 +168,8 @@ export default function QuickAdd({ open, onClose }: { open: boolean; onClose: ()
 
   const shortcuts: Shortcut[] = [
     { key: 'acqua', label: `Bicchiere d'acqua`, sub: `+${water.dose} ml`, icon: 'acqua', color: HEX.acqua, run: { now: async () => { await addWater(water.dose); return `+${water.dose} ml d'acqua` } } },
-    { key: 'allenamento', label: 'Allenamento fatto', sub: 'Segna tipo e durata', icon: 'palestra', color: HEX.allenamento, run: { form: 'allenamento' } },
-    { key: 'scheda', label: 'Inizia scheda', sub: 'Apri la sessione', icon: 'palestra', color: HEX.allenamento, run: { go: '/allenamento/oggi' } },
+    { key: 'scheda', label: 'Inizia palestra', sub: 'Cronometro, serie e pesi', icon: 'palestra', color: HEX.allenamento, run: { go: '/allenamento/sessione' } },
+    { key: 'allenamento', label: 'Sport già fatto', sub: 'Palestra, corsa, calcetto…', icon: 'palestra', color: HEX.allenamento, run: { form: 'allenamento' } },
     { key: 'peso', label: 'Peso', sub: 'Pesata di oggi', icon: 'corpo', color: HEX.corpo, run: { form: 'peso' } },
     { key: 'lavoro', label: 'Attività lavoro', sub: 'Va nel calendario', icon: 'lavoro', color: HEX.lavoro, run: { form: 'lavoro' } },
     { key: 'spesa', label: 'Lista della spesa', sub: 'Aggiungi una voce', icon: 'cibo', color: HEX.nutrizione, run: { form: 'spesa' } },

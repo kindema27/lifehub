@@ -1,15 +1,14 @@
 // Water reminders: native local notifications on Android (Capacitor), best-effort timers on the web.
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
+import { LifeHub } from '../native/plugin'
 
 const WATER_BASE_ID = 1000
 const WATER_MAX = 60
-const ACTION_TYPE = 'WATER'
 
 export const isNative = () => Capacitor.isNativePlatform()
 
 let webTimers: number[] = []
-let actionsRegistered = false
 
 export async function ensurePermission(): Promise<boolean> {
   if (isNative()) {
@@ -24,29 +23,21 @@ export async function ensurePermission(): Promise<boolean> {
   return (await Notification.requestPermission()) === 'granted'
 }
 
-export async function registerWaterActions(dose: number, onAdd: () => void) {
-  if (!isNative() || actionsRegistered) return
-  actionsRegistered = true
-  await LocalNotifications.registerActionTypes({
-    types: [{ id: ACTION_TYPE, actions: [{ id: 'add', title: `+${dose} ml` }] }],
-  })
-  await LocalNotifications.addListener('localNotificationActionPerformed', (ev) => {
-    if (ev.notification.actionTypeId === ACTION_TYPE && ev.actionId === 'add') onAdd()
-  })
-}
-
 export async function cancelWater() {
   webTimers.forEach((t) => clearTimeout(t))
   webTimers = []
   if (isNative()) {
+    // also clears reminders scheduled by versions before 0.8 (notifications plugin)
     const ids = Array.from({ length: WATER_MAX }, (_, i) => ({ id: WATER_BASE_ID + i }))
-    await LocalNotifications.cancel({ notifications: ids })
+    await LocalNotifications.cancel({ notifications: ids }).catch(() => undefined)
+    await LifeHub.schedule({ group: 'water', items: [] }).catch(() => undefined)
   }
 }
 
 export interface WaterReminder {
   at: Date
   body: string
+  ml?: number
 }
 
 export async function scheduleWater(reminders: WaterReminder[]) {
@@ -54,16 +45,10 @@ export async function scheduleWater(reminders: WaterReminder[]) {
   const list = reminders.slice(0, WATER_MAX)
   if (!list.length) return
   if (isNative()) {
-    await LocalNotifications.schedule({
-      notifications: list.map((r, i) => ({
-        id: WATER_BASE_ID + i,
-        title: 'È ora di bere',
-        body: r.body,
-        schedule: { at: r.at, allowWhileIdle: true },
-        actionTypeId: ACTION_TYPE,
-        smallIcon: 'ic_stat_water',
-        channelId: 'water',
-      })),
+    // posted natively: the "Bevuto" button records the glass without opening the app
+    await LifeHub.schedule({
+      group: 'water',
+      items: list.map((r, i) => ({ id: WATER_BASE_ID + i, at: r.at.getTime(), title: 'È ora di bere', body: r.body, type: 'water', ml: r.ml ?? 150, route: 'acqua' })),
     })
     return
   }

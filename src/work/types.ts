@@ -13,6 +13,7 @@ export interface Task extends Base {
   doneH?: number // hours already worked
   notBefore?: string | null // don't plan before this date
   priority: 1 | 2 | 3 // 1 = alta
+  createdAt?: number // when it was added: earlier tasks go first at equal deadline and priority
   tag: string // cliente/progetto, nome generico
   done: boolean
   doneAt?: string | null

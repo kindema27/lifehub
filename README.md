@@ -64,3 +64,9 @@ Per l'aggiornamento automatico:
 L'accesso dura fino a 180 giorni (dipende dalla banca); l'app avvisa quando sta per scadere.
 Usa o il collegamento o l'import da file per lo stesso conto: i due metodi riconoscono i doppioni in modo diverso.
 La funzione è scritta seguendo la documentazione di Enable Banking ma non è stata provata con un conto reale: al primo collegamento controlla che i movimenti arrivino corretti.
+
+## Widget e pulsanti nelle notifiche (Android)
+
+- Widget: tieni premuto sulla Home → Widget → Life Hub. "+150 ml" e "Palestra fatta" segnano senza aprire l'app; gli altri pulsanti aprono l'app nel punto giusto (`lifehub://…`).
+- I promemoria dell'acqua e delle scadenze sono programmati dal codice nativo (`android/app/src/main/java/com/ema/lifehub`) così i pulsanti "Bevuto", "Tra 30 min", "Fatto", "Domani" funzionano in background.
+- Le azioni fatte fuori dall'app finiscono in una coda e vengono scritte nel database alla riapertura.

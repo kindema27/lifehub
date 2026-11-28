@@ -25,6 +25,14 @@ describe('free time', () => {
 })
 
 describe('planning', () => {
+  it('same deadline and priority: the task added first goes first', () => {
+    const r = schedule([task('zeta', 2, '2026-11-27', { createdAt: 100 }), task('alfa', 2, '2026-11-27', { createdAt: 200 })], [], DEFAULT_WORK, now)
+    expect(r.planned.get('zeta')!.blocks[0].start).toBe(540)
+    expect(r.planned.get('alfa')!.blocks[0].start).toBe(660)
+    // priority still wins over insertion order
+    const r2 = schedule([task('x', 2, '2026-11-27', { createdAt: 100 }), task('y', 2, '2026-11-27', { createdAt: 200, priority: 1 })], [], DEFAULT_WORK, now)
+    expect(r2.planned.get('y')!.blocks[0].start).toBe(540)
+  })
   it('earliest deadline first, fills days in order', () => {
     const r = schedule([task('b', 4, '2026-11-25'), task('a', 6, '2026-11-20')], [], DEFAULT_WORK, now)
     const a = r.planned.get('a')!

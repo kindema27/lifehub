@@ -5,7 +5,7 @@ import { dateKey } from '../lib/calc'
 import { isNative } from '../lib/notify'
 import { setDayMeta } from '../data'
 import { getSetting } from '../settings'
-import { lastSetsFor, repsTarget, suggestLoad } from './logic'
+import { DEFAULT_SPORT, SPORTS, lastSetsFor, repsTarget, suggestLoad } from './logic'
 import type { Exercise, SetLog, WorkoutSession, WorkoutTemplate } from './types'
 
 const DEFAULT_EXERCISES: [string, string, Exercise['kind']][] = [
@@ -54,7 +54,7 @@ export function newTemplate(name: string, order: number): WorkoutTemplate {
 }
 
 /** Start a session from a card, pre-filling loads with the progression rule. */
-export async function startSession(templateId: string | null): Promise<string> {
+export async function startSession(templateId: string | null, sport: string = DEFAULT_SPORT): Promise<string> {
   const gym = await getSetting('gym')
   const history = alive(await db.sessions.toArray())
   const tpl = templateId ? await db.templates.get(templateId) : null
@@ -73,7 +73,8 @@ export async function startSession(templateId: string | null): Promise<string> {
     templateId,
     sets,
     source: 'app',
-    kind: tpl?.name ?? 'Allenamento libero',
+    kind: tpl?.name ?? (sport === DEFAULT_SPORT ? 'Allenamento libero' : sport),
+    sport,
     updatedAt: Date.now(),
   }
   await db.sessions.put(s)
@@ -113,7 +114,7 @@ export async function finishSession(id: string) {
   if (!s) return
   const end = new Date()
   const durationMin = Math.max(1, Math.round((end.getTime() - Date.parse(s.startAt)) / 60000))
-  await db.sessions.put({ ...s, endAt: end.toISOString(), durationMin, sets: s.sets.filter((x) => x.done || x.reps != null), updatedAt: Date.now() })
+  await db.sessions.put({ ...s, endAt: end.toISOString(), durationMin, sets: s.sets.filter((x) => x.done || x.reps != null || x.sec != null), updatedAt: Date.now() })
   await cancelRest()
   await syncTrainingMinutes(s.date)
 }
@@ -125,9 +126,26 @@ export async function deleteSession(id: string) {
   if (s) await syncTrainingMinutes(s.date)
 }
 
-export async function addManualSession(date: string, kind: string, durationMin: number) {
-  await db.sessions.put({ id: newId(), date, startAt: new Date(date + 'T18:00:00').toISOString(), endAt: new Date(date + 'T18:00:00').toISOString(), sets: [], source: 'app', kind, durationMin, updatedAt: Date.now() })
+/** An activity already done. `end` defaults to now when the date is today (else 19:00). */
+export async function addManualSession(date: string, kind: string, durationMin: number, end?: Date) {
+  const e = end ?? (date === dateKey() ? new Date() : new Date(date + 'T19:00:00'))
+  const start = new Date(e.getTime() - durationMin * 60000)
+  const sport = (SPORTS as readonly string[]).includes(kind) ? kind : DEFAULT_SPORT
+  await db.sessions.put({ id: newId(), date, startAt: start.toISOString(), endAt: e.toISOString(), sets: [], source: 'app', kind, sport, durationMin, updatedAt: Date.now() })
   await syncTrainingMinutes(date)
+}
+
+/** Edit start / end of a session (HH:MM on the session's day); duration follows. */
+export async function setSessionTimes(id: string, patch: { start?: string; end?: string | null }) {
+  const s = await db.sessions.get(id)
+  if (!s) return
+  const toIso = (hm: string) => new Date(`${s.date}T${hm}:00`).toISOString()
+  const startAt = patch.start ? toIso(patch.start) : s.startAt
+  let endAt = patch.end === undefined ? s.endAt ?? null : patch.end ? toIso(patch.end) : null
+  if (endAt && endAt < startAt) endAt = new Date(Date.parse(endAt) + 86_400_000).toISOString() // past midnight
+  const durationMin = endAt ? Math.max(1, Math.round((Date.parse(endAt) - Date.parse(startAt)) / 60000)) : s.durationMin
+  await db.sessions.put({ ...s, startAt, endAt, durationMin, updatedAt: Date.now() })
+  await syncTrainingMinutes(s.date)
 }
 
 // ---------- rest timer ----------
