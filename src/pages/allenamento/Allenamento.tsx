@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { deleteSession, ensureExercises, newTemplate, saveExercise, saveTemplate, deleteTemplate, startSession, useExercises, useSessions, useTemplates, addManualSession } from '../../gym/data'
+import { deleteSession, ensureExercises, newTemplate, saveExercise, saveTemplate, deleteTemplate, startSession, useExercises, useSessions, useTemplates, addManualSession, resumeSession } from '../../gym/data'
 import { DEFAULT_SPORT, SPORTS, heatmap, progressSeries, sportOf, typicalMinutes, weekCount, weeklyStreak } from '../../gym/logic'
 import { SessionView } from './Sessione'
 import type { Exercise, WorkoutTemplate } from '../../gym/types'
@@ -153,14 +153,30 @@ function OggiTab() {
   )
 }
 
-function SessioneTab() {
+const hm = (iso: string) => new Date(iso).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
+
+function SessioneTab({ viewId }: { viewId?: string }) {
   const sessions = useSessions()
   const templates = useTemplates()
   const nav = useNavigate()
   const loc = useLocation()
   const justStarted = (loc.state as string | null) ?? null
   const active = sessions.find((s) => !s.endAt && s.source === 'app') ?? (justStarted ? sessions.find((s) => s.id === justStarted) : undefined)
-  const lastToday = sessions.find((s) => s.endAt && s.date === dateKey())
+  const doneToday = sessions.filter((s) => s.endAt && s.date === dateKey() && s.source === 'app')
+  const resume = async (id: string) => { if (await resumeSession(id)) nav('/allenamento/sessione', { replace: true }) }
+  // a past session opened from the list: shown here, under the same tabs
+  if (viewId && viewId !== active?.id) {
+    const v = sessions.find((s) => s.id === viewId)
+    return (
+      <>
+        <div className="flex items-center justify-between px-1">
+          <button onClick={() => nav(-1)} className="text-[15px] font-semibold" style={{ color: GHEX }}>‹ Indietro</button>
+          {v && <span className="text-sm text-muted">{v.kind} · {fmtDate(v.date + 'T12:00', { weekday: 'short', day: 'numeric', month: 'short' })}</span>}
+        </div>
+        <SessionView id={viewId} onResume={active ? undefined : () => resume(viewId)} />
+      </>
+    )
+  }
   if (active) return <SessionView id={active.id} onFinished={() => nav('/allenamento/oggi', { replace: true })} />
   return (
     <>
@@ -180,12 +196,20 @@ function SessioneTab() {
         </div>
         <button className="mt-3 text-sm font-semibold" style={{ color: GHEX }} onClick={() => nav('/allenamento/oggi')}>Altri sport</button>
       </Card>
-      {lastToday && (
+      {doneToday.length > 0 && (
         <Card title="Oggi hai già fatto">
-          <Link to={`/allenamento/sessione/${lastToday.id}`} className="flex items-center justify-between">
-            <span className="font-semibold">{lastToday.kind}</span>
-            <span className="num text-sm text-muted">{new Date(lastToday.startAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}–{new Date(lastToday.endAt!).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })} · {lastToday.durationMin} min</span>
-          </Link>
+          <ul className="divide-y divide-line">
+            {doneToday.map((s) => (
+              <li key={s.id} className="flex items-center gap-3 py-2.5">
+                <Link to={`/allenamento/sessione/${s.id}`} className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{s.kind}</span>
+                  <span className="num text-sm text-muted">{hm(s.startAt)}–{hm(s.endAt!)} · {s.durationMin} min</span>
+                </Link>
+                <button onClick={() => resume(s.id)} className="shrink-0 rounded-full px-4 py-2 text-[14px] font-semibold" style={{ background: GHEX, color: '#fff' }}>Riprendi</button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-xs text-muted">Riprendendo, il cronometro continua dall'ora di inizio: puoi aggiungere esercizi e serie e terminare di nuovo.</p>
         </Card>
       )}
     </>
@@ -372,7 +396,7 @@ function EserciziTab() {
 }
 
 export default function Allenamento() {
-  const { tab = 'oggi' } = useParams()
+  const { tab = 'oggi', id: viewId } = useParams()
   const nav = useNavigate()
   const sessions = useSessions()
   const gym = useSetting('gym')
@@ -380,7 +404,7 @@ export default function Allenamento() {
   const dates = sessions.map((s) => s.date)
   const today = dateKey()
   const hasActive = sessions.some((s) => !s.endAt && s.source === 'app')
-  const t = (['oggi', 'sessione', 'schede', 'progressi', 'esercizi'].includes(tab) ? tab : hasActive ? 'sessione' : 'oggi') as Tab
+  const t = (viewId ? 'sessione' : ['oggi', 'sessione', 'schede', 'progressi', 'esercizi'].includes(tab) ? tab : hasActive ? 'sessione' : 'oggi') as Tab
   const done = weekCount(dates, today)
   const streak = weeklyStreak(dates, gym.weeklyTarget, today)
   return (
@@ -403,7 +427,7 @@ export default function Allenamento() {
     >
       <Tabs value={t} onChange={(k) => nav(`/allenamento/${k}`, { replace: true })} tabs={[{ key: 'oggi', label: 'Oggi' }, { key: 'sessione', label: hasActive ? '● Sessione' : 'Sessione' }, { key: 'schede', label: 'Schede' }, { key: 'progressi', label: 'Progressi' }, { key: 'esercizi', label: 'Esercizi' }]} color={GHEX} small />
       {t === 'oggi' && <OggiTab />}
-      {t === 'sessione' && <SessioneTab />}
+      {t === 'sessione' && <SessioneTab viewId={viewId} />}
       {t === 'schede' && <SchedeTab />}
       {t === 'progressi' && <ProgressiTab />}
       {t === 'esercizi' && <EserciziTab />}

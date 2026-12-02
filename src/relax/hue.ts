@@ -19,11 +19,44 @@ export const PALETTES: [string, string, string, string][] = [
   ['#f9e7d2', '#a8d5ba', '#c86b85', '#2f5d7c'], // bosco al crepuscolo
 ]
 
+/**
+ * Endless levels: the first ones use hand-picked palettes, then every level gets a new
+ * palette generated from its number (harmonious hues, soft lightness, corners far enough apart).
+ * Size grows to 7×10 and then cycles between medium and large boards, so it never gets stuck.
+ */
 export function levelFor(n: number): Level {
-  const sizes: [number, number][] = [[4, 5], [5, 6], [5, 7], [6, 8], [6, 9]]
-  const [cols, rows] = sizes[Math.min(n, sizes.length - 1)]
-  const fixed: Level['fixed'] = n < 1 ? 'grid' : n < 3 ? 'border' : 'corners'
-  return { cols, rows, corners: PALETTES[n % PALETTES.length], fixed }
+  const ramp: [number, number][] = [[4, 5], [5, 6], [5, 7], [6, 8], [6, 9], [7, 9], [7, 10]]
+  const cycle: [number, number][] = [[5, 7], [6, 8], [6, 9], [7, 10], [6, 8], [7, 9]]
+  const [cols, rows] = n < ramp.length ? ramp[n] : cycle[(n - ramp.length) % cycle.length]
+  const fixed: Level['fixed'] = n < 1 ? 'grid' : n < 3 ? 'border' : n < 8 || n % 4 !== 0 ? 'corners' : 'border'
+  return { cols, rows, corners: n < PALETTES.length ? PALETTES[n] : generatePalette(n), fixed }
+}
+
+const hex = ([r, g, b]: RGB) => '#' + [r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('')
+const labDist = (a: RGB, b: RGB) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+/** Four corner colours from OKLCH: one base hue and three related ones (analogous / complementary). */
+export function generatePalette(n: number): [string, string, string, string] {
+  const r = rng(n * 7919 + 13)
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const h0 = r() * 360
+    const schemes = [[0, 40, 160, 200], [0, 60, 120, 180], [0, 90, 180, 270], [0, 30, 200, 230], [0, 150, 60, 210]]
+    const sc = schemes[Math.floor(r() * schemes.length)]
+    const lab = sc.map((dh, i): RGB => {
+      const h = ((h0 + dh + (r() - 0.5) * 20) * Math.PI) / 180
+      const L = [0.9, 0.82, 0.74, 0.62][i] + (r() - 0.5) * 0.08
+      const C = 0.05 + r() * 0.08
+      return [L, C * Math.cos(h), C * Math.sin(h)]
+    })
+    // shuffle which corner gets which colour, so the light one is not always top-left
+    const order = [0, 1, 2, 3].sort(() => r() - 0.5)
+    const corners = order.map((i) => lab[i])
+    const rgb = corners.map(fromLab)
+    const back = rgb.map((c) => toLab(c))
+    const minD = Math.min(...back.flatMap((a, i) => back.slice(i + 1).map((b) => labDist(a, b))))
+    if (minD > 0.11) return rgb.map(hex) as [string, string, string, string]
+  }
+  return PALETTES[n % PALETTES.length]
 }
 
 // ---- colour maths (sRGB <-> OKLab)

@@ -13,6 +13,7 @@ export interface Layer {
   kind: Kind
   n?: number // number of bumps
   seed?: number
+  snow?: boolean // light caps on the summits
 }
 
 export interface Scene {
@@ -34,7 +35,7 @@ export const SCENES: Record<AreaKey, Scene> = {
     sky: ['#f6bfc0', '#fbd5c8', '#fdeedf'],
     sun: { x: 268, y: 92, r: 30, c: '#fff3df', glow: '#ffd9bd' },
     layers: [
-      { c: '#c0bce6', y: 150, amp: 52, kind: 'peaks', n: 6, seed: 3 },
+      { c: '#c0bce6', y: 150, amp: 58, kind: 'peaks', n: 5, seed: 3, snow: true },
       { c: '#9497d2', y: 166, amp: 34, kind: 'peaks', n: 8, seed: 9 },
     ],
     water: { top: 168, c1: '#d3d2f1', c2: '#b4b7e6' },
@@ -78,7 +79,7 @@ export const SCENES: Record<AreaKey, Scene> = {
     sky: ['#f39a8a', '#ffc39c', '#ffe5c7'],
     sun: { x: 300, y: 100, r: 34, c: '#fff0d8', glow: '#ffc48f' },
     layers: [
-      { c: '#f2a68d', y: 140, amp: 64, kind: 'peaks', n: 5, seed: 6 },
+      { c: '#f2a68d', y: 140, amp: 70, kind: 'peaks', n: 4, seed: 6, snow: true },
       { c: '#d9836f', y: 168, amp: 52, kind: 'peaks', n: 6, seed: 12 },
       { c: '#a65d62', y: 200, amp: 36, kind: 'peaks', n: 7, seed: 4 },
       { c: '#6c3d58', y: 232, amp: 20, kind: 'hills', n: 3, seed: 2 },
@@ -119,7 +120,7 @@ export const SCENES: Record<AreaKey, Scene> = {
     sky: ['#b6abee', '#d0c8f5', '#ebe5fb'],
     sun: { x: 300, y: 84, r: 22, c: '#fff6ee', glow: '#e9ddff' },
     layers: [
-      { c: '#aaa3e6', y: 146, amp: 56, kind: 'peaks', n: 6, seed: 8 },
+      { c: '#aaa3e6', y: 146, amp: 62, kind: 'peaks', n: 5, seed: 8, snow: true },
       { c: '#8981d3', y: 172, amp: 44, kind: 'peaks', n: 7, seed: 2 },
       { c: '#6a61be', y: 202, amp: 30, kind: 'peaks', n: 8, seed: 14 },
       { c: '#4a4396', y: 232, amp: 16, kind: 'hills', n: 3, seed: 5 },
@@ -160,7 +161,7 @@ export const SCENES: Record<AreaKey, Scene> = {
     sky: ['#1d2156', '#3a3879', '#8a6b9f'],
     sun: { x: 292, y: 66, r: 20, c: '#fdf3dc', glow: '#b9b0ff', moon: true },
     layers: [
-      { c: '#47457f', y: 150, amp: 44, kind: 'peaks', n: 6, seed: 5 },
+      { c: '#47457f', y: 150, amp: 50, kind: 'peaks', n: 5, seed: 5, snow: true },
       { c: '#2f2f68', y: 170, amp: 30, kind: 'peaks', n: 8, seed: 10 },
     ],
     water: { top: 172, c1: '#3d3b7a', c2: '#1d1f4d' },

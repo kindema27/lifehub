@@ -134,8 +134,16 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Scheda "Da fare oggi" nella home, scorciatoia nel + e tessera in "Tutte le aree"; mondo illustrato "Limonaia"
 - Test: 76/76
 
+## v1.2 — rifiniture (richiesta del 2/12)
+- [x] Barra in basso: due metà uguali attorno a uno spazio fisso, il + è sempre esattamente al centro e sporge sopra la barra
+- [x] Linguette delle sottosezioni (Sport, Cibo, Lavoro, Spese, Da fare) fisse in alto mentre scorri; una sessione aperta dalla cronologia ora resta dentro Sport con le linguette (prima era una pagina a parte senza)
+- [x] Paesaggi più definiti e meno geometrici: rilievi da rumore frattale (montagne con creste irregolari e neve sulle cime, colline morbide e irregolari), luce sul profilo, foschia tra i piani, sole sfumato, paesaggio più in vista
+- [x] Riprendi un allenamento terminato oggi (Sessione → "Oggi hai già fatto" → Riprendi, o dalla sessione aperta): il cronometro continua dall'ora di inizio
+- [x] Sfumature infinito: dopo le prime 6 tavolozze ogni livello ne genera una nuova (OKLCH, colori armoniosi e distinguibili), griglie fino a 7×10 a rotazione
+- Test: 79/79
+
 ## Punto di ripresa
-Ultimo passo completato: v1.1.0 (sezione Da fare con checklist e calendario), 76/76 test verdi. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
+Ultimo passo completato: v1.2.0 (+ centrato, linguette fisse, paesaggi più definiti, riprendi allenamento, Sfumature infinito), 79/79 test verdi. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Diario pasti e dispensa (NUT-08…10); abitudini (X-04)

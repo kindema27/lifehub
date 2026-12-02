@@ -32,7 +32,7 @@ export const summary = (option: PlanOption | undefined, picks: Record<string, nu
 
 export function Tabs<T extends string>({ value, onChange, tabs, color = NHEX, small }: { value: T; onChange: (t: T) => void; tabs: { key: T; label: string }[]; color?: string; small?: boolean }) {
   return (
-    <div className="flex gap-1 rounded-full border border-white/60 bg-white/35 p-1 backdrop-blur-xl">
+    <div className="sticky z-20 flex gap-1 rounded-full border border-white/70 bg-white/60 p-1 shadow-[0_8px_24px_-14px_rgba(30,30,70,.45)] backdrop-blur-xl" style={{ top: 'calc(env(safe-area-inset-top) + 10px)' }}>
       {tabs.map((t) => (
         <button
           key={t.key}

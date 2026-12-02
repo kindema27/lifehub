@@ -10,6 +10,7 @@ import {
 } from '../../gym/logic'
 import type { Exercise, WorkoutSession, WorkoutTemplate } from '../../gym/types'
 import { buzz, chime } from '../../lib/sound'
+import { dateKey } from '../../lib/calc'
 import { setSetting, useSetting } from '../../settings'
 import { Button, Card, Empty, HeaderButton, Page, fmtDate } from '../../ui'
 import { GC, GHEX } from './Allenamento'
@@ -364,7 +365,7 @@ function useRestAlarm(s: WorkoutSession | null | undefined) {
 }
 
 /** The current workout. Used in the Sessione tab and in the history page. */
-export function SessionView({ id, onFinished }: { id: string; onFinished?: () => void }) {
+export function SessionView({ id, onFinished, onResume }: { id: string; onFinished?: () => void; onResume?: () => void }) {
   const s = useSession(id)
   const sessions = useSessions()
   const exercises = useExercises()
@@ -385,6 +386,11 @@ export function SessionView({ id, onFinished }: { id: string; onFinished?: () =>
   return (
     <>
       {s.source === 'watch' && <Card><p className="text-sm text-muted">Attività importata dal Google Watch tramite Health Connect.</p></Card>}
+      {!live && onResume && s.source === 'app' && s.date === dateKey() && (
+        <button onClick={onResume} className="flex w-full items-center justify-center gap-2 rounded-[20px] py-3.5 text-[16px] font-semibold" style={{ background: GHEX, color: '#fff' }}>
+          ▶ Riprendi l'allenamento
+        </button>
+      )}
       <TempiCard s={s} />
 
       {order.map((eid) => (

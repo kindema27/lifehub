@@ -268,3 +268,14 @@ export async function saveCardFromSession(id: string, mode: { newName: string } 
   await db.sessions.put({ ...s, templateId: t.id, kind: s.templateId ? s.kind : t.name, updatedAt: Date.now() })
   return t.id
 }
+
+/** Reopen a workout finished today: the clock goes on from where it started, sets stay. */
+export async function resumeSession(id: string): Promise<boolean> {
+  const s = await db.sessions.get(id)
+  if (!s || !s.endAt || s.date !== dateKey()) return false
+  const other = alive(await db.sessions.toArray()).some((x) => x.id !== id && !x.endAt && x.source === 'app')
+  if (other) return false
+  await db.sessions.put({ ...s, endAt: null, durationMin: undefined, restUntil: null, updatedAt: Date.now() })
+  await syncTrainingMinutes(s.date)
+  return true
+}

@@ -11,7 +11,6 @@ import Aree from './pages/Aree'
 import Impostazioni from './pages/Impostazioni'
 import Nutrizione from './pages/nutrizione/Nutrizione'
 import Allenamento from './pages/allenamento/Allenamento'
-import Sessione from './pages/allenamento/Sessione'
 import Lavoro from './pages/Lavoro'
 import TodoPage from './pages/Todo'
 import Finanze from './pages/Finanze'
@@ -62,16 +61,17 @@ function BottomNav() {
   return (
     <>
       <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}>
-        <div className="glass-bar pointer-events-auto mx-auto grid max-w-md grid-cols-7 items-center rounded-full p-1.5">
-          {NAV.slice(0, 3).map((n) => <NavItem key={n.to} n={n} />)}
-          <div className="flex justify-center">
+        <div className="glass-bar pointer-events-auto mx-auto flex max-w-md items-center rounded-full px-1.5 py-1.5">
+          {/* two equal halves around a fixed slot: the + is always exactly in the middle */}
+          <div className="grid flex-1 grid-cols-3">{NAV.slice(0, 3).map((n) => <NavItem key={n.to} n={n} />)}</div>
+          <div className="relative flex w-[60px] shrink-0 justify-center self-stretch">
             <button onClick={() => setOpen((o) => !o)} aria-label={open ? 'Chiudi aggiunta rapida' : 'Aggiunta rapida'} aria-expanded={open}
-              className="flex h-[48px] w-[48px] items-center justify-center rounded-full border border-white/40 transition-[transform,background] duration-500 active:scale-90"
-              style={{ background: `linear-gradient(150deg, ${sc.sky[0]} 0%, ${sc.deep} 78%)`, color: '#fff', boxShadow: `inset 0 1px 0 rgb(255 255 255 / .45), 0 10px 22px -8px ${sc.deep}` }}>
-              <span className="transition-transform duration-300" style={{ transform: open ? 'rotate(45deg)' : 'none' }}><Icon name="piu" size={24} /></span>
+              className="absolute left-1/2 top-1/2 flex h-[56px] w-[56px] -translate-x-1/2 -translate-y-[62%] items-center justify-center rounded-full border-[3px] border-white/85 transition-[background,box-shadow] duration-500 active:scale-90"
+              style={{ background: `linear-gradient(150deg, ${sc.sky[0]} 0%, ${sc.deep} 78%)`, color: '#fff', boxShadow: `inset 0 1px 0 rgb(255 255 255 / .45), 0 12px 24px -8px ${sc.deep}` }}>
+              <span className="transition-transform duration-300" style={{ transform: open ? 'rotate(45deg)' : 'none' }}><Icon name="piu" size={26} /></span>
             </button>
           </div>
-          {NAV.slice(3).map((n) => <NavItem key={n.to} n={n} />)}
+          <div className="grid flex-1 grid-cols-3">{NAV.slice(3).map((n) => <NavItem key={n.to} n={n} />)}</div>
         </div>
       </nav>
       <QuickAdd open={open} onClose={() => setOpen(false)} />
@@ -120,7 +120,7 @@ export default function App() {
           <Route path="/nutrizione" element={<Nutrizione />} />
           <Route path="/nutrizione/:tab" element={<Nutrizione />} />
           <Route path="/allenamento" element={<Allenamento />} />
-          <Route path="/allenamento/sessione/:id" element={<Sessione />} />
+          <Route path="/allenamento/sessione/:id" element={<Allenamento />} />
           <Route path="/allenamento/:tab" element={<Allenamento />} />
           <Route path="/lavoro" element={<Lavoro />} />
           <Route path="/lavoro/:tab" element={<Lavoro />} />
