@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { useTodos } from '../todo/data'
+import { AddTodo, TodoRow } from './Todo'
 import { useMemo, type ReactNode } from 'react'
 import { toPoints, useWaterToday, useWeights } from '../data'
 import { bmi, bmiClass, change, dateKey, maAt } from '../lib/calc'
@@ -52,6 +54,22 @@ function MealsToday() {
           ))}
         </ul>
       )}
+    </Card>
+  )
+}
+
+function TodoToday() {
+  const todos = useTodos()
+  const today = dateKey()
+  const items = todos.filter((t) => t.date && t.date <= today && (!t.done || (t.doneAt ?? '').slice(0, 10) === today))
+    .sort((a, b) => Number(a.done) - Number(b.done) || (a.date ?? '').localeCompare(b.date ?? '') || a.createdAt - b.createdAt)
+  const shown = items.slice(0, 5)
+  const done = items.filter((t) => t.done).length
+  return (
+    <Card title="Da fare oggi" right={<More to="/todo" color="var(--color-todo)">{items.length ? `${done}/${items.length}` : 'Apri'}</More>}>
+      {shown.length > 0 && <ul className="-mt-1 divide-y divide-line">{shown.map((t) => <TodoRow key={t.id} t={t} showDate={t.date !== today} />)}</ul>}
+      {items.length > shown.length && <Link to="/todo" className="mt-1 block text-sm font-semibold" style={{ color: 'var(--color-todo)' }}>Altre {items.length - shown.length}</Link>}
+      <div className="mt-2"><AddTodo defaultDate={today} compact /></div>
     </Card>
   )
 }
@@ -199,6 +217,7 @@ export default function Oggi() {
         <WaterQuick compact />
       </Card>
 
+      <TodoToday />
       <TrainingToday />
       <WorkToday />
 

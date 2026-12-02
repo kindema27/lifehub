@@ -237,7 +237,7 @@ export default function Impostazioni() {
         <Button variant="soft" onClick={() => seedDemo()}>Carica dati di esempio</Button>
       </Card>
       <SyncCard />
-      <p className="px-1 text-center text-xs text-muted">Life Hub · v1.0 · calcoli indicativi, non sostituiscono il parere medico</p>
+      <p className="px-1 text-center text-xs text-muted">Life Hub · v1.1 · calcoli indicativi, non sostituiscono il parere medico</p>
     </Page>
   )
 }

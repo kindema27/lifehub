@@ -42,6 +42,7 @@ export async function seedDemo() {
   await seedWork(now)
   await seedFinance(now)
   await seedRelax(now)
+  await seedTodos(now)
   for (const s of extra) await s()
 }
 
@@ -175,4 +176,22 @@ async function seedRelax(now: number) {
   ]
   await db.relaxLogs.bulkPut(rows.map((r) => ({ id: newId(), date: day(r.d), at: new Date(now + r.d * DAY_MS).toISOString(), kind: r.kind, minutes: r.minutes, pathDay: r.pathDay, updatedAt: now })))
   await setSetting('recipes', { favorites: ['porridge-con-mela-e-cannella', 'farro-con-ceci-e-rosmarino', 'salmone-al-cartoccio-con-pomodorini', 'vellutata-di-zucca'] })
+}
+
+async function seedTodos(now: number) {
+  if ((await db.todos.count()) > 0) return
+  const rows: [string, number | null, boolean?][] = [
+    ['Ritirare il pacco in posta', -1],
+    ['Comprare il regalo per Giulia', 0],
+    ['Chiamare il meccanico', 0],
+    ['Prenotare il dentista', 0, true],
+    ['Lavatrice dei colorati', 1],
+    ['Cena da mamma', 3],
+    ['Rinnovare abbonamento palestra', 6],
+    ['Sistemare le foto delle vacanze', null],
+    ['Leggere "Il nome della rosa"', null],
+  ]
+  await db.todos.bulkPut(rows.map(([title, d, done], i) => ({
+    id: newId(), title, date: d == null ? null : day(d), done: !!done, doneAt: done ? new Date(now).toISOString() : null, createdAt: now - 1000 * (rows.length - i), updatedAt: now,
+  })))
 }

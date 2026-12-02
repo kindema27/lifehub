@@ -2,7 +2,7 @@
 // different place and time of day, so every section feels its own.
 export type AreaKey =
   | 'oggi' | 'nutrizione' | 'ricette' | 'allenamento' | 'corpo' | 'acqua'
-  | 'lavoro' | 'finanze' | 'vita' | 'relax' | 'pietra'
+  | 'lavoro' | 'finanze' | 'vita' | 'relax' | 'todo' | 'pietra'
 
 export type Kind = 'peaks' | 'hills' | 'dunes' | 'fields'
 
@@ -21,7 +21,7 @@ export interface Scene {
   sun: { x: number; y: number; r: number; c: string; glow: string; moon?: boolean }
   layers: Layer[]
   water?: { top: number; c1: string; c2: string }
-  extras?: ('birds' | 'clouds' | 'pines' | 'blossom' | 'stars' | 'trees' | 'house' | 'cliff' | 'furrows' | 'waves' | 'leaves')[]
+  extras?: ('birds' | 'clouds' | 'pines' | 'blossom' | 'lemons' | 'branch' | 'stars' | 'trees' | 'house' | 'cliff' | 'furrows' | 'waves' | 'leaves')[]
   deep: string // dark tone of the place: glass band, scrim
   bg: [string, string, string] // page background, top → bottom
   glow: string // soft blob behind the cards
@@ -170,6 +170,21 @@ export const SCENES: Record<AreaKey, Scene> = {
     glow: '#cdc6f2',
     dark: true,
   },
+  todo: {
+    name: 'Limonaia',
+    sky: ['#fbe9a6', '#fcf2cc', '#fefaea'],
+    sun: { x: 236, y: 104, r: 26, c: '#fffbea', glow: '#ffe789' },
+    layers: [
+      { c: '#dfe2ae', y: 152, amp: 22, kind: 'hills', n: 3, seed: 9 },
+      { c: '#c0cb8a', y: 178, amp: 20, kind: 'hills', n: 2, seed: 4 },
+      { c: '#98ab65', y: 206, amp: 16, kind: 'hills', n: 2, seed: 15 },
+      { c: '#6f8848', y: 236, amp: 10, kind: 'hills', n: 2, seed: 2 },
+    ],
+    extras: ['lemons', 'branch'],
+    deep: '#465a24',
+    bg: ['#faf4d8', '#f6f5e6', '#f4f4ee'],
+    glow: '#f6e7a3',
+  },
   pietra: {
     name: 'Pietra e salvia',
     sky: ['#e3e2d9', '#ebeae3', '#f4f3ee'],
@@ -192,7 +207,7 @@ export function areaOfPath(path: string): AreaKey {
   const seg = path.replace(/^#?\/?/, '').split(/[/?]/)[0]
   const map: Record<string, AreaKey> = {
     '': 'oggi', nutrizione: 'nutrizione', ricette: 'ricette', allenamento: 'allenamento', corpo: 'corpo', acqua: 'acqua',
-    lavoro: 'lavoro', finanze: 'finanze', vita: 'vita', relax: 'relax', aree: 'pietra', impostazioni: 'pietra',
+    lavoro: 'lavoro', finanze: 'finanze', vita: 'vita', relax: 'relax', todo: 'todo', aree: 'pietra', impostazioni: 'pietra',
   }
   return map[seg] ?? 'pietra'
 }

@@ -13,6 +13,7 @@ import Nutrizione from './pages/nutrizione/Nutrizione'
 import Allenamento from './pages/allenamento/Allenamento'
 import Sessione from './pages/allenamento/Sessione'
 import Lavoro from './pages/Lavoro'
+import TodoPage from './pages/Todo'
 import Finanze from './pages/Finanze'
 import Vita from './pages/Vita'
 import Ricette from './pages/ricette/Ricette'
@@ -114,6 +115,8 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Oggi />} />
+          <Route path="/todo" element={<TodoPage />} />
+          <Route path="/todo/:tab" element={<TodoPage />} />
           <Route path="/nutrizione" element={<Nutrizione />} />
           <Route path="/nutrizione/:tab" element={<Nutrizione />} />
           <Route path="/allenamento" element={<Allenamento />} />

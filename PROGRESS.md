@@ -126,8 +126,16 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Pagina "Tutte le aree" con un'anteprima del paesaggio di ogni sezione
 - Riferimenti: le 3 immagini dell'utente (paesaggi pastello illustrati, vetro neutro salvia, vetro iridescente lilla) + ricerca su glassmorphism e app di benessere con illustrazioni pastello
 
+## v1.1 — sezione "Da fare" (richiesta del 2/12)
+- [x] Nuova area "Da fare" (`/todo`, `src/todo/`, tabella `todos`, DB v7, inclusa in backup e sincronizzazione): cose personali staccate dal lavoro, solo titolo e giorno facoltativo
+- [x] Lista: In ritardo, Oggi, Domani, Prossimi giorni, Quando capita, Fatte (con "Svuota"); tocchi il testo per rinominare, cambiare giorno o eliminare
+- [x] Calendario mensile (da lunedì) con pallini per giorno (rossi se in ritardo), lista e aggiunta per il giorno scelto
+- [x] Aggiunta rapida che capisce "domani", "dopodomani", "sabato", "il 12", "il 15/1" alla fine del testo
+- [x] Scheda "Da fare oggi" nella home, scorciatoia nel + e tessera in "Tutte le aree"; mondo illustrato "Limonaia"
+- Test: 76/76
+
 ## Punto di ripresa
-Ultimo passo completato: v1.0.0 (restyle con paesaggi illustrati per sezione e vetro smerigliato), 71/71 test verdi. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
+Ultimo passo completato: v1.1.0 (sezione Da fare con checklist e calendario), 76/76 test verdi. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Diario pasti e dispensa (NUT-08…10); abitudini (X-04)

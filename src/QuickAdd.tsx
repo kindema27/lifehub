@@ -10,10 +10,12 @@ import { addManualItem, thisMonday } from './nutrition/data'
 import { addManualTxn, useCategories } from './finance/data'
 import { dateKey } from './lib/calc'
 import { useSetting } from './settings'
+import { addTodo } from './todo/data'
+import { addDaysKey, parseQuick } from './todo/logic'
 import { buzz } from './lib/sound'
 import { inputCls } from './ui'
 
-type Form = 'peso' | 'allenamento' | 'lavoro' | 'spesa' | 'contanti'
+type Form = 'peso' | 'allenamento' | 'lavoro' | 'spesa' | 'contanti' | 'todo'
 
 interface Shortcut {
   key: string
@@ -26,7 +28,7 @@ interface Shortcut {
 
 const HEX = {
   acqua: '#2b7fd4', corpo: '#d0425f', allenamento: '#e07a12', lavoro: '#5b4fd1',
-  nutrizione: '#2f8f5b', finanze: '#0e8f86', relax: '#3d4f9a', vita: '#b0508c', ricette: '#c2742f',
+  nutrizione: '#2f8f5b', finanze: '#0e8f86', relax: '#3d4f9a', vita: '#b0508c', ricette: '#c2742f', todo: '#a37a06',
 }
 
 function Tile({ s, onPick }: { s: Shortcut; onPick: () => void }) {
@@ -67,6 +69,24 @@ function FormShell({ title, color, icon, onBack, onSave, canSave, children }: { 
       {children}
       <button type="submit" disabled={!canSave} className="w-full rounded-full py-3 text-[15px] font-semibold transition disabled:opacity-40" style={{ background: color, color: '#fff' }}>Salva</button>
     </form>
+  )
+}
+
+function TodoForm({ done, back }: { done: (m: string) => void; back: () => void }) {
+  const today = dateKey()
+  const [text, setText] = useState('')
+  const [pick, setPick] = useState<string | null>(today)
+  const parsed = parseQuick(text, today)
+  const date = parsed.date ?? pick
+  const tomorrow = addDaysKey(today, 1)
+  const label = (d: string | null) => (d === today ? 'oggi' : d === tomorrow ? 'domani' : d ? new Date(d + 'T12:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric' }) : 'quando capita')
+  return (
+    <FormShell title="Cosa da fare" color={HEX.todo} icon="todo" onBack={back} canSave={!!parsed.title} onSave={async () => { await addTodo(parsed.title, date); done(`Aggiunta per ${label(date)}`) }}>
+      <input autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder="Es. ritirare il pacco domani" className={inputCls} />
+      <Pills items={['oggi', 'domani', 'nessuna']} value={parsed.date ? '' : pick === today ? 'oggi' : pick === tomorrow ? 'domani' : 'nessuna'} onPick={(x) => setPick(x === 'oggi' ? today : x === 'domani' ? tomorrow : null)} color={HEX.todo}
+        fmt={(x) => (x === 'oggi' ? 'Oggi' : x === 'domani' ? 'Domani' : 'Quando capita')} />
+      {parsed.date && <p className="text-xs text-muted">Per {label(parsed.date)}</p>}
+    </FormShell>
   )
 }
 
@@ -168,6 +188,7 @@ export default function QuickAdd({ open, onClose }: { open: boolean; onClose: ()
 
   const shortcuts: Shortcut[] = [
     { key: 'acqua', label: `Bicchiere d'acqua`, sub: `+${water.dose} ml`, icon: 'acqua', color: HEX.acqua, run: { now: async () => { await addWater(water.dose); return `+${water.dose} ml d'acqua` } } },
+    { key: 'todo', label: 'Cosa da fare', sub: 'Checklist personale', icon: 'todo', color: HEX.todo, run: { form: 'todo' } },
     { key: 'scheda', label: 'Inizia palestra', sub: 'Cronometro, serie e pesi', icon: 'palestra', color: HEX.allenamento, run: { go: '/allenamento/sessione' } },
     { key: 'allenamento', label: 'Sport già fatto', sub: 'Palestra, corsa, calcetto…', icon: 'palestra', color: HEX.allenamento, run: { form: 'allenamento' } },
     { key: 'peso', label: 'Peso', sub: 'Pesata di oggi', icon: 'corpo', color: HEX.corpo, run: { form: 'peso' } },
@@ -209,6 +230,7 @@ export default function QuickAdd({ open, onClose }: { open: boolean; onClose: ()
         {open && form === 'lavoro' && <LavoroForm done={done} back={back} />}
         {open && form === 'spesa' && <SpesaForm done={done} back={back} />}
         {open && form === 'contanti' && <ContantiForm done={done} back={back} />}
+        {open && form === 'todo' && <TodoForm done={done} back={back} />}
       </div>
       <div aria-live="polite" className={`pointer-events-none fixed inset-x-0 z-[60] flex justify-center px-6 transition-all duration-300 ${toast ? 'opacity-100' : 'translate-y-2 opacity-0'}`} style={{ bottom: 'calc(env(safe-area-inset-bottom) + 98px)' }}>
         {toast && <div className="rounded-full px-4 py-2.5 text-[14px] font-semibold shadow-lg" style={{ background: 'var(--color-ink)', color: '#fff' }}>✓ {toast}</div>}

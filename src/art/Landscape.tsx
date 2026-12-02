@@ -122,6 +122,40 @@ function Extras({ s, id }: { s: Scene; id: string }) {
         )
       })
     }
+    if (e === 'lemons') {
+      const mid = s.layers[Math.max(0, s.layers.length - 2)]
+      ;[36, 78, 120, 300, 344].forEach((x, i) => {
+        const y = heightAt(mid, x) + 3
+        const rr = 10 + (i % 2) * 3
+        out.push(
+          <g key={`lm${i}`}>
+            <rect x={x - 1.2} y={y - 8} width="2.4" height="9" fill={s.deep} opacity=".55" />
+            <circle cx={x} cy={y - 8 - rr * 0.7} r={rr} fill="#7f9a50" />
+            <circle cx={x - rr * 0.35} cy={y - 8 - rr * 0.95} r={rr * 0.55} fill="#93ae5f" />
+            {[[-0.45, -0.5], [0.4, -0.9], [0.1, -0.2], [-0.1, -1.2], [0.55, -0.35]].map(([dx, dy], k) => (
+              <circle key={k} cx={x + dx * rr} cy={y - 8 - rr * 0.7 + dy * rr * 0.6} r="2.2" fill="#ffd84a" />
+            ))}
+          </g>,
+        )
+      })
+    }
+    if (e === 'branch') {
+      // a lemon branch hanging from the top-right corner
+      out.push(
+        <g key="branch" transform="translate(-56 -2)">
+          <path d="M410 6 C372 14 344 30 318 58" stroke="#6b5a2e" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+          {[[392, 10, -20], [372, 20, 30], [356, 26, -35], [340, 40, 20], [326, 48, -40], [384, 22, 70], [348, 38, 80]].map(([x, y, rot], k) => (
+            <ellipse key={k} cx={x} cy={y} rx="11" ry="4.6" transform={`rotate(${rot} ${x} ${y})`} fill={k % 2 ? '#7f9a50' : '#9bb565'} />
+          ))}
+          {[[366, 36, 7.5], [334, 62, 8.5], [380, 34, 6]].map(([x, y, r], k) => (
+            <g key={`lf${k}`}>
+              <ellipse cx={x} cy={y} rx={r} ry={r * 0.82} fill="#ffd84a" />
+              <ellipse cx={x - r * 0.3} cy={y - r * 0.3} rx={r * 0.35} ry={r * 0.22} fill="#fff3b0" opacity=".8" />
+            </g>
+          ))}
+        </g>,
+      )
+    }
     if (e === 'blossom') {
       // two cherry trees framing the lake
       ;[[-6, 1], [W + 6, -1]].forEach(([x, dir], i) => {
