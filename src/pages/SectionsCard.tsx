@@ -51,30 +51,12 @@ export function SectionsCard() {
   )
 }
 
-export function BackgroundCard() {
-  const look = useSetting('look')
-  const opt = (k: 'foto' | 'illustrato', label: string, hint: string) => (
-    <button onClick={() => setSetting('look', { background: k })} aria-pressed={look.background === k}
-      className="flex-1 rounded-[16px] p-3 text-left transition" style={look.background === k ? { background: 'var(--deep, #3c3e7c)', color: '#fff' } : { background: 'var(--color-field)' }}>
-      <span className="block font-semibold">{label}</span>
-      <span className="block text-[12.5px] opacity-75">{hint}</span>
-    </button>
-  )
+/** Photo credits, small, at the end of the settings page. */
+export function PhotoCredits() {
   return (
-    <Card title="Sfondi">
-      <div className="flex gap-2">
-        {opt('foto', 'Foto', 'Paesaggi veri, toni pastello')}
-        {opt('illustrato', 'Illustrati', 'Disegnati, più leggeri')}
-      </div>
-      {look.background === 'foto' && (
-        <details className="mt-3 text-[13px] text-muted">
-          <summary className="cursor-pointer font-semibold">Crediti delle foto</summary>
-          <p className="mt-1">Foto da Unsplash, libere da usare con la licenza Unsplash. Grazie a:</p>
-          <ul className="mt-1 space-y-0.5">
-            {PHOTO_CREDITS.map((c) => <li key={c.area}>{c.label}: {c.author}</li>)}
-          </ul>
-        </details>
-      )}
-    </Card>
+    <p className="px-2 text-center text-[11.5px] leading-relaxed text-muted">
+      Foto di sfondo da Unsplash (licenza Unsplash, uso libero):{' '}
+      {PHOTO_CREDITS.map((c, i) => <span key={c.area}>{i ? ', ' : ''}{c.author} ({c.label})</span>)}.
+    </p>
   )
 }

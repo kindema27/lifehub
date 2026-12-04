@@ -95,7 +95,6 @@ export const DEFAULTS = {
   recipes: { favorites: [] as string[] },
   relax: { dailyGoalMin: 10, sound: true, haptics: true, pathDay: 0, hueLevel: 0 },
   sections: { hidden: [] as string[] },
-  look: { background: 'foto' as 'foto' | 'illustrato' },
 }
 
 export type SettingKey = keyof typeof DEFAULTS

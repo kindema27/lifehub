@@ -79,6 +79,15 @@ function NavItem({ n }: { n: NavEntry }) {
   )
 }
 
+/** Every time the page changes, start from the top. */
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
+  }, [pathname])
+  return null
+}
+
 function BottomNav() {
   const NAV = useNav()
   const left = NAV.slice(0, Math.ceil(NAV.length / 2))
@@ -98,10 +107,10 @@ function BottomNav() {
         <div className="glass-bar pointer-events-auto mx-auto flex max-w-md items-center rounded-full px-1.5 py-1.5">
           {/* two equal halves around a fixed slot: the + is always exactly in the middle */}
           <div className="grid flex-1" style={{ gridTemplateColumns: `repeat(${Math.max(left.length, right.length)}, 1fr)` }}>{left.map((n) => <NavItem key={n.to} n={n} />)}</div>
-          <div className="relative flex w-[60px] shrink-0 justify-center self-stretch">
+          <div className="flex w-[58px] shrink-0 items-center justify-center">
             <button onClick={() => setOpen((o) => !o)} aria-label={open ? 'Chiudi aggiunta rapida' : 'Aggiunta rapida'} aria-expanded={open}
-              className="absolute left-1/2 top-1/2 flex h-[56px] w-[56px] -translate-x-1/2 -translate-y-[62%] items-center justify-center rounded-full border-[3px] border-white/85 transition-[background,box-shadow] duration-500 active:scale-90"
-              style={{ background: `linear-gradient(150deg, ${sc.sky[0]} 0%, ${sc.deep} 78%)`, color: '#fff', boxShadow: `inset 0 1px 0 rgb(255 255 255 / .45), 0 12px 24px -8px ${sc.deep}` }}>
+              className="flex h-[48px] w-[48px] items-center justify-center rounded-full transition-[background,transform] duration-300 active:scale-90"
+              style={{ background: `linear-gradient(145deg, color-mix(in srgb, ${sc.deep} 72%, #fff) 0%, ${sc.deep} 100%)`, color: '#fff', boxShadow: `0 6px 14px -6px ${sc.deep}` }}>
               <span className="transition-transform duration-300" style={{ transform: open ? 'rotate(45deg)' : 'none' }}><Icon name="piu" size={26} /></span>
             </button>
           </div>
@@ -147,6 +156,7 @@ export default function App() {
   return (
     <HashRouter>
       <main>
+        <ScrollToTop />
         <Guard>
         <Routes>
           <Route path="/" element={<Oggi />} />
