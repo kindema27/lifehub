@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useTodos } from '../todo/data'
+import { useShown } from '../sections'
 import { AddTodo, TodoRow } from './Todo'
 import { useMemo, type ReactNode } from 'react'
 import { toPoints, useWaterToday, useWeights } from '../data'
@@ -139,7 +140,7 @@ function WorkToday() {
   )
 }
 
-function MoneyAndDeadlines() {
+function MoneyAndDeadlines({ showMoney, showDeadlines }: { showMoney: boolean; showDeadlines: boolean }) {
   const txns = useTxns()
   const cats = useCategories()
   const budgets = useBudgets()
@@ -149,14 +150,15 @@ function MoneyAndDeadlines() {
   const alerts = useMemo(() => budgetStatus(budgets, txns, cats, month).filter((b) => b.level !== 'ok'), [budgets, txns, cats, month])
   const today = dateKey()
   const soon = deadlines.filter((d) => deadlineState(d, today) !== 'ok').slice(0, 3)
+  if (!showMoney && !showDeadlines) return null
   return (
-    <div className="grid grid-cols-2 gap-3">
-      <Link to="/finanze" className="surface p-4">
+    <div className={`grid gap-3 ${showMoney && showDeadlines ? 'grid-cols-2' : 'grid-cols-1'}`}>
+      {showMoney && <Link to="/finanze" className="surface p-4">
         <div className="flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--color-finanze)' }}><Icon name="finanze" size={18} /> Spese del mese</div>
         <div className="display num mt-2 text-[26px] font-semibold leading-tight">{eur(rep.expenses)}</div>
         <div className="text-xs text-muted">{alerts.length ? `${alerts.length} budget in allerta` : rep.uncategorized ? `${eur(rep.uncategorized)} da smistare` : 'tutto in ordine'}</div>
-      </Link>
-      <Link to="/vita" className="surface p-4">
+      </Link>}
+      {showDeadlines && <Link to="/vita" className="surface p-4">
         <div className="flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--color-vita)' }}><Icon name="vita" size={18} /> Scadenze</div>
         {soon.length ? (
           <ul className="mt-2 space-y-1 text-sm">
@@ -167,7 +169,7 @@ function MoneyAndDeadlines() {
         ) : (
           <div className="mt-2 text-sm text-muted">Nessuna nelle prossime settimane</div>
         )}
-      </Link>
+      </Link>}
     </div>
   )
 }
@@ -188,21 +190,20 @@ export default function Oggi() {
   const gymDone = weekCount(sessions.map((x) => x.date), dateKey())
   const relaxCfg = useSetting('relax')
   const relaxMin = minutesOn(useRelaxLogs(), dateKey())
+  const shown = useShown()
+  const rings = [
+    { key: 'acqua', ring: { value: water.drunk, max: water.goal?.total ?? 1, color: '#5fb0ff' }, row: ['#5fb0ff', 'Acqua', `${fmtL(water.drunk)} / ${fmtL(water.goal?.total ?? 0)} L`, '/acqua'] },
+    { key: 'allenamento', ring: { value: gymDone, max: gym.weeklyTarget, color: '#ffa94d' }, row: ['#ffa94d', 'Sport', `${gymDone} / ${gym.weeklyTarget} a settimana`, '/allenamento'] },
+    { key: 'relax', ring: { value: relaxMin, max: relaxCfg.dailyGoalMin, color: '#b4a6ff' }, row: ['#b4a6ff', 'Relax', `${Math.round(relaxMin)} / ${relaxCfg.dailyGoalMin} min`, '/relax'] },
+  ].filter((r) => shown(r.key))
 
   return (
     <Page title={greeting(profile.name)} subtitle={fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })} accent="var(--color-ink)" action={<Link to="/impostazioni" aria-label="Impostazioni" className="surface flex h-10 w-10 items-center justify-center rounded-full! text-ink"><Icon name="impostazioni" size={20} /></Link>} band={
       <div className="flex items-center gap-5">
-        <Rings rings={[
-          { value: water.drunk, max: water.goal?.total ?? 1, color: '#5fb0ff' },
-          { value: gymDone, max: gym.weeklyTarget, color: '#ffa94d' },
-          { value: relaxMin, max: relaxCfg.dailyGoalMin, color: '#b4a6ff' },
-        ]} />
+        {rings.length > 0 && <Rings rings={rings.map((r) => r.ring)} />}
         <div className="min-w-0 flex-1 space-y-2">
-          {[
-            ['#5fb0ff', 'Acqua', `${fmtL(water.drunk)} / ${fmtL(water.goal?.total ?? 0)} L`, '/acqua'],
-            ['#ffa94d', 'Sport', `${gymDone} / ${gym.weeklyTarget} a settimana`, '/allenamento'],
-            ['#b4a6ff', 'Relax', `${Math.round(relaxMin)} / ${relaxCfg.dailyGoalMin} min`, '/relax'],
-          ].map(([c, l, v, to]) => (
+          {rings.length === 0 && <div className="display text-[20px] font-semibold text-white">Buona giornata</div>}
+          {rings.map((r) => r.row).map(([c, l, v, to]) => (
             <Link key={l} to={to} className="block">
               <div className="text-[13px] font-semibold" style={{ color: c }}>{l}</div>
               <div className="display num text-[18px] font-semibold leading-tight text-white">{v}</div>
@@ -211,17 +212,17 @@ export default function Oggi() {
         </div>
       </div>
     }>
-      <MealsToday />
+      {shown('nutrizione') && <MealsToday />}
 
-      <Card title="Acqua" right={<More to="/acqua" color="var(--color-acqua)">Dettagli</More>}>
+      {shown('acqua') && <Card title="Acqua" right={<More to="/acqua" color="var(--color-acqua)">Dettagli</More>}>
         <WaterQuick compact />
-      </Card>
+      </Card>}
 
-      <TodoToday />
-      <TrainingToday />
-      <WorkToday />
+      {shown('todo') && <TodoToday />}
+      {shown('allenamento') && <TrainingToday />}
+      {shown('lavoro') && <WorkToday />}
 
-      <Card title="Peso" right={<More to="/corpo" color="var(--color-corpo)">{weighedToday ? 'Dettagli' : 'Pesati'}</More>}>
+      {shown('corpo') && <Card title="Peso" right={<More to="/corpo" color="var(--color-corpo)">{weighedToday ? 'Dettagli' : 'Pesati'}</More>}>
         {current == null ? (
           <Link to="/corpo" className="block rounded-[16px] bg-field px-3 py-4 text-center text-sm text-muted">Registra la prima pesata</Link>
         ) : (
@@ -237,9 +238,9 @@ export default function Oggi() {
             )}
           </div>
         )}
-      </Card>
+      </Card>}
 
-      <MoneyAndDeadlines />
+      <MoneyAndDeadlines showMoney={shown('finanze')} showDeadlines={shown('vita')} />
     </Page>
   )
 }

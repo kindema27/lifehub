@@ -8,6 +8,7 @@ import SpesaTab from './SpesaTab'
 import PianoTab from './PianoTab'
 import { StartEmpty } from './Import'
 import Browser from '../ricette/Browser'
+import { useShown } from '../../sections'
 
 type Tab = 'oggi' | 'settimana' | 'ricette' | 'spesa' | 'piano'
 const TABS: { key: Tab; label: string }[] = [
@@ -22,7 +23,9 @@ export default function Nutrizione() {
   const { tab = 'oggi' } = useParams()
   const nav = useNavigate()
   const plan = useActivePlan()
-  const t = (TABS.some((x) => x.key === tab) ? tab : 'oggi') as Tab
+  const shown = useShown()
+  const tabs = TABS.filter((x) => x.key !== 'ricette' || shown('ricette'))
+  const t = (tabs.some((x) => x.key === tab) ? tab : 'oggi') as Tab
 
   return (
     <Page title="Nutrizione" subtitle={plan ? plan.name : 'Piano, menu e spesa'} accent={NC}>
@@ -30,7 +33,7 @@ export default function Nutrizione() {
         <StartEmpty />
       ) : (
         <>
-          <Tabs value={t} onChange={(k) => nav(`/nutrizione/${k}`, { replace: true })} tabs={TABS} />
+          <Tabs value={t} onChange={(k) => nav(`/nutrizione/${k}`, { replace: true })} tabs={tabs} />
           {t === 'oggi' && <OggiTab plan={plan} />}
           {t === 'settimana' && <SettimanaTab plan={plan} />}
           {t === 'ricette' && <Browser />}

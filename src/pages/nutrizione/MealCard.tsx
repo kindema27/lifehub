@@ -1,3 +1,4 @@
+import { useShown } from '../../sections'
 import { useState } from 'react'
 import { rerollSlot, updateSlot } from '../../nutrition/data'
 import { mealLabel, type MenuSlot, type Plan } from '../../nutrition/types'
@@ -8,6 +9,7 @@ import { NC, NHEX, Reasons, choiceText, optionById, pickedLines, slotOptions, su
 
 /** One meal of the menu: shows the picked foods, lets you swap equivalents, change option, re-roll, lock. */
 export function MealCard({ slot, plan, weekId, compact = false }: { slot: MenuSlot; plan: Plan; weekId: string; compact?: boolean }) {
+  const recipesOn = useShown()('ricette')
   const [open, setOpen] = useState(false)
   const option = optionById(plan, slot.optionId)
   const options = slotOptions(plan, slot)
@@ -50,7 +52,7 @@ export function MealCard({ slot, plan, weekId, compact = false }: { slot: MenuSl
             </ul>
           )}
           {!compact && <Reasons reasons={slot.reasons} />}
-          {recipe ? (
+          {!recipesOn ? null : recipe ? (
             <Link to={`/ricette/r/${recipe.id}`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[13px] font-semibold" style={{ color: '#c2742f' }}>
               Ricetta: {recipe.title}
             </Link>

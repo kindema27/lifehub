@@ -1,3 +1,5 @@
+import { getSetting } from '../settings'
+import { isShown } from '../sections'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { alive, db, newId } from '../db'
@@ -184,7 +186,8 @@ export async function scheduleDeadlineReminders() {
   if (!isNative()) return
   // versions before 0.8 used the notifications plugin: clear those
   await LocalNotifications.cancel({ notifications: Array.from({ length: 100 }, (_, i) => ({ id: DL_BASE + i })) }).catch(() => undefined)
-  const list = alive(await db.deadlines.toArray()).filter((d) => !d.done)
+  const hiddenVita = !isShown((await getSetting('sections')).hidden, 'vita')
+  const list = hiddenVita ? [] : alive(await db.deadlines.toArray()).filter((d) => !d.done)
   const today = dateKey()
   const items = list
     .map((d, i) => {

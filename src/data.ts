@@ -1,4 +1,5 @@
 // Data hooks and actions shared by pages.
+import { isShown } from './sections'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { alive, db, newId, softDelete, type WaterLog, type WeightEntry } from './db'
 import { DAY_MS, dateKey, effectiveMl, reminderTimes, waterGoal, firstReminderTomorrow, type Point } from './lib/calc'
@@ -124,7 +125,8 @@ export async function waterHistory(days = 7) {
 /** Recompute today's adaptive reminders (+ tomorrow's first) and hand them to the scheduler. */
 export async function refreshWaterReminders(): Promise<Date[]> {
   const water = await getSetting('water')
-  if (!water.remindersOn) {
+  const sections = await getSetting('sections')
+  if (!water.remindersOn || !isShown(sections.hidden, 'acqua')) {
     await scheduleWater([])
     return []
   }

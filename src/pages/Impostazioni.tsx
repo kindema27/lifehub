@@ -9,6 +9,8 @@ import { ProfileForm } from './Corpo'
 import { seedDemo } from '../demo'
 import { connectHealth, healthAvailable, syncHealth } from '../health'
 import WidgetCard from './WidgetCard'
+import { BackgroundCard, SectionsCard } from './SectionsCard'
+import { useShown } from '../sections'
 
 function NumberField({ label, value, onSave, hint }: { label: string; value: number; onSave: (n: number) => void; hint?: string }) {
   return (
@@ -223,12 +225,15 @@ function SyncCard() {
 }
 
 export default function Impostazioni() {
+  const shown = useShown()
   return (
     <Page title="Impostazioni">
       <Card title="Profilo">
         <ProfileForm />
       </Card>
-      <WaterSettingsCard />
+      <SectionsCard />
+      <BackgroundCard />
+      {shown('acqua') && <WaterSettingsCard />}
       <WidgetCard />
       <HealthCard />
       <BackupCard />
@@ -237,7 +242,7 @@ export default function Impostazioni() {
         <Button variant="soft" onClick={() => seedDemo()}>Carica dati di esempio</Button>
       </Card>
       <SyncCard />
-      <p className="px-1 text-center text-xs text-muted">Life Hub · v1.2 · calcoli indicativi, non sostituiscono il parere medico</p>
+      <p className="px-1 text-center text-xs text-muted">Life Hub · v1.3 · calcoli indicativi, non sostituiscono il parere medico</p>
     </Page>
   )
 }

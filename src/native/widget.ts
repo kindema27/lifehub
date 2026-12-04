@@ -10,6 +10,7 @@ import { isNative } from '../lib/notify'
 import { getSetting } from '../settings'
 import { fmtHM, schedule, meetingsOn, hm } from '../work/schedule'
 import { LifeHub, type QuickAction, type WidgetData } from './plugin'
+import { isShown } from '../sections'
 
 const dayLabel = (date: string, today: string) => {
   if (date === today) return 'Oggi'
@@ -21,8 +22,8 @@ const dayLabel = (date: string, today: string) => {
 /** What the widget shows. Pure read of the database. */
 export async function widgetSnapshot(now = new Date()): Promise<WidgetData> {
   const day = dateKey(now)
-  const [water, gym, work, logs, goal, sessions, tasks, meetings, deadlines] = await Promise.all([
-    getSetting('water'), getSetting('gym'), getSetting('work'), logsOfDay(day), computeGoalFor(day),
+  const [sections, water, gym, work, logs, goal, sessions, tasks, meetings, deadlines] = await Promise.all([
+    getSetting('sections'), getSetting('water'), getSetting('gym'), getSetting('work'), logsOfDay(day), computeGoalFor(day),
     db.sessions.toArray().then(alive), db.tasks.toArray().then(alive), db.meetings.toArray().then(alive), db.deadlines.toArray().then(alive),
   ])
   // next thing at work: a planned block or a meeting, from now on
@@ -45,6 +46,10 @@ export async function widgetSnapshot(now = new Date()): Promise<WidgetData> {
       sport: DEFAULT_SPORT,
     },
     work: next ? { when: `${dayLabel(next.date, day)} ${fmtHM(next.start)}`, title: next.title } : null,
+    show: {
+      water: isShown(sections.hidden, 'acqua'), gym: isShown(sections.hidden, 'allenamento'), work: isShown(sections.hidden, 'lavoro'),
+      deadline: isShown(sections.hidden, 'vita'), weight: isShown(sections.hidden, 'corpo'), breathe: isShown(sections.hidden, 'relax'),
+    },
     deadline: dl ? { when: dl.due < day ? 'Scaduta' : dayLabel(dl.due, day), title: dl.title, ref: dl.id } : null,
   }
 }

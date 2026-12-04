@@ -10,6 +10,7 @@ import { addManualItem, thisMonday } from './nutrition/data'
 import { addManualTxn, useCategories } from './finance/data'
 import { dateKey } from './lib/calc'
 import { useSetting } from './settings'
+import { useShown } from './sections'
 import { addTodo } from './todo/data'
 import { addDaysKey, parseQuick } from './todo/logic'
 import { buzz } from './lib/sound'
@@ -18,6 +19,7 @@ import { inputCls } from './ui'
 type Form = 'peso' | 'allenamento' | 'lavoro' | 'spesa' | 'contanti' | 'todo'
 
 interface Shortcut {
+  area?: string
   key: string
   label: string
   sub: string
@@ -174,6 +176,7 @@ function ContantiForm({ done, back }: { done: (m: string) => void; back: () => v
 export default function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void }) {
   const nav = useNavigate()
   const water = useSetting('water')
+  const shown = useShown()
   const [form, setForm] = useState<Form | null>(null)
   const [toast, setToast] = useState('')
 
@@ -187,17 +190,17 @@ export default function QuickAdd({ open, onClose }: { open: boolean; onClose: ()
   const done = (m: string) => { buzz(12); setToast(m); onClose() }
 
   const shortcuts: Shortcut[] = [
-    { key: 'acqua', label: `Bicchiere d'acqua`, sub: `+${water.dose} ml`, icon: 'acqua', color: HEX.acqua, run: { now: async () => { await addWater(water.dose); return `+${water.dose} ml d'acqua` } } },
-    { key: 'todo', label: 'Cosa da fare', sub: 'Checklist personale', icon: 'todo', color: HEX.todo, run: { form: 'todo' } },
-    { key: 'scheda', label: 'Inizia palestra', sub: 'Cronometro, serie e pesi', icon: 'palestra', color: HEX.allenamento, run: { go: '/allenamento/sessione' } },
-    { key: 'allenamento', label: 'Sport già fatto', sub: 'Palestra, corsa, calcetto…', icon: 'palestra', color: HEX.allenamento, run: { form: 'allenamento' } },
-    { key: 'peso', label: 'Peso', sub: 'Pesata di oggi', icon: 'corpo', color: HEX.corpo, run: { form: 'peso' } },
-    { key: 'lavoro', label: 'Attività lavoro', sub: 'Va nel calendario', icon: 'lavoro', color: HEX.lavoro, run: { form: 'lavoro' } },
-    { key: 'spesa', label: 'Lista della spesa', sub: 'Aggiungi una voce', icon: 'cibo', color: HEX.nutrizione, run: { form: 'spesa' } },
-    { key: 'contanti', label: 'Spesa in contanti', sub: 'Importo e categoria', icon: 'finanze', color: HEX.finanze, run: { form: 'contanti' } },
-    { key: 'respira', label: 'Respira 1 minuto', sub: 'Sospiro fisiologico', icon: 'relax', color: HEX.relax, run: { go: '/relax/breath-sospiro?min=1' } },
-    { key: 'scadenza', label: 'Scadenza casa', sub: 'Bollette, revisioni', icon: 'vita', color: HEX.vita, run: { go: '/vita' } },
-    { key: 'ricetta', label: 'Nuova ricetta', sub: 'Scrivi o incolla', icon: 'ricette', color: HEX.ricette, run: { go: '/ricette/nuova' } },
+    { area: 'acqua', key: 'acqua', label: `Bicchiere d'acqua`, sub: `+${water.dose} ml`, icon: 'acqua', color: HEX.acqua, run: { now: async () => { await addWater(water.dose); return `+${water.dose} ml d'acqua` } } },
+    { area: 'todo', key: 'todo', label: 'Cosa da fare', sub: 'Checklist personale', icon: 'todo', color: HEX.todo, run: { form: 'todo' } },
+    { area: 'allenamento', key: 'scheda', label: 'Inizia palestra', sub: 'Cronometro, serie e pesi', icon: 'palestra', color: HEX.allenamento, run: { go: '/allenamento/sessione' } },
+    { area: 'allenamento', key: 'allenamento', label: 'Sport già fatto', sub: 'Palestra, corsa, calcetto…', icon: 'palestra', color: HEX.allenamento, run: { form: 'allenamento' } },
+    { area: 'corpo', key: 'peso', label: 'Peso', sub: 'Pesata di oggi', icon: 'corpo', color: HEX.corpo, run: { form: 'peso' } },
+    { area: 'lavoro', key: 'lavoro', label: 'Attività lavoro', sub: 'Va nel calendario', icon: 'lavoro', color: HEX.lavoro, run: { form: 'lavoro' } },
+    { area: 'nutrizione', key: 'spesa', label: 'Lista della spesa', sub: 'Aggiungi una voce', icon: 'cibo', color: HEX.nutrizione, run: { form: 'spesa' } },
+    { area: 'finanze', key: 'contanti', label: 'Spesa in contanti', sub: 'Importo e categoria', icon: 'finanze', color: HEX.finanze, run: { form: 'contanti' } },
+    { area: 'relax', key: 'respira', label: 'Respira 1 minuto', sub: 'Sospiro fisiologico', icon: 'relax', color: HEX.relax, run: { go: '/relax/breath-sospiro?min=1' } },
+    { area: 'vita', key: 'scadenza', label: 'Scadenza casa', sub: 'Bollette, revisioni', icon: 'vita', color: HEX.vita, run: { go: '/vita' } },
+    { area: 'ricette', key: 'ricetta', label: 'Nuova ricetta', sub: 'Scrivi o incolla', icon: 'ricette', color: HEX.ricette, run: { go: '/ricette/nuova' } },
   ]
 
   const pick = async (s: Shortcut) => {
@@ -221,7 +224,7 @@ export default function QuickAdd({ open, onClose }: { open: boolean; onClose: ()
               <button onClick={onClose} className="text-sm font-semibold text-muted">Chiudi</button>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              {shortcuts.map((s) => <Tile key={s.key} s={s} onPick={() => void pick(s)} />)}
+              {shortcuts.filter((s) => !s.area || shown(s.area)).map((s) => <Tile key={s.key} s={s} onPick={() => void pick(s)} />)}
             </div>
           </>
         )}

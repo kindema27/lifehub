@@ -1,5 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import { Landscape } from './art/Landscape'
+import { photoUrl } from './art/photos'
+import { useSetting } from './settings'
 import { SCENES, areaOfPath } from './art/scenes'
 import type { ReactNode } from 'react'
 
@@ -12,6 +14,7 @@ export function Page({ title, subtitle, children, action, band }: {
   band?: ReactNode
 }) {
   const area = areaOfPath(useLocation().pathname)
+  const look = useSetting('look')
   const sc = SCENES[area]
   return (
     <div
@@ -20,8 +23,16 @@ export function Page({ title, subtitle, children, action, band }: {
       data-area={area}
     >
       {/* the world of this section: illustrated landscape fading into the page */}
-      <div className="scene-fade pointer-events-none absolute inset-x-0 top-0" style={{ height: `calc(env(safe-area-inset-top) + ${band ? 330 : 270}px)` }}>
-        <Landscape area={area} className="h-full w-full" />
+      <div className="scene-fade pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height: `calc(env(safe-area-inset-top) + ${band ? 360 : 300}px)` }}>
+        {look.background === 'foto' ? (
+          <>
+            <img src={photoUrl(area)} alt="" className="h-full w-full object-cover" style={{ objectPosition: area === 'todo' ? '20% 40%' : 'center 55%' }} decoding="async" />
+            {/* veil at the top keeps the title readable on any photo */}
+            <div className="absolute inset-0" style={{ background: sc.dark ? 'linear-gradient(180deg, rgb(10 12 40 / .45), transparent 55%)' : `linear-gradient(180deg, color-mix(in srgb, ${sc.bg[0]} 70%, transparent) 0%, color-mix(in srgb, ${sc.bg[0]} 25%, transparent) 38%, transparent 62%)` }} />
+          </>
+        ) : (
+          <Landscape area={area} className="h-full w-full" />
+        )}
       </div>
       <div className="pointer-events-none absolute -left-24 top-[380px] h-72 w-72 rounded-full opacity-60 blur-3xl" style={{ background: sc.glow }} />
       <div className="pointer-events-none absolute -right-28 top-[720px] h-80 w-80 rounded-full opacity-40 blur-3xl" style={{ background: sc.glow }} />

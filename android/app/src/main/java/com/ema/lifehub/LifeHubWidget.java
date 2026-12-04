@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
+import android.view.View;
 import android.widget.RemoteViews;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -32,6 +33,11 @@ public class LifeHubWidget extends AppWidgetProvider {
 
     private static String liters(int ml) {
         return new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(IT)).format(ml / 1000.0);
+    }
+
+    private static void vis(RemoteViews v, JSONObject show, String key, int... ids) {
+        boolean on = show == null || show.optBoolean(key, true);
+        for (int id : ids) v.setViewVisibility(id, on ? View.VISIBLE : View.GONE);
     }
 
     static RemoteViews build(Context c) {
@@ -80,6 +86,15 @@ public class LifeHubWidget extends AppWidgetProvider {
         JSONObject dl = w.optJSONObject("deadline");
         v.setTextViewText(R.id.w_deadline, dl != null ? dl.optString("when", "") + "  " + dl.optString("title", "") : "Nessuna scadenza vicina");
         v.setOnClickPendingIntent(R.id.w_deadline, Notifs.open(c, "vita"));
+
+        // hidden sections: their rows disappear (missing flag = shown, for summaries saved by older versions)
+        JSONObject show = w.optJSONObject("show");
+        vis(v, show, "water", R.id.w_water_box, R.id.w_water_bar);
+        vis(v, show, "gym", R.id.w_gym_box);
+        vis(v, show, "work", R.id.w_work);
+        vis(v, show, "deadline", R.id.w_deadline);
+        vis(v, show, "weight", R.id.w_weight);
+        vis(v, show, "breathe", R.id.w_breathe);
 
         // shortcuts
         v.setOnClickPendingIntent(R.id.w_weight, Notifs.open(c, "corpo"));

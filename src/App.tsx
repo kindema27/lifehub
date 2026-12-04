@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
-import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { useEffect, useState, type ReactNode } from 'react'
+import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { SCENES, areaOfPath } from './art/scenes'
 import { App as CapApp } from '@capacitor/app'
-import { Icon } from './areas'
+import { AREAS, Icon, type IconName } from './areas'
+import { SECTIONS, isShown, navSections, sectionOfPath } from './sections'
+import { setSetting, useSetting } from './settings'
+import { Button, Card, Page } from './ui'
 import QuickAdd from './QuickAdd'
 import Oggi from './pages/Oggi'
 import Corpo from './pages/Corpo'
@@ -26,16 +29,42 @@ import { refreshWaterReminders } from './data'
 import { createChannels, isNative } from './lib/notify'
 import { drainQuickActions, openDeepLink, startWidgetSync } from './native/widget'
 
-const NAV = [
-  { to: '/', label: 'Oggi', icon: 'oggi' as const, color: '#3c3e7c' },
-  { to: '/nutrizione', label: 'Cibo', icon: 'cibo' as const, color: 'var(--color-nutrizione)' },
-  { to: '/allenamento', label: 'Sport', icon: 'palestra' as const, color: 'var(--color-allenamento)' },
-  { to: '/lavoro', label: 'Lavoro', icon: 'lavoro' as const, color: 'var(--color-lavoro)' },
-  { to: '/finanze', label: 'Spese', icon: 'finanze' as const, color: 'var(--color-finanze)' },
-  { to: '/aree', label: 'Altro', icon: 'aree' as const, color: 'var(--color-pietra)' },
-]
+type NavEntry = { to: string; label: string; icon: IconName; color: string }
+const HOME: NavEntry = { to: '/', label: 'Oggi', icon: 'oggi', color: '#3c3e7c' }
+const MORE: NavEntry = { to: '/aree', label: 'Altro', icon: 'aree', color: 'var(--color-pietra)' }
+const SHORT: Partial<Record<string, string>> = { nutrizione: 'Cibo', allenamento: 'Sport', finanze: 'Spese', ricette: 'Ricette', vita: 'Casa' }
 
-function NavItem({ n }: { n: (typeof NAV)[number] }) {
+/** Bottom bar entries: Oggi, 4 visible sections, Altro. */
+function useNav(): NavEntry[] {
+  const hidden = useSetting('sections').hidden
+  const mid = navSections(hidden).map((k) => {
+    const a = AREAS.find((x) => x.key === k)!
+    return { to: a.route, label: SHORT[k] ?? a.label, icon: a.icon, color: a.color }
+  })
+  return [HOME, ...mid, MORE]
+}
+
+/** A hidden section opened from an old link or the widget: say so, and offer to show it again. */
+function Guard({ children }: { children: ReactNode }) {
+  const loc = useLocation()
+  const hidden = useSetting('sections').hidden
+  const key = sectionOfPath(loc.pathname)
+  if (!key || isShown(hidden, key)) return <>{children}</>
+  const label = SECTIONS.find((x) => x.key === key)?.label ?? key
+  return (
+    <Page title={label} subtitle="Sezione nascosta">
+      <Card>
+        <p className="text-[15px]">Hai nascosto questa sezione. I dati sono al sicuro: riappare con tutto quello che c'era.</p>
+        <div className="mt-3 flex gap-2">
+          <Button onClick={() => setSetting('sections', { hidden: hidden.filter((x) => x !== key) })}>Mostra di nuovo</Button>
+          <Link to="/" className="rounded-full px-4 py-2.5 text-[15px] font-semibold text-muted">Torna a Oggi</Link>
+        </div>
+      </Card>
+    </Page>
+  )
+}
+
+function NavItem({ n }: { n: NavEntry }) {
   return (
     <NavLink to={n.to} end={n.to === '/'} className="flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-semibold transition active:scale-95">
       {({ isActive }) => (
@@ -51,8 +80,13 @@ function NavItem({ n }: { n: (typeof NAV)[number] }) {
 }
 
 function BottomNav() {
+  const NAV = useNav()
+  const left = NAV.slice(0, Math.ceil(NAV.length / 2))
+  const right = NAV.slice(left.length)
   const [open, setOpen] = useState(false)
-  const sc = SCENES[areaOfPath(useLocation().pathname)]
+  const path = useLocation().pathname
+  const sc = SCENES[areaOfPath(path)]
+  useEffect(() => setOpen(false), [path]) // the sheet never stays open on another page
   useEffect(() => {
     const o = () => setOpen(true)
     window.addEventListener('lifehub:quick', o)
@@ -63,7 +97,7 @@ function BottomNav() {
       <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}>
         <div className="glass-bar pointer-events-auto mx-auto flex max-w-md items-center rounded-full px-1.5 py-1.5">
           {/* two equal halves around a fixed slot: the + is always exactly in the middle */}
-          <div className="grid flex-1 grid-cols-3">{NAV.slice(0, 3).map((n) => <NavItem key={n.to} n={n} />)}</div>
+          <div className="grid flex-1" style={{ gridTemplateColumns: `repeat(${Math.max(left.length, right.length)}, 1fr)` }}>{left.map((n) => <NavItem key={n.to} n={n} />)}</div>
           <div className="relative flex w-[60px] shrink-0 justify-center self-stretch">
             <button onClick={() => setOpen((o) => !o)} aria-label={open ? 'Chiudi aggiunta rapida' : 'Aggiunta rapida'} aria-expanded={open}
               className="absolute left-1/2 top-1/2 flex h-[56px] w-[56px] -translate-x-1/2 -translate-y-[62%] items-center justify-center rounded-full border-[3px] border-white/85 transition-[background,box-shadow] duration-500 active:scale-90"
@@ -71,7 +105,7 @@ function BottomNav() {
               <span className="transition-transform duration-300" style={{ transform: open ? 'rotate(45deg)' : 'none' }}><Icon name="piu" size={26} /></span>
             </button>
           </div>
-          <div className="grid flex-1 grid-cols-3">{NAV.slice(3).map((n) => <NavItem key={n.to} n={n} />)}</div>
+          <div className="grid flex-1" style={{ gridTemplateColumns: `repeat(${Math.max(left.length, right.length)}, 1fr)` }}>{right.map((n) => <NavItem key={n.to} n={n} />)}</div>
         </div>
       </nav>
       <QuickAdd open={open} onClose={() => setOpen(false)} />
@@ -113,6 +147,7 @@ export default function App() {
   return (
     <HashRouter>
       <main>
+        <Guard>
         <Routes>
           <Route path="/" element={<Oggi />} />
           <Route path="/todo" element={<TodoPage />} />
@@ -139,6 +174,7 @@ export default function App() {
           <Route path="/impostazioni" element={<Impostazioni />} />
           <Route path="*" element={<Oggi />} />
         </Routes>
+        </Guard>
       </main>
       <BottomNav />
     </HashRouter>

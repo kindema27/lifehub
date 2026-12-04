@@ -14,25 +14,25 @@ export function WidgetPreview() {
   return (
     <div className="mx-auto max-w-[330px] rounded-[26px] bg-white p-3.5 shadow-[0_10px_30px_-12px_rgba(16,24,40,.35)] ring-1 ring-line" aria-label="Anteprima del widget">
       <div className="text-xs text-muted">{day.charAt(0).toUpperCase() + day.slice(1)}</div>
-      <div className="mt-1.5 flex items-center gap-2">
+      {w.show.water && <><div className="mt-1.5 flex items-center gap-2">
         <div className="flex-1">
           <div className="text-xs font-bold" style={{ color: '#2b7fd4' }}>Acqua</div>
           <div className="num text-[18px] font-bold">{liters(w.water.ml)} / {liters(w.water.goal)} L</div>
         </div>
         <span className={pill} style={{ background: '#2b7fd4', color: '#fff' }}>+{w.water.dose} ml</span>
       </div>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded bg-[#e6eef8]"><div className="h-full rounded" style={{ width: `${pct}%`, background: '#2b7fd4' }} /></div>
-      <div className="mt-2.5 flex items-center gap-2">
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded bg-[#e6eef8]"><div className="h-full rounded" style={{ width: `${pct}%`, background: '#2b7fd4' }} /></div></>}
+      {w.show.gym && <div className="mt-2.5 flex items-center gap-2">
         <div className="flex-1">
           <div className="text-xs font-bold" style={{ color: '#e07a12' }}>Sport</div>
           <div className="num text-[15px] font-bold">{w.gym.live ? 'In corso' : `${w.gym.week} di ${w.gym.target} questa settimana`}</div>
         </div>
         <span className={pill} style={{ background: '#e07a12', color: '#fff' }}>{w.gym.live ? 'Apri' : w.gym.today ? 'Fatto ✓' : `${w.gym.sport} fatta`}</span>
-      </div>
-      <div className="mt-2.5 flex items-center gap-2 truncate text-[13px]"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: '#5b4fd1' }} /><span className="truncate">{w.work ? `${w.work.when}  ${w.work.title}` : 'Niente in programma'}</span></div>
-      <div className="mt-1 flex items-center gap-2 text-[13px]"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: '#b0508c' }} /><span className="truncate">{w.deadline ? `${w.deadline.when}  ${w.deadline.title}` : 'Nessuna scadenza vicina'}</span></div>
-      <div className="mt-2.5 grid grid-cols-3 gap-1.5 text-center text-[13px] font-bold">
-        {['Peso', 'Respira', '+ Altro'].map((x) => <span key={x} className="rounded-full bg-field py-1.5">{x}</span>)}
+      </div>}
+      {w.show.work && <div className="mt-2.5 flex items-center gap-2 truncate text-[13px]"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: '#5b4fd1' }} /><span className="truncate">{w.work ? `${w.work.when}  ${w.work.title}` : 'Niente in programma'}</span></div>}
+      {w.show.deadline && <div className="mt-1 flex items-center gap-2 text-[13px]"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: '#b0508c' }} /><span className="truncate">{w.deadline ? `${w.deadline.when}  ${w.deadline.title}` : 'Nessuna scadenza vicina'}</span></div>}
+      <div className="mt-2.5 grid grid-flow-col gap-1.5 gap-1.5 text-center text-[13px] font-bold">
+        {[w.show.weight && 'Peso', w.show.breathe && 'Respira', '+ Altro'].filter(Boolean).map((x) => <span key={String(x)} className="rounded-full bg-field py-1.5">{x}</span>)}
       </div>
     </div>
   )
