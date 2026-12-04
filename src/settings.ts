@@ -42,6 +42,8 @@ export interface NutritionSettings {
   avoidSameLunchDinner: boolean
   excluded: string[]
   favorites: string[]
+  /** daily goals (null = not set) */
+  goals?: { kcal: number | null; p: number | null; c: number | null; f: number | null }
 }
 
 export interface GymSettings {

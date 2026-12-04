@@ -2,7 +2,7 @@ import type { Base } from '../db'
 
 export type Course = 'colazione' | 'primo' | 'secondo' | 'piatto unico' | 'insalata' | 'zuppa' | 'contorno' | 'spuntino' | 'dolce'
 export type MealKind = 'colazione' | 'spuntino' | 'pranzo' | 'cena'
-export type Tag = 'vegetariana' | 'vegana' | 'veloce' | 'proteica' | 'di stagione'
+export type Tag = 'vegetariana' | 'vegana' | 'veloce' | 'proteica' | 'leggera' | 'di stagione'
 
 export interface Ingredient {
   food: string

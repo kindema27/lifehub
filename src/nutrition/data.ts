@@ -6,7 +6,8 @@ import { getSetting } from '../settings'
 import { normalize } from './catalog'
 import { parsePlanText } from './parse'
 import { SAMPLE_PLAN_TEXT } from './sample'
-import { buildShopping, itemKey, mergeShopping, sortShopping } from './shopping'
+import { buildShopping, itemKey, mergeShopping, sortShopping, type ExtraLine } from './shopping'
+import { builtinRecipes } from '../recipes/catalog'
 import { addDays, generateWeek, mondayOf } from './variety'
 import type { MenuSlot, Plan, PlanDay, ShopItem, WeekMenu } from './types'
 
@@ -145,13 +146,33 @@ async function aisleOverrides() {
   return (food: string) => map.get(normalize(food))
 }
 
+/** Foods and recipes added by hand to the meals of a week, as shopping lines. */
+async function mealExtras(weekId: string): Promise<ExtraLine[]> {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekId, i))
+  const logs = (await db.mealLogs.where('date').anyOf(days).toArray()).filter((l) => !l.deletedAt)
+  if (!logs.length) return []
+  const mine = (await db.myRecipes.toArray()).filter((r) => !r.deletedAt)
+  const recipes = new Map([...builtinRecipes(), ...mine].map((r) => [r.id, r]))
+  const out: ExtraLine[] = []
+  for (const l of logs)
+    for (const e of l.items) {
+      if (e.kind === 'food') out.push({ date: l.date, food: e.name, qty: e.qty, unit: e.unit })
+      else {
+        const r = recipes.get(e.ref)
+        for (const i of r?.ingredients ?? []) out.push({ date: l.date, food: i.food, qty: i.qty == null ? null : Math.round(i.qty * e.qty * 10) / 10, unit: i.unit })
+      }
+    }
+  return out
+}
+
 export async function refreshShopping(weekId: string, opts: { fromDate?: string; onlyIfExists?: boolean } = {}) {
   const existing = await db.shoppingLists.get(weekId)
   if (opts.onlyIfExists && (!existing || existing.deletedAt)) return
   const menu = await db.weekMenus.get(weekId)
   const plan = menu ? await db.plans.get(menu.planId) : null
   const fromDate = opts.fromDate ?? existing?.fromDate
-  const fresh = menu && plan ? buildShopping(menu.slots, plan, { fromDate, aisleOverride: await aisleOverrides() }) : []
+  const extra = await mealExtras(weekId)
+  const fresh = (menu && plan) || extra.length ? buildShopping(menu && plan ? menu.slots : [], plan ?? null, { fromDate, aisleOverride: await aisleOverrides(), extra }) : []
   const items = mergeShopping(existing && !existing.deletedAt ? existing.items : [], fresh)
   await db.shoppingLists.put({ id: weekId, items, fromDate, generatedAt: Date.now(), updatedAt: Date.now(), deletedAt: null })
 }

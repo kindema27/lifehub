@@ -22,21 +22,30 @@ export function itemKey(food: string, unit: string) {
   return `${normalize(food)}|${unit}`
 }
 
+/** A food added by hand to a meal (recipes already expanded to ingredients). */
+export interface ExtraLine { date: string; food: string; qty: number | null; unit: string }
+
 export function buildShopping(
   slots: MenuSlot[],
-  plan: Plan,
-  opts: { fromDate?: string; aisleOverride?: (food: string) => string | undefined } = {},
+  plan: Plan | null,
+  opts: { fromDate?: string; aisleOverride?: (food: string) => string | undefined; extra?: ExtraLine[] } = {},
 ): ShopItem[] {
   const options = new Map<string, PlanOption>()
-  plan.days.forEach((d) => d.slots.forEach((s) => s.options.forEach((o) => options.set(o.id, o))))
-  const agg = new Map<string, ShopItem>()
-  for (const s of slots) {
+  plan?.days.forEach((d) => d.slots.forEach((s) => s.options.forEach((o) => options.set(o.id, o))))
+  const lines: { food: string; qty: number | null; unit: string }[] = []
+  for (const s of plan ? slots : []) {
     if (opts.fromDate && s.date < opts.fromDate) continue
     const o = s.optionId ? options.get(s.optionId) : undefined
     if (!o) continue
     for (const it of o.items) {
       const c = it.choices[Math.min(s.picks[it.id] ?? 0, it.choices.length - 1)]
-      if (!c?.food) continue
+      if (c?.food) lines.push(c)
+    }
+  }
+  for (const l of opts.extra ?? []) if (!opts.fromDate || l.date >= opts.fromDate) lines.push(l)
+  const agg = new Map<string, ShopItem>()
+  {
+    for (const c of lines) {
       const unit0 = c.qty == null ? 'q.b.' : normUnit(c.unit || 'g')
       const [qty, unit] = c.qty == null ? [null, unit0] : toBase(c.qty, unit0)
       const key = itemKey(c.food, unit)

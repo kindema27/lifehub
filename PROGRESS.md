@@ -154,11 +154,22 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] + della barra rifatto: cerchio pieno dentro la barra, senza anello bianco e senza sporgere
 - Test: 81/81
 
+## v1.5 — selettore di cibo, calorie e macro (richiesta del 4/12)
+- [x] Banca dati di ~275 alimenti semplici con kcal, proteine, carboidrati e grassi per 100 g e peso del pezzo (uovo, banana, piadina…) in `src/food/foods.ts`; valori indicativi CREA/USDA, pasta/riso/legumi secchi a peso crudo. Riconosce i nomi del piano del nutrizionista ("bistecca di pollo", "spaghetti", "verdure di stagione")
+- [x] "+ Aggiungi cibo" in ogni pasto (Oggi e Settimana): selettore a tutto schermo con ricerca, categorie, usati di recente, linguette Alimenti/Ricette; quantità in grammi o pezzi con −/+ e scelte rapide, kcal e macro dal vivo; "Crea alimento" dall'etichetta (tabella `myFoods`, DB v8). Tocchi un cibo aggiunto per cambiare quantità o toglierlo
+- [x] Pasti salvati per giorno (tabella `mealLogs`, inclusa in backup e sync); funziona anche senza piano: Cibo mostra sempre le linguette e il piano si imposta da "Piano"
+- [x] Totale del giorno con proteine/carboidrati/grassi e obiettivi facoltativi; kcal per riga del piano, totale per pasto, kcal per giorno in Settimana e nella scheda "Pasti di oggi" della home
+- [x] La spesa include i cibi aggiunti e le ricette aggiunte (ingredienti × porzioni)
+- [x] Ricette: da 281 a 498 (colazioni componibili, nuovi primi e secondi, bowl, piadine e toast, vellutate e zuppe, insalate, contorni, spuntini). Ogni ricetta mostra kcal e macro per ingrediente, totale e a porzione; "Aggiungi a un pasto"; etichetta "Leggera" (≤450 kcal) e "Proteica" (≥25 g); kcal e proteine nell'elenco
+- [x] Editor ricette: cerca un alimento e aggiungilo, valori a porzione dal vivo, avviso per ingredienti non riconosciuti
+- [x] Fix: le dimensioni del testo di pulsanti e campi ora rispettano lo stile (la regola `font: inherit` è in `@layer base`)
+- Test: 88/88
+
 ## Punto di ripresa
-Ultimo passo completato: v1.4.0 (solo foto, torna in cima cambiando pagina, nuovo +), 81/81 test verdi. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
+Ultimo passo completato: v1.5.0 (selettore di cibo con quantità, calorie e macro, 498 ricette con valori), 88/88 test verdi. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
-  2. Diario pasti e dispensa (NUT-08…10); abitudini (X-04)
+  2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5
   3. Task ricorrenti e promemoria con orario (WORK-05, WORK-09); misure corporee (BODY-06/07)
 
 ## Note tecniche

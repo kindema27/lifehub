@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { toggleFavorite, useAllRecipes, useFavorites } from '../../recipes/data'
-import { COURSE_LABEL, filterRecipes, matchRecipes, tagsOf } from '../../recipes/logic'
+import { filterRecipes, matchRecipes, portionMacros, tagsOf } from '../../recipes/logic'
 import type { Course, MealKind, Recipe, Tag } from '../../recipes/types'
 import { useTodayMeals } from '../../nutrition/data'
 import { mealLabel, type Meal } from '../../nutrition/types'
@@ -27,6 +27,7 @@ const PICKS: { label: string; p: Pick }[] = [
   { label: 'Vegetariane', p: { kind: 'tag', v: 'vegetariana' } },
   { label: 'Vegane', p: { kind: 'tag', v: 'vegana' } },
   { label: 'Proteiche', p: { kind: 'tag', v: 'proteica' } },
+  { label: 'Leggere', p: { kind: 'tag', v: 'leggera' } },
   { label: 'Primi', p: { kind: 'course', v: 'primo' } },
   { label: 'Secondi', p: { kind: 'course', v: 'secondo' } },
   { label: 'Piatti unici', p: { kind: 'course', v: 'piatto unico' } },
@@ -48,14 +49,15 @@ export function Heart({ on, onClick }: { on: boolean; onClick: () => void }) {
 }
 
 export function RecipeRow({ r, fav, slot }: { r: Recipe; fav: boolean; slot?: string }) {
-  const tags = tagsOf(r).filter((t) => t !== 'veloce' && t !== 'di stagione').slice(0, 1)
+  const tags = tagsOf(r).filter((t) => t !== 'veloce' && t !== 'di stagione' && t !== 'leggera').slice(0, 1)
+  const m = portionMacros(r)
   return (
     <Link to={`/ricette/r/${r.id}${slot ? `?per=${slot}` : ''}`} className="flex items-center gap-3 py-2.5 active:opacity-70">
       <RecipeArt course={r.course} size={56} radius={16} />
       <span className="min-w-0 flex-1">
         <span className="line-clamp-2 block text-[15px] font-semibold leading-snug">{r.title}</span>
         <span className="mt-0.5 block text-[13px] text-muted">
-          {r.minutes} min · {COURSE_LABEL[r.course]}{tags.length ? ` · ${tags[0]}` : ''}{r.mine ? ' · tua' : ''}
+          <span className="num font-semibold text-ink/80">{Math.round(m.kcal)} kcal</span> · P {Math.round(m.p)} g · {r.minutes} min{tags.length ? ` · ${tags[0]}` : ''}{r.mine ? ' · tua' : ''}
         </span>
       </span>
       <Heart on={fav} onClick={() => toggleFavorite(r.id)} />

@@ -16,7 +16,7 @@ export default function SpesaTab() {
 
   // first visit: create the list from the menu (from today if this week)
   useEffect(() => {
-    if (list === null && menu) void refreshShopping(week, { fromDate: isCurrent ? todayKey() : undefined })
+    if (list === null) void refreshShopping(week, { fromDate: isCurrent ? todayKey() : undefined })
   }, [list, menu, week, isCurrent])
 
   const items = list?.items ?? []
@@ -41,14 +41,14 @@ export default function SpesaTab() {
       )}
 
       <Card>
-        <div className="mb-2 text-sm text-muted">Quantità calcolate dal menu</div>
+        <div className="mb-2 text-sm text-muted">Quantità calcolate dal menu e dai cibi aggiunti ai pasti</div>
         <div className="flex flex-wrap gap-2">
           {isCurrent && (
             <Chip active={!!list?.fromDate} color={NHEX} onClick={() => refreshShopping(week, { fromDate: todayKey() })}>Da oggi</Chip>
           )}
           <Chip active={!list?.fromDate} color={NHEX} onClick={() => refreshShopping(week, { fromDate: '' })}>Tutta la settimana</Chip>
         </div>
-        {!menu && <p className="mt-2 text-xs text-muted">Nessun menu per questa settimana: crea il menu in "Settimana" oppure aggiungi voci a mano.</p>}
+        {!menu && <p className="mt-2 text-xs text-muted">Nessun menu per questa settimana: entrano in lista i cibi che aggiungi ai pasti e le voci a mano.</p>}
         <form
           className="mt-3 flex gap-2"
           onSubmit={async (e) => {

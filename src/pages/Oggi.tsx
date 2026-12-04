@@ -1,3 +1,5 @@
+import { useFoodCtx, useMealLogs } from '../food/data'
+import { dayMacros } from '../food/meals'
 import { Link } from 'react-router-dom'
 import { useTodos } from '../todo/data'
 import { useShown } from '../sections'
@@ -12,7 +14,7 @@ import { useRelaxLogs } from '../relax/data'
 import { minutesOn } from '../relax/logic'
 import { WaterQuick } from './Acqua'
 import { useTodayMeals } from '../nutrition/data'
-import { mealLabel } from '../nutrition/types'
+import { MEALS, mealLabel } from '../nutrition/types'
 import { optionById, summary } from './nutrizione/common'
 import { useSessions, useTemplates } from '../gym/data'
 import { weekCount } from '../gym/logic'
@@ -35,25 +37,33 @@ function More({ to, color, children }: { to: string; color: string; children: Re
 
 function MealsToday() {
   const data = useTodayMeals()
+  const day = dateKey()
+  const ctx = useFoodCtx()
+  const logs = useMealLogs([day])
   if (!data) return null
-  const order = ['colazione', 'spuntino', 'pranzo', 'merenda', 'cena']
-  const slots = [...data.slots].sort((a, b) => order.indexOf(a.meal) - order.indexOf(b.meal))
   const C = 'var(--color-nutrizione)'
+  const kcal = Math.round(dayMacros(day, data.slots, logs, data.plan, ctx).kcal)
+  const rows = MEALS.map((m) => {
+    const s = data.slots.find((x) => x.meal === m.key)
+    const added = logs.find((l) => l.meal === m.key)?.items ?? []
+    const parts = [s && data.plan ? summary(optionById(data.plan, s.optionId), s.picks) : '', added.map((e) => e.name).join(', ')].filter(Boolean)
+    return { key: m.key, text: parts.join(' + ') }
+  }).filter((r) => r.text)
   return (
-    <Card title="Pasti di oggi" right={<More to="/nutrizione/oggi" color={C}>{data.plan ? 'Cambia' : 'Imposta'}</More>}>
-      {!data.plan ? (
-        <Link to="/nutrizione" className="block rounded-[16px] bg-field px-3 py-4 text-center text-sm text-muted">Inserisci il piano nutrizionale</Link>
-      ) : slots.length === 0 ? (
-        <Link to="/nutrizione/oggi" className="block rounded-[16px] bg-field px-3 py-4 text-center text-sm text-muted">Crea il menu della settimana</Link>
-      ) : (
+    <Card title="Pasti di oggi" right={<More to="/nutrizione/oggi" color={C}>{kcal ? `${kcal.toLocaleString('it-IT')} kcal` : 'Aggiungi'}</More>}>
+      {rows.length ? (
         <ul className="space-y-2">
-          {slots.map((s) => (
-            <li key={s.meal} className="grid grid-cols-[84px_1fr] gap-2 text-[15px]">
-              <span className="text-sm font-semibold" style={{ color: C }}>{mealLabel(s.meal)}</span>
-              <span>{summary(optionById(data.plan, s.optionId), s.picks)}</span>
+          {rows.map((r) => (
+            <li key={r.key} className="grid grid-cols-[84px_1fr] gap-2 text-[15px]">
+              <span className="text-sm font-semibold" style={{ color: C }}>{mealLabel(r.key)}</span>
+              <span>{r.text}</span>
             </li>
           ))}
         </ul>
+      ) : data.plan ? (
+        <Link to="/nutrizione/oggi" className="block rounded-[16px] bg-field px-3 py-4 text-center text-sm text-muted">Crea il menu della settimana o aggiungi cosa mangi</Link>
+      ) : (
+        <Link to="/nutrizione/oggi" className="block rounded-[16px] bg-field px-3 py-4 text-center text-sm text-muted">Aggiungi cosa mangi oggi, con calorie e macro</Link>
       )}
     </Card>
   )

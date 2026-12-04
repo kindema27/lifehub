@@ -2,6 +2,16 @@
 import { normalize, proteinGroup } from '../nutrition/catalog'
 import { parseChoice } from '../nutrition/parse'
 import type { Course, Ingredient, MealKind, Recipe, Tag } from './types'
+import { baseIndex, lineMacros, sumM, type Macros } from '../food/logic'
+
+const macroCache = new Map<string, Macros>()
+/** Macros of one portion (built-in foods table; cached by recipe content). */
+export function portionMacros(r: Recipe): Macros {
+  const key = r.id + '|' + r.ingredients.map((i) => `${i.food}:${i.qty}:${i.unit}`).join(',')
+  let m = macroCache.get(key)
+  if (!m) { m = sumM(r.ingredients.map((i) => lineMacros(i.food, i.qty, i.unit, baseIndex()).m)); macroCache.set(key, m) }
+  return m
+}
 
 const MEAT_FISH = ['pollo', 'tacchino', 'manzo', 'maiale', 'lonza', 'vitello', 'bresaola', 'prosciutto', 'speck', 'salmone', 'merluzzo', 'orata', 'branzino', 'gamberi', 'tonno', 'acciughe', 'cozze', 'sgombro', 'pesce', 'macinato', 'carne']
 const ANIMAL = ['latte', 'yogurt', 'skyr', 'kefir', 'uova', 'uovo', 'parmigiano', 'grana', 'pecorino', 'ricotta', 'mozzarella', 'feta', 'emmental', 'stracchino', 'formaggio', 'miele', 'burro ']
@@ -18,7 +28,9 @@ export function tagsOf(r: Recipe, month = new Date().getMonth() + 1): Tag[] {
   if (veg) t.push('vegetariana')
   if (veg && !r.ingredients.some((i) => !isPlantMilk(i.food) && has(i.food, ANIMAL))) t.push('vegana')
   if (r.minutes <= 15) t.push('veloce')
-  if (r.ingredients.some((i) => proteinGroup(i.food) && (i.qty ?? 0) >= 60)) t.push('proteica')
+  const m = portionMacros(r)
+  if (m.p >= 25 || (!m.kcal && r.ingredients.some((i) => proteinGroup(i.food) && (i.qty ?? 0) >= 60))) t.push('proteica')
+  if (m.kcal > 0 && m.kcal <= 450 && r.course !== 'contorno' && r.course !== 'spuntino' && r.course !== 'dolce') t.push('leggera')
   if (r.months?.length && r.months.includes(month)) t.push('di stagione')
   return t
 }

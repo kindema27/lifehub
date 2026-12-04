@@ -28,17 +28,15 @@ export default function Nutrizione() {
   const t = (tabs.some((x) => x.key === tab) ? tab : 'oggi') as Tab
 
   return (
-    <Page title="Nutrizione" subtitle={plan ? plan.name : 'Piano, menu e spesa'} accent={NC}>
-      {plan === undefined ? null : plan === null ? (
-        <StartEmpty />
-      ) : (
+    <Page title="Nutrizione" subtitle={plan ? plan.name : 'Pasti, calorie e spesa'} accent={NC}>
+      {plan === undefined ? null : (
         <>
           <Tabs value={t} onChange={(k) => nav(`/nutrizione/${k}`, { replace: true })} tabs={tabs} />
           {t === 'oggi' && <OggiTab plan={plan} />}
           {t === 'settimana' && <SettimanaTab plan={plan} />}
           {t === 'ricette' && <Browser />}
           {t === 'spesa' && <SpesaTab />}
-          {t === 'piano' && <PianoTab plan={plan} />}
+          {t === 'piano' && (plan ? <PianoTab plan={plan} /> : <StartEmpty />)}
         </>
       )}
     </Page>

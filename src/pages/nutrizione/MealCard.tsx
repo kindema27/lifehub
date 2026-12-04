@@ -6,6 +6,10 @@ import { Link } from 'react-router-dom'
 import { Button } from '../../ui'
 import { useRecipe } from '../../recipes/data'
 import { NC, NHEX, Reasons, choiceText, optionById, pickedLines, slotOptions, summary } from './common'
+import { useFoodCtx } from '../../food/data'
+import { lineMacros } from '../../food/logic'
+import { slotMacros } from '../../food/meals'
+import { MealFoods } from './food'
 
 /** One meal of the menu: shows the picked foods, lets you swap equivalents, change option, re-roll, lock. */
 export function MealCard({ slot, plan, weekId, compact = false }: { slot: MenuSlot; plan: Plan; weekId: string; compact?: boolean }) {
@@ -14,6 +18,8 @@ export function MealCard({ slot, plan, weekId, compact = false }: { slot: MenuSl
   const option = optionById(plan, slot.optionId)
   const options = slotOptions(plan, slot)
   const recipe = useRecipe(slot.recipeId ?? '__none')
+  const ctx = useFoodCtx()
+  const base = slotMacros(slot, plan, ctx.idx)
 
   return (
     <div className="rounded-[18px] bg-field p-3.5">
@@ -45,13 +51,19 @@ export function MealCard({ slot, plan, weekId, compact = false }: { slot: MenuSl
                         ))}
                       </div>
                     ) : (
-                      choice && choiceText(choice)
+                      choice && (
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span>{choiceText(choice)}</span>
+                          <span className="num shrink-0 text-[12.5px] text-muted">{Math.round(lineMacros(choice.food, choice.qty, choice.unit, ctx.idx).m.kcal)} kcal</span>
+                        </div>
+                      )
                     )}
                   </li>
                 ))}
             </ul>
           )}
           {!compact && <Reasons reasons={slot.reasons} />}
+          <MealFoods date={slot.date} meal={slot.meal} base={base} compact={compact} />
           {!recipesOn ? null : recipe ? (
             <Link to={`/ricette/r/${recipe.id}`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[13px] font-semibold" style={{ color: '#c2742f' }}>
               Ricetta: {recipe.title}

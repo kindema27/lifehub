@@ -108,9 +108,46 @@ const DRESSINGS: Dressing[] = [
     steps: ['Fai appassire un po’ di cipolla nell’olio, aggiungi il radicchio a striscioline e cuoci 5 minuti.', 'Completa con le noci tritate e il parmigiano.'] },
 ]
 
+
+// v1.5: more dressings
+const MORE_DRESSINGS: Dressing[] = [
+  { name: 'al pesto genovese', bases: [...PASTA, 'gnocchi'], minutes: 5, ing: [g('Pesto alla genovese', 25), g('Fagiolini', 60), g('Patate', 60)],
+    steps: ['Taglia le patate a cubetti e i fagiolini a pezzi e cuocili nella stessa acqua della pasta.', 'In una ciotola allunga il pesto con un cucchiaio di acqua di cottura.'] },
+  { name: 'al tonno e pomodorini', bases: [...PASTA, 'farro', 'couscous'], minutes: 12, ing: [g('Tonno al naturale', 60), g('Pomodorini', 120), OLIO, qb('Aglio'), qb('Prezzemolo'), SALE],
+    steps: ['Scalda l’olio con l’aglio, aggiungi i pomodorini tagliati e cuoci 5 minuti.', 'Unisci il tonno sgocciolato, scalda un minuto e completa con il prezzemolo.'] },
+  { name: 'con zucca e salvia', bases: ['pasta', 'riso', 'orzo', 'gnocchi'], minutes: 20, months: AUTUMN, ing: [g('Zucca', 150), g('Parmigiano', 10), OLIO, qb('Salvia'), qb('Cipolla'), SALE],
+    steps: ['Fai appassire un po’ di cipolla nell’olio con la salvia.', 'Aggiungi la zucca a dadini e un mestolo d’acqua e cuoci 12 minuti, schiacciandola in parte.', 'Completa con il parmigiano.'] },
+  { name: 'ai funghi', bases: ['pasta', 'riso', 'orzo', 'farro'], minutes: 15, months: AUTUMN, ing: [g('Funghi champignon', 150), OLIO, qb('Aglio'), qb('Prezzemolo'), SALE],
+    steps: ['Pulisci e affetta i funghi.', 'Saltali a fuoco vivo con olio e aglio per 8 minuti, sala e completa con il prezzemolo.'] },
+  { name: 'con broccoli e acciughe', bases: PASTA, minutes: 15, months: WINTER, ing: [g('Broccoli', 150), g('Acciughe', 10), OLIO, qb('Aglio'), qb('Peperoncino')],
+    steps: ['Cuoci le cimette di broccoli nell’acqua della pasta per 5 minuti.', 'In padella sciogli le acciughe nell’olio con aglio e peperoncino e aggiungi i broccoli scolati, schiacciandoli un po’.'] },
+  { name: 'con ceci e rosmarino', bases: ['pasta', 'orzo', 'farro'], minutes: 15, ing: [g('Ceci cotti', 100), OLIO, qb('Rosmarino'), qb('Aglio'), SALE],
+    steps: ['Scalda olio, aglio e rosmarino, aggiungi i ceci sciacquati e un mestolo d’acqua.', 'Cuoci 8 minuti e frulla metà dei ceci per avere un sugo cremoso.'] },
+  { name: 'con lenticchie e pomodoro', bases: ['pasta', 'riso', 'orzo'], minutes: 20, ing: [g('Lenticchie cotte', 100), g('Passata di pomodoro', 80), g('Carote', 30), g('Sedano', 20), OLIO, SALE],
+    steps: ['Fai soffriggere carota e sedano tritati nell’olio per 4 minuti.', 'Aggiungi lenticchie e passata e cuoci 12 minuti a fuoco basso.'] },
+  { name: 'con salmone e zucchine', bases: ['pasta', 'riso', 'farro'], minutes: 15, months: SUMMER, ing: [g('Salmone', 80), g('Zucchine', 120), OLIO, qb('Erba cipollina'), qb('Limone'), SALE],
+    steps: ['Taglia il salmone a cubetti e le zucchine a dadini.', 'Salta le zucchine nell’olio 5 minuti, aggiungi il salmone e cuoci altri 3 minuti.', 'Completa con erba cipollina e scorza di limone.'] },
+  { name: 'con ricotta e spinaci', bases: ['pasta', 'gnocchi'], minutes: 12, ing: [g('Ricotta', 60), g('Spinaci', 120), g('Parmigiano', 10), qb('Noce moscata'), SALE],
+    steps: ['Salta gli spinaci in padella per 3 minuti con un pizzico di sale e tritali.', 'Mescola la ricotta con gli spinaci, il parmigiano, la noce moscata e un po’ di acqua di cottura.'] },
+  { name: 'con gamberi e zucchine', bases: ['pasta', 'spaghetti', 'riso'], minutes: 15, months: SUMMER, ing: [g('Gamberi', 100), g('Zucchine', 120), OLIO, qb('Aglio'), qb('Prezzemolo'), SALE],
+    steps: ['Salta le zucchine a julienne nell’olio con l’aglio per 5 minuti.', 'Aggiungi i gamberi sgusciati e cuoci 2–3 minuti; completa con il prezzemolo.'] },
+  { name: 'aglio, olio e peperoncino', bases: ['spaghetti'], minutes: 10, ing: [g('Olio extravergine', 15), qb('Aglio'), qb('Peperoncino'), qb('Prezzemolo')],
+    steps: ['Scalda dolcemente l’olio con l’aglio a fettine e il peperoncino senza farli bruciare.', 'Completa con prezzemolo tritato.'] },
+  { name: 'al ragù di tacchino', bases: ['pasta', 'gnocchi', 'riso'], minutes: 30, ing: [g('Macinato di tacchino', 80), g('Passata di pomodoro', 120), g('Carote', 30), g('Cipolla', 20), OLIO, SALE],
+    steps: ['Soffriggi cipolla e carota tritate nell’olio per 4 minuti.', 'Aggiungi il macinato e rosolalo 5 minuti sgranandolo.', 'Unisci la passata, sala e cuoci a fuoco basso 20 minuti.'] },
+  { name: 'con speck e zucchine', bases: ['pasta', 'riso', 'orzo'], minutes: 15, ing: [g('Speck', 30), g('Zucchine', 150), g('Olio extravergine', 5), qb('Cipolla')],
+    steps: ['Rosola lo speck a listarelle in padella senza grassi per 2 minuti.', 'Aggiungi olio, cipolla e zucchine a rondelle e cuoci 8 minuti.'] },
+  { name: 'con cavolo nero e noci', bases: ['pasta', 'farro', 'orzo'], minutes: 15, months: WINTER, ing: [g('Cavolo nero', 120), g('Noci', 10), g('Parmigiano', 10), OLIO, qb('Aglio'), SALE],
+    steps: ['Sbollenta il cavolo nero senza la costa per 5 minuti.', 'Frullalo con olio, aglio, noci, parmigiano e un po’ di acqua di cottura fino a ottenere un pesto.'] },
+  { name: 'con piselli e prosciutto cotto', bases: ['pasta', 'riso', 'gnocchi'], minutes: 15, ing: [g('Piselli', 100), g('Prosciutto cotto', 40), g('Olio extravergine', 5), qb('Cipolla'), SALE],
+    steps: ['Fai appassire la cipolla nell’olio, aggiungi i piselli e un mestolo d’acqua e cuoci 8 minuti.', 'Unisci il prosciutto a dadini e scalda un minuto.'] },
+  { name: 'con pomodorini e mozzarella', bases: ['pasta', 'farro', 'couscous'], minutes: 10, months: SUMMER, ing: [g('Pomodorini', 150), g('Mozzarella', 60), OLIO, qb('Basilico'), SALE],
+    steps: ['Taglia pomodorini e mozzarella a dadini e condiscili con olio, sale e basilico.', 'Lascia insaporire mentre cuoce la base: è ottima tiepida o fredda.'] },
+]
+
 function primi(): Recipe[] {
   const out: Recipe[] = []
-  for (const d of DRESSINGS)
+  for (const d of [...DRESSINGS, ...MORE_DRESSINGS])
     for (const b of BASES.filter((x) => d.bases.includes(x.key))) {
       const title = `${b.name} ${d.name}`
       out.push(
@@ -155,11 +192,11 @@ interface Method {
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 const METHODS: Method[] = [
-  { name: 'alla piastra con limone ed erbe', for: ['pollo', 'tacchino', 'maiale', 'salmone', 'orata', 'branzino', 'gamberi', 'tofu'], minutes: 15, ing: [OLIO, qb('Limone'), qb('Erbe aromatiche'), SALE],
+  { name: 'alla piastra con limone ed erbe', for: ['pollo', 'tacchino', 'maiale', 'salmone', 'orata', 'branzino', 'gamberi', 'tofu', 'spada', 'tonno', 'vitello', 'tempeh'], minutes: 15, ing: [OLIO, qb('Limone'), qb('Erbe aromatiche'), SALE],
     steps: (p) => [`Marina ${lower(p.name)} per 10 minuti con succo di limone, erbe tritate e metà dell’olio.`, `Cuoci su una piastra ben calda ${p.kind === 'pesce' ? '3–4 minuti per lato' : '4–5 minuti per lato'}.`, 'Sala a fine cottura e condisci con il resto dell’olio.'] },
   { name: 'al forno con patate e rosmarino', for: ['pollo', 'maiale', 'salmone', 'merluzzo', 'orata', 'branzino'], minutes: 40, ing: [g('Patate', 200), OLIO, qb('Rosmarino'), qb('Aglio'), SALE],
     steps: (p) => ['Accendi il forno a 200 °C. Taglia le patate a spicchi sottili e condiscile con metà dell’olio, rosmarino e sale.', 'Cuoci le patate per 15 minuti.', `Aggiungi ${lower(p.name)} con aglio e il resto dell’olio e cuoci altri ${p.kind === 'pesce' ? '12' : '20'} minuti.`] },
-  { name: 'al cartoccio con pomodorini', for: ['salmone', 'merluzzo', 'orata', 'branzino'], minutes: 25, ing: [g('Pomodorini', 100), g('Olive', 10), OLIO, qb('Prezzemolo'), SALE],
+  { name: 'al cartoccio con pomodorini', for: ['salmone', 'merluzzo', 'orata', 'branzino', 'spada', 'sgombro'], minutes: 25, ing: [g('Pomodorini', 100), g('Olive', 10), OLIO, qb('Prezzemolo'), SALE],
     steps: (p) => ['Accendi il forno a 190 °C.', `Su un foglio di carta forno metti ${lower(p.name)}, i pomodorini tagliati, le olive, olio, sale e prezzemolo.`, 'Chiudi il cartoccio e cuoci 15–18 minuti.'] },
   { name: 'alla pizzaiola', for: ['pollo', 'tacchino', 'manzo', 'merluzzo', 'tofu'], minutes: 20, ing: [g('Passata di pomodoro', 120), OLIO, qb('Origano'), qb('Aglio'), qb('Capperi'), SALE],
     steps: (p) => ['Scalda in padella olio e aglio, aggiungi la passata, l’origano e i capperi e cuoci 5 minuti.', `Adagia ${lower(p.name)} nel sugo, copri e cuoci ${p.kind === 'pesce' ? '8' : '10–12'} minuti girando a metà.`] },
@@ -169,10 +206,35 @@ const METHODS: Method[] = [
     steps: (p) => ['Fai appassire la cipolla tritata nell’olio, aggiungi il curry e tostalo 30 secondi.', `Aggiungi ${lower(p.name)} a pezzi e rosola 4 minuti.`, 'Versa il latte di cocco e cuoci a fuoco basso 10 minuti, finché la salsa si addensa.'] },
   { name: 'all’arancia', for: ['pollo', 'tacchino', 'salmone', 'maiale'], minutes: 20, months: [11, 12, 1, 2, 3, 4], ing: [pz('Arancia', 1), OLIO, qb('Zenzero'), SALE],
     steps: (p) => [`Rosola ${lower(p.name)} nell’olio ${p.kind === 'pesce' ? '3 minuti per lato' : '5 minuti per lato'}.`, 'Aggiungi il succo dell’arancia, un po’ di scorza e un pizzico di zenzero.', 'Lascia restringere il fondo per 3 minuti e servi con la salsa.'] },
-  { name: 'saltato con verdure e salsa di soia', for: ['pollo', 'manzo', 'gamberi', 'tofu'], minutes: 20, ing: [g('Peperoni', 80), g('Zucchine', 80), g('Carote', 50), g('Salsa di soia', 10, 'ml'), OLIO, qb('Zenzero')],
+  { name: 'saltato con verdure e salsa di soia', for: ['pollo', 'manzo', 'gamberi', 'tofu', 'seitan', 'tempeh'], minutes: 20, ing: [g('Peperoni', 80), g('Zucchine', 80), g('Carote', 50), g('Salsa di soia', 10, 'ml'), OLIO, qb('Zenzero')],
     steps: (p) => ['Taglia le verdure a listarelle sottili.', `Salta ${lower(p.name)} a pezzetti in padella molto calda con l’olio per 4 minuti e mettilo da parte.`, 'Nella stessa padella salta le verdure 5 minuti, rimetti la proteina, aggiungi soia e zenzero e mescola un minuto.'] },
   { name: 'in umido con piselli', for: ['pollo', 'tacchino', 'merluzzo', 'manzo'], minutes: 30, ing: [g('Piselli', 100), g('Passata di pomodoro', 80), g('Cipolla', 20), OLIO, SALE],
     steps: (p) => ['Fai appassire la cipolla nell’olio, aggiungi passata e piselli e cuoci 10 minuti.', `Aggiungi ${lower(p.name)} a pezzi, copri e cuoci a fuoco basso ${p.kind === 'pesce' ? '8' : '15'} minuti.`] },
+]
+
+
+// v1.5: more proteins and methods
+const MORE_PROTEINS: Protein[] = [
+  { key: 'spada', name: 'Pesce spada', ing: g('Pesce spada', 150), kind: 'pesce' },
+  { key: 'tonno', name: 'Tonno fresco', ing: g('Tonno fresco', 150), kind: 'pesce' },
+  { key: 'sgombro', name: 'Sgombro', ing: g('Sgombro', 150), kind: 'pesce' },
+  { key: 'vitello', name: 'Fesa di vitello', ing: g('Vitello (fesa)', 130), kind: 'carne' },
+  { key: 'seitan', name: 'Seitan', ing: g('Seitan', 120), kind: 'veg' },
+  { key: 'tempeh', name: 'Tempeh', ing: g('Tempeh', 120), kind: 'veg' },
+]
+const MORE_METHODS: Method[] = [
+  { name: 'in crosta di pistacchi', for: ['salmone', 'merluzzo', 'spada', 'tonno', 'pollo'], minutes: 20, ing: [g('Pistacchi', 15), OLIO, qb('Scorza di limone'), SALE],
+    steps: (p) => ['Accendi il forno a 200 °C e trita grossolanamente i pistacchi con la scorza di limone.', `Spennella ${lower(p.name)} con l’olio, salalo e premi sopra la granella.`, `Cuoci ${p.kind === 'pesce' ? '10–12' : '18'} minuti.`] },
+  { name: 'alla griglia con salmoriglio', for: ['spada', 'tonno', 'sgombro', 'pollo', 'vitello'], minutes: 15, months: SUMMER, ing: [OLIO, qb('Limone'), qb('Origano'), qb('Aglio'), SALE],
+    steps: (p) => ['Prepara il salmoriglio: sbatti olio, succo di limone, origano, aglio tritato e sale.', `Griglia ${lower(p.name)} su una piastra rovente ${p.kind === 'pesce' ? '2–3 minuti' : '4 minuti'} per lato.`, 'Servi irrorato con il salmoriglio.'] },
+  { name: 'alla mediterranea', for: ['spada', 'tonno', 'merluzzo', 'seitan', 'tempeh'], minutes: 20, ing: [g('Pomodorini', 120), g('Olive', 10), g('Capperi', 5), OLIO, qb('Origano'), SALE],
+    steps: (p) => ['Salta i pomodorini tagliati nell’olio per 4 minuti con olive e capperi.', `Aggiungi ${lower(p.name)} e cuoci coperto ${p.kind === 'pesce' ? '6–8' : '8'} minuti, girando a metà.`, 'Completa con origano.'] },
+  { name: 'al limone', for: ['pollo', 'tacchino', 'vitello', 'seitan'], minutes: 15, ing: [g('Farina 00', 10), OLIO, qb('Limone'), qb('Prezzemolo'), SALE],
+    steps: (p) => [`Infarina leggermente ${lower(p.name)} a fettine sottili.`, 'Rosola in padella con l’olio 2 minuti per lato.', 'Aggiungi il succo di mezzo limone e un cucchiaio d’acqua, lascia addensare un minuto e completa con prezzemolo.'] },
+  { name: 'agli agrumi e finocchi', for: ['sgombro', 'salmone', 'orata', 'branzino'], minutes: 25, months: WINTER, ing: [g('Finocchi', 150), pz('Arancia', 1), OLIO, SALE],
+    steps: (p) => ['Accendi il forno a 190 °C e affetta sottilmente il finocchio.', `Disponi in teglia il finocchio con metà dell’olio, sopra ${lower(p.name)} e qualche fetta d’arancia.`, 'Cuoci 15–18 minuti e completa con il succo dell’arancia rimasta e il resto dell’olio.'] },
+  { name: 'al sesamo con salsa di soia', for: ['tonno', 'salmone', 'pollo', 'tofu', 'tempeh'], minutes: 15, ing: [g('Semi di sesamo', 10), g('Salsa di soia', 10, 'ml'), OLIO, qb('Zenzero')],
+    steps: (p) => [`Spennella ${lower(p.name)} con un po’ di soia e passalo nei semi di sesamo.`, `Scottalo in padella con l’olio ${p.kind === 'pesce' ? '1–2 minuti per lato (il tonno resta rosato)' : '4 minuti per lato'}.`, 'Servi con il resto della soia mescolata allo zenzero.'] },
 ]
 
 const SIDE_FOR: Record<string, string[]> = {
@@ -183,8 +245,8 @@ const SIDE_FOR: Record<string, string[]> = {
 
 function secondi(): Recipe[] {
   const out: Recipe[] = []
-  for (const m of METHODS)
-    for (const p of PROTEINS.filter((x) => m.for.includes(x.key))) {
+  for (const m of [...METHODS, ...MORE_METHODS])
+    for (const p of [...PROTEINS, ...MORE_PROTEINS].filter((x) => m.for.includes(x.key))) {
       const title = `${p.name} ${m.name}`
       out.push(r(title, 'secondo', ['pranzo', 'cena'], m.minutes, [p.ing, ...m.ing], m.steps(p), { months: m.months, pairs: SIDE_FOR[p.kind], difficulty: m.minutes > 25 ? 2 : 1 }))
     }
@@ -213,10 +275,24 @@ const BOWL_TOPS: BowlTop[] = [
   { name: 'mozzarella, pomodorini e basilico', ing: [g('Mozzarella', 100), g('Pomodorini', 120), qb('Basilico')], prep: 'Taglia mozzarella e pomodorini a pezzi.' },
 ]
 
+
+const MORE_BOWL_BASES: BowlBase[] = [
+  { name: 'bulgur', ing: g('Bulgur', 70), cook: 'Cuoci il bulgur in acqua salata per 10 minuti, scolalo e sgranalo.' },
+  { name: 'riso venere', ing: g('Riso venere', 70), cook: 'Cuoci il riso venere in acqua salata per circa 18 minuti, scolalo e lascialo intiepidire.' },
+]
+const MORE_BOWL_TOPS: BowlTop[] = [
+  { name: 'tofu, edamame e carote', ing: [g('Tofu', 100), g('Edamame surgelati', 60), g('Carote', 60), qb('Semi di sesamo')], prep: 'Rosola il tofu a cubetti in padella 6 minuti; lessa gli edamame 4 minuti; grattugia le carote.' },
+  { name: 'tacchino, mais e peperoni', ing: [g('Fesa di tacchino', 120), g('Mais', 40), g('Peperoni', 100)], prep: 'Cuoci il tacchino alla piastra e taglialo a striscioline; taglia i peperoni a dadini.' },
+  { name: 'lenticchie, zucca e rucola', ing: [g('Lenticchie cotte', 120), g('Zucca', 120), g('Rucola', 30)], prep: 'Cuoci la zucca a dadini in forno a 200 °C per 20 minuti; sciacqua le lenticchie.' },
+  { name: 'bresaola, rucola e grana', ing: [g('Bresaola', 60), g('Rucola', 40), g('Grana', 15), g('Pomodorini', 80)], prep: 'Taglia la bresaola a striscioline, il grana a scaglie e i pomodorini a metà.' },
+  { name: 'salmone affumicato, avocado e ravanelli', ing: [g('Salmone affumicato', 60), g('Avocado', 50), g('Ravanelli', 50)], prep: 'Taglia il salmone a straccetti, l’avocado a dadini e i ravanelli a fettine sottili.' },
+  { name: 'hummus, cetrioli e pomodori', ing: [g('Hummus', 60), g('Cetrioli', 80), g('Pomodori', 100), g('Ceci cotti', 50)], prep: 'Taglia cetrioli e pomodori a dadini; metti l’hummus al centro della ciotola.' },
+]
+
 function bowls(): Recipe[] {
   const out: Recipe[] = []
-  for (const b of BOWL_BASES)
-    for (const t of BOWL_TOPS) {
+  for (const b of [...BOWL_BASES, ...MORE_BOWL_BASES])
+    for (const t of [...BOWL_TOPS, ...MORE_BOWL_TOPS]) {
       const title = `Bowl di ${b.name} con ${t.name}`
       out.push(r(title, 'insalata', ['pranzo', 'cena'], 20, [b.ing, ...t.ing, OLIO, qb('Limone'), SALE], [b.cook, t.prep, 'Componi la ciotola, condisci con olio, limone, sale e pepe e mescola al momento di mangiare.']))
     }
@@ -320,11 +396,164 @@ const HAND: Recipe[] = [
   r('Mousse di yogurt e cacao', 'dolce', ['spuntino'], 5, [g('Yogurt greco', 150), g('Cacao amaro', 8), g('Miele', 10)], ['Mescola lo yogurt con cacao e miele fino a renderlo liscio. Servilo freddo.']),
 ]
 
+
+// ---------------------------------------------------------------- v1.5: colazioni componibili
+
+const BREAKFAST_BASES: { name: string; ing: Ingredient[]; step: string; minutes: number }[] = [
+  { name: 'Yogurt greco', ing: [g('Yogurt greco 0%', 170)], step: 'Metti lo yogurt in una ciotola.', minutes: 3 },
+  { name: 'Skyr', ing: [g('Skyr', 150)], step: 'Metti lo skyr in una ciotola e mescolalo per renderlo cremoso.', minutes: 3 },
+  { name: 'Porridge', ing: [g('Fiocchi d’avena', 40), g('Latte', 200, 'ml')], step: 'Cuoci i fiocchi d’avena nel latte per 4–5 minuti mescolando, finché diventa cremoso.', minutes: 8 },
+  { name: 'Overnight oats', ing: [g('Fiocchi d’avena', 40), g('Yogurt bianco', 80), g('Latte', 80, 'ml')], step: 'La sera prima mescola avena, yogurt e latte in un barattolo e lascia in frigo tutta la notte.', minutes: 5 },
+  { name: 'Fette biscottate integrali', ing: [g('Fette biscottate integrali', 30), g('Ricotta light', 50)], step: 'Spalma la ricotta sulle fette biscottate.', minutes: 3 },
+]
+const BREAKFAST_TOPS: { name: string; ing: Ingredient[]; months?: number[] }[] = [
+  { name: 'frutti di bosco e mandorle', ing: [g('Frutti di bosco', 80), g('Mandorle', 10)] },
+  { name: 'banana e burro di arachidi', ing: [pz('Banana', 1), g('Burro di arachidi', 10)] },
+  { name: 'mela, cannella e noci', ing: [pz('Mela', 1), g('Noci', 10), qb('Cannella')], months: [9, 10, 11, 12, 1, 2, 3] },
+  { name: 'fragole e cioccolato fondente', ing: [g('Fragole', 100), g('Cioccolato fondente', 10)], months: [4, 5, 6] },
+  { name: 'kiwi e semi di chia', ing: [pz('Kiwi', 1), g('Semi di chia', 8)], months: WINTER },
+  { name: 'pesca e granola', ing: [pz('Pesca', 1), g('Granola', 20)], months: [6, 7, 8, 9] },
+  { name: 'miele e frutta secca', ing: [g('Miele', 10), g('Frutta secca mista', 15)] },
+]
+function colazioni(): Recipe[] {
+  const out: Recipe[] = []
+  for (const b of BREAKFAST_BASES)
+    for (const t of BREAKFAST_TOPS)
+      out.push(r(`${b.name} con ${t.name}`, 'colazione', ['colazione', 'spuntino'], b.minutes, [...b.ing, ...t.ing], [b.step, 'Completa con ' + t.ing.map((i) => lower(i.food)).join(', ').replace(/, ([^,]*)$/, ' e $1') + '.'], { months: t.months }))
+  out.push(
+    r('Uova strapazzate e pane tostato', 'colazione', ['colazione'], 8, [pz('Uova', 2), g('Pane integrale', 50), g('Olio extravergine', 5), SALE], ['Sbatti le uova con un pizzico di sale.', 'Cuocile in padella con l’olio a fuoco basso, mescolando, per 2–3 minuti.', 'Servi con il pane tostato.']),
+    r('Toast al salmone affumicato e formaggio spalmabile', 'colazione', ['colazione', 'pranzo'], 5, [g('Pane di segale', 60), g('Formaggio spalmabile light', 30), g('Salmone affumicato', 40), qb('Erba cipollina')], ['Tosta il pane, spalma il formaggio e completa con il salmone e l’erba cipollina.']),
+    r('Crêpe proteiche all’albume', 'colazione', ['colazione', 'spuntino'], 10, [g('Albume', 120), g('Fiocchi d’avena', 30), g('Marmellata senza zuccheri aggiunti', 15)], ['Frulla albume e avena.', 'Cuoci due crêpe sottili in padella antiaderente, 1–2 minuti per lato.', 'Farciscile con la marmellata.']),
+    r('Smoothie banana, avena e latte', 'colazione', ['colazione', 'spuntino'], 5, [pz('Banana', 1), g('Fiocchi d’avena', 20), g('Latte', 200, 'ml'), qb('Cannella')], ['Frulla tutto insieme per un minuto e bevi subito.']),
+    r('Smoothie proteico ai frutti di bosco', 'colazione', ['colazione', 'spuntino'], 5, [g('Frutti di bosco', 100), g('Proteine in polvere', 25), g('Bevanda di mandorla', 200, 'ml')], ['Frulla tutto insieme fino a ottenere una crema liscia.']),
+  )
+  return out
+}
+
+// ---------------------------------------------------------------- v1.5: piadine e toast
+
+const FILLINGS: { name: string; ing: Ingredient[] }[] = [
+  { name: 'bresaola, rucola e grana', ing: [g('Bresaola', 50), g('Rucola', 20), g('Grana', 15)] },
+  { name: 'prosciutto crudo, mozzarella e pomodoro', ing: [g('Prosciutto crudo', 40), g('Mozzarella light', 60), g('Pomodori', 60)] },
+  { name: 'tacchino, insalata e formaggio spalmabile', ing: [g('Fesa di tacchino affettata', 60), g('Lattuga', 30), g('Formaggio spalmabile light', 25)] },
+  { name: 'tonno, pomodori e insalata', ing: [g('Tonno al naturale', 70), g('Pomodori', 60), g('Lattuga', 30)] },
+  { name: 'pollo, avocado e lattuga', ing: [g('Petto di pollo', 90), g('Avocado', 40), g('Lattuga', 30)] },
+  { name: 'verdure grigliate e stracchino', ing: [g('Zucchine', 80), g('Melanzane', 80), g('Stracchino', 50)] },
+  { name: 'hummus, carote e spinacino', ing: [g('Hummus', 50), g('Carote', 50), g('Spinaci', 30)] },
+  { name: 'salmone affumicato e caprino', ing: [g('Salmone affumicato', 50), g('Caprino', 30), g('Rucola', 20)] },
+  { name: 'speck, scamorza e radicchio', ing: [g('Speck', 30), g('Scamorza', 40), g('Radicchio', 40)] },
+]
+function piadine(): Recipe[] {
+  const out: Recipe[] = []
+  for (const f of FILLINGS) {
+    const cooked = f.ing.some((i) => /pollo|zucchine|melanzane/i.test(i.food))
+    out.push(r(`Piadina integrale con ${f.name}`, 'piatto unico', ['pranzo', 'cena'], cooked ? 15 : 7, [pz('Piadina integrale', 1), ...f.ing],
+      [...(cooked ? ['Cuoci alla piastra ' + f.ing.filter((i) => /pollo|zucchine|melanzane/i.test(i.food)).map((i) => lower(i.food)).join(' e ') + ' a fette sottili.'] : []), 'Scalda la piadina in padella 1 minuto per lato.', 'Farciscila con ' + f.ing.map((i) => lower(i.food)).join(', ').replace(/, ([^,]*)$/, ' e $1') + ', chiudila a metà e scaldala ancora 30 secondi.']))
+    out.push(r(`Toast con ${f.name}`, 'spuntino', ['pranzo', 'spuntino'], cooked ? 15 : 6, [g('Pane in cassetta', 50), ...f.ing.map((i) => (i.qty ? { ...i, qty: Math.round(i.qty * 0.7) } : i))],
+      [...(cooked ? ['Cuoci alla piastra le parti da cuocere a fette sottili.'] : []), 'Farcisci il pane e tostalo in padella o nel tostapane 2–3 minuti per lato.']))
+  }
+  return out
+}
+
+// ---------------------------------------------------------------- v1.5: vellutate e zuppe
+
+const VELLUTATE: { veg: string; ing: Ingredient; extra: Ingredient[]; months?: number[] }[] = [
+  { veg: 'zucca', ing: g('Zucca', 300), extra: [g('Patate', 80), qb('Rosmarino')], months: AUTUMN },
+  { veg: 'carote e zenzero', ing: g('Carote', 250), extra: [g('Patate', 60), qb('Zenzero')] },
+  { veg: 'broccoli', ing: g('Broccoli', 250), extra: [g('Patate', 80)], months: WINTER },
+  { veg: 'zucchine e menta', ing: g('Zucchine', 300), extra: [g('Patate', 60), qb('Menta')], months: SUMMER },
+  { veg: 'cavolfiore', ing: g('Cavolfiore', 300), extra: [qb('Curcuma')], months: WINTER },
+  { veg: 'porri e patate', ing: g('Porri', 150), extra: [g('Patate', 180)], months: WINTER },
+  { veg: 'piselli', ing: g('Piselli', 200), extra: [g('Cipolla', 40), qb('Menta')] },
+  { veg: 'funghi', ing: g('Funghi champignon', 250), extra: [g('Patate', 80), qb('Prezzemolo')], months: AUTUMN },
+  { veg: 'lenticchie rosse', ing: g('Lenticchie rosse', 70), extra: [g('Carote', 80), g('Pomodori pelati', 100), qb('Cumino')] },
+]
+const ZUPPE: [string, Ingredient[], number[] | undefined][] = [
+  ['Zuppa di ceci e spinaci', [g('Ceci cotti', 150), g('Spinaci', 100), g('Passata di pomodoro', 60), qb('Rosmarino')], WINTER],
+  ['Pasta e fagioli', [g('Pasta', 50), g('Fagioli borlotti cotti', 130), g('Passata di pomodoro', 60), g('Sedano', 20), g('Carote', 30)], WINTER],
+  ['Zuppa di farro e legumi', [g('Farro perlato', 40), g('Lenticchie cotte', 80), g('Ceci cotti', 60), g('Carote', 40), g('Sedano', 20)], WINTER],
+  ['Minestrone con orzo', [g('Verdure miste per minestrone', 250), g('Orzo perlato', 40), g('Fagioli cannellini cotti', 60)], undefined],
+  ['Zuppa di lenticchie e zucca', [g('Lenticchie cotte', 150), g('Zucca', 150), qb('Rosmarino')], AUTUMN],
+  ['Ribollita leggera', [g('Cavolo nero', 120), g('Fagioli cannellini cotti', 120), g('Pane integrale', 40), g('Carote', 40), g('Pomodori pelati', 80)], WINTER],
+  ['Pasta e ceci', [g('Pasta', 50), g('Ceci cotti', 130), qb('Rosmarino'), qb('Aglio')], undefined],
+  ['Pasta e lenticchie', [g('Pasta', 50), g('Lenticchie cotte', 130), g('Carote', 30), g('Sedano', 20)], undefined],
+]
+function zuppe(): Recipe[] {
+  const out = VELLUTATE.map((v) =>
+    r(`Vellutata di ${v.veg}`, 'zuppa', ['pranzo', 'cena'], 30, [v.ing, ...v.extra, g('Brodo vegetale', 300, 'ml'), OLIO, g('Pane integrale', 40), SALE], [
+      'Taglia le verdure a pezzi piccoli.', `Cuocile nel brodo con ${v.extra.filter((x) => x.qty === null).map((x) => lower(x.food)).join(' e ') || 'un pizzico di sale'} per 20–25 minuti, finché sono morbide.`,
+      'Frulla con il frullatore a immersione fino a renderla liscia.', 'Servi con un filo d’olio e il pane tostato a cubetti.',
+    ], { months: v.months }),
+  )
+  for (const [title, ing, months] of ZUPPE)
+    out.push(r(title, 'zuppa', ['pranzo', 'cena'], 35, [...ing, g('Brodo vegetale', 300, 'ml'), OLIO, qb('Cipolla'), SALE], [
+      'Fai appassire la cipolla tritata nell’olio per 3 minuti.', 'Aggiungi le verdure e i legumi, copri con il brodo e cuoci 20 minuti.',
+      ing.some((i) => /pasta|orzo|farro/i.test(i.food)) ? 'Aggiungi il cereale e cuocilo nella zuppa per il tempo indicato sulla confezione, aggiungendo brodo se serve.' : 'Frulla un mestolo di zuppa e rimettilo in pentola per renderla più cremosa.',
+      'Servi con un filo d’olio a crudo.',
+    ], { months, difficulty: 1 }))
+  return out
+}
+
+// ---------------------------------------------------------------- v1.5: insalate e contorni
+
+const SALADS: [string, Ingredient[], number[] | undefined][] = [
+  ['Insalata di pollo, mela e noci', [g('Petto di pollo', 120), pz('Mela', 1), g('Noci', 10), g('Insalata mista', 80)], undefined],
+  ['Insalata greca', [g('Pomodori', 150), g('Cetrioli', 100), g('Feta', 50), g('Olive', 15), g('Cipolla', 20), qb('Origano')], SUMMER],
+  ['Caprese con rucola', [g('Mozzarella', 125), g('Pomodori', 150), g('Rucola', 20), qb('Basilico')], SUMMER],
+  ['Insalata di tonno, fagioli e cipolla', [g('Tonno al naturale', 80), g('Fagioli cannellini cotti', 120), g('Cipolla', 20), g('Insalata mista', 50)], undefined],
+  ['Insalata di farro, pomodorini e feta', [g('Farro perlato', 70), g('Pomodorini', 120), g('Feta', 40), g('Cetrioli', 60)], SUMMER],
+  ['Insalata di finocchi e arance', [g('Finocchi', 200), pz('Arancia', 1), g('Olive', 10)], WINTER],
+  ['Insalata di ceci, pomodori e cetrioli', [g('Ceci cotti', 150), g('Pomodori', 120), g('Cetrioli', 80), qb('Prezzemolo')], SUMMER],
+  ['Insalata di polpo e patate', [g('Polpo', 150), g('Patate', 150), qb('Prezzemolo'), qb('Limone')], SUMMER],
+  ['Insalata di salmone, spinacino e avocado', [g('Salmone', 100), g('Spinaci', 50), g('Avocado', 50), qb('Semi di sesamo')], undefined],
+  ['Insalata di lenticchie, carote e rucola', [g('Lenticchie cotte', 150), g('Carote', 80), g('Rucola', 30)], undefined],
+  ['Insalata di uova, fagiolini e patate', [pz('Uova', 2), g('Fagiolini', 120), g('Patate', 120)], SUMMER],
+  ['Insalata di bresaola, rucola e grana', [g('Bresaola', 70), g('Rucola', 50), g('Grana', 15), qb('Limone')], undefined],
+]
+const SIDES: [string, Ingredient[], string[], number[] | undefined][] = [
+  ['Verdure grigliate', [g('Zucchine', 100), g('Melanzane', 100), g('Peperoni', 100), OLIO, SALE], ['Taglia le verdure a fette sottili e grigliale su una piastra rovente 2–3 minuti per lato.', 'Condisci con olio e sale.'], SUMMER],
+  ['Spinaci aglio e olio', [g('Spinaci', 200), OLIO, qb('Aglio'), SALE], ['Salta gli spinaci in padella con olio e aglio per 3–4 minuti, finché appassiscono.'], undefined],
+  ['Zucchine trifolate', [g('Zucchine', 200), OLIO, qb('Aglio'), qb('Prezzemolo'), SALE], ['Taglia le zucchine a rondelle e cuocile in padella con olio e aglio per 8 minuti.', 'Completa con prezzemolo.'], SUMMER],
+  ['Broccoli al vapore con limone', [g('Broccoli', 200), OLIO, qb('Limone'), SALE], ['Cuoci le cimette al vapore per 7 minuti.', 'Condisci con olio, limone e sale.'], WINTER],
+  ['Finocchi gratinati', [g('Finocchi', 200), g('Parmigiano', 10), g('Pangrattato', 10), OLIO, SALE], ['Affetta i finocchi e sbollentali 5 minuti.', 'Mettili in teglia con olio, parmigiano e pangrattato e gratinali a 200 °C per 15 minuti.'], WINTER],
+  ['Carote al forno con cumino', [g('Carote', 200), OLIO, qb('Cumino'), SALE], ['Taglia le carote a bastoncini, condiscile con olio, cumino e sale.', 'Cuocile a 200 °C per 25 minuti.'], undefined],
+  ['Patate al forno al rosmarino', [g('Patate', 200), OLIO, qb('Rosmarino'), SALE], ['Taglia le patate a spicchi, condiscile con olio, rosmarino e sale.', 'Cuocile a 200 °C per 35 minuti girandole a metà.'], undefined],
+  ['Fagiolini all’olio e limone', [g('Fagiolini', 200), OLIO, qb('Limone'), SALE], ['Lessa i fagiolini in acqua salata per 8 minuti.', 'Condiscili con olio, limone e sale.'], SUMMER],
+  ['Cavolini di Bruxelles in padella', [g('Cavolini di Bruxelles', 200), OLIO, qb('Aglio'), SALE], ['Taglia i cavolini a metà e sbollentali 5 minuti.', 'Rosolali in padella con olio e aglio per 6 minuti.'], WINTER],
+  ['Insalata mista', [g('Insalata mista', 100), g('Carote', 50), g('Pomodori', 80), OLIO, qb('Aceto'), SALE], ['Lava e taglia le verdure e condiscile al momento.'], undefined],
+]
+function insalate(): Recipe[] {
+  const out = SALADS.map(([title, ing, months]) =>
+    r(title, 'insalata', ['pranzo', 'cena'], ing.some((i) => /farro|pollo|polpo|patate|uova|fagiolini|salmone/i.test(i.food)) ? 25 : 10, [...ing, OLIO, SALE], [
+      ing.some((i) => /farro|pollo|polpo|patate|uova|fagiolini|salmone/i.test(i.food)) ? 'Cuoci gli ingredienti che lo richiedono (cereali, carne o pesce, patate, uova) e lasciali intiepidire.' : 'Lava e asciuga le verdure.',
+      'Taglia tutto a pezzi della stessa misura e riunisci in una ciotola.', 'Condisci con olio, sale e pepe poco prima di mangiare.',
+    ], { months }),
+  )
+  for (const [title, ing, steps, months] of SIDES) out.push(r(title, 'contorno', ['pranzo', 'cena'], 15, ing, steps, { months }))
+  return out
+}
+
+// ---------------------------------------------------------------- v1.5: spuntini
+
+const SNACKS: [string, Ingredient[], string][] = [
+  ['Yogurt greco e mandorle', [g('Yogurt greco 0%', 150), g('Mandorle', 15)], 'Servi lo yogurt con le mandorle.'],
+  ['Gallette di riso con burro di arachidi e banana', [g('Gallette di riso', 20), g('Burro di arachidi', 15), pz('Banana', 0.5)], 'Spalma il burro di arachidi sulle gallette e completa con la banana a rondelle.'],
+  ['Crackers integrali e grana', [g('Crackers integrali', 25), g('Grana', 20)], 'Accompagna i crackers con il grana a scaglie.'],
+  ['Mela e noci', [pz('Mela', 1), g('Noci', 15)], 'Taglia la mela a spicchi e servila con le noci.'],
+  ['Hummus con carote e sedano', [g('Hummus', 60), g('Carote', 100), g('Sedano', 60)], 'Taglia carote e sedano a bastoncini e intingili nell’hummus.'],
+  ['Fiocchi di latte con frutti di bosco', [g('Fiocchi di latte', 150), g('Frutti di bosco', 80)], 'Mescola i fiocchi di latte con i frutti di bosco.'],
+  ['Pane integrale e bresaola', [g('Pane integrale', 40), g('Bresaola', 40)], 'Farcisci il pane con la bresaola.'],
+  ['Skyr, kiwi e cioccolato fondente', [g('Skyr', 150), pz('Kiwi', 1), g('Cioccolato fondente', 10)], 'Servi lo skyr con il kiwi a dadini e il cioccolato tritato.'],
+  ['Edamame al sale', [g('Edamame surgelati', 120), qb('Sale grosso')], 'Lessa gli edamame per 5 minuti e servili con un pizzico di sale grosso.'],
+  ['Barretta e frutta', [pz('Barretta proteica', 1), pz('Mandarini', 2)], 'Uno spuntino da borsa: barretta e frutta.'],
+]
+const snacks = () => SNACKS.map(([title, ing, step]) => r(title, 'spuntino', ['spuntino'], 3, ing, [step]))
+
 let cache: Recipe[] | null = null
 export function builtinRecipes(): Recipe[] {
   if (!cache) {
     const seen = new Set<string>()
-    cache = [...HAND, ...uova(), ...secondi(), ...primi(), ...bowls()].filter((x) => (seen.has(x.id) ? false : (seen.add(x.id), true)))
+    cache = [...HAND, ...colazioni(), ...uova(), ...secondi(), ...primi(), ...bowls(), ...piadine(), ...zuppe(), ...insalate(), ...snacks()].filter((x) => (seen.has(x.id) ? false : (seen.add(x.id), true)))
   }
   return cache
 }
