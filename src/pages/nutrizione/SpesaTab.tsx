@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { addManualItem, clearChecked, refreshShopping, removeItem, setFoodAisle, thisMonday, todayKey, toggleItem, useShopping, useWeekMenu } from '../../nutrition/data'
+import { addManualItem, clearChecked, generateAndSaveWeek, refreshShopping, removeItem, setFoodAisle, thisMonday, toggleItem, useActivePlan, useShopping, useWeekMenu } from '../../nutrition/data'
+import type { ShopRange } from '../../nutrition/types'
 import { AISLES } from '../../nutrition/catalog'
 import { formatQty } from '../../nutrition/shopping'
 import { addDays } from '../../nutrition/variety'
@@ -14,10 +15,21 @@ export default function SpesaTab() {
   const [edit, setEdit] = useState(false)
   const isCurrent = week === thisMonday()
 
-  // first visit: create the list from the menu (from today if this week)
+  // every visit: rebuild from the menu, dropping meals already eaten (date and time)
   useEffect(() => {
-    if (list === null) void refreshShopping(week, { fromDate: isCurrent ? todayKey() : undefined })
-  }, [list, menu, week, isCurrent])
+    void refreshShopping(week)
+    const onVis = () => document.visibilityState === 'visible' && void refreshShopping(week)
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [week])
+  const plan = useActivePlan()
+  const nextMenu = useWeekMenu(addDays(week, 7))
+  const range = list?.range === 'oggi' && !isCurrent ? 'settimana' : list?.range ?? 'settimana'
+  const pickRange = async (r: ShopRange) => {
+    // two weeks: make sure next week's menu exists
+    if (r === '2settimane' && plan && nextMenu === null) await generateAndSaveWeek(addDays(week, 7))
+    await refreshShopping(week, { range: r })
+  }
 
   const items = list?.items ?? []
   const done = items.filter((i) => i.checked).length
@@ -28,7 +40,7 @@ export default function SpesaTab() {
       <div className="flex items-center justify-between">
         <button className="px-3 py-2 text-xl text-muted" onClick={() => setWeek(addDays(week, -7))} aria-label="Settimana precedente">‹</button>
         <div className="text-center">
-          <div className="font-semibold">Spesa · {isCurrent ? 'questa settimana' : fmtDate(week + 'T12:00')}</div>
+          <div className="font-semibold">Spesa · {range === 'oggi' ? 'oggi' : range === '2settimane' ? `2 settimane dal ${fmtDate(week + 'T12:00')}` : isCurrent ? 'questa settimana' : fmtDate(week + 'T12:00')}</div>
           <div className="text-xs text-muted num">{items.length ? `${done} di ${items.length} presi` : 'lista vuota'}</div>
         </div>
         <button className="px-3 py-2 text-xl text-muted" onClick={() => setWeek(addDays(week, 7))} aria-label="Settimana successiva">›</button>
@@ -43,11 +55,13 @@ export default function SpesaTab() {
       <Card>
         <div className="mb-2 text-sm text-muted">Quantità calcolate dal menu e dai cibi aggiunti ai pasti</div>
         <div className="flex flex-wrap gap-2">
-          {isCurrent && (
-            <Chip active={!!list?.fromDate} color={NHEX} onClick={() => refreshShopping(week, { fromDate: todayKey() })}>Da oggi</Chip>
-          )}
-          <Chip active={!list?.fromDate} color={NHEX} onClick={() => refreshShopping(week, { fromDate: '' })}>Tutta la settimana</Chip>
+          {isCurrent && <Chip active={range === 'oggi'} color={NHEX} onClick={() => pickRange('oggi')}>Solo oggi</Chip>}
+          <Chip active={range === 'settimana'} color={NHEX} onClick={() => pickRange('settimana')}>Settimana</Chip>
+          <Chip active={range === '2settimane'} color={NHEX} onClick={() => pickRange('2settimane')}>2 settimane</Chip>
         </div>
+        <p className="mt-2 text-xs text-muted">
+          {range === 'oggi' ? 'Solo i pasti di oggi che devono ancora arrivare.' : range === '2settimane' ? `I pasti che restano fino a ${fmtDate(addDays(week, 13) + 'T12:00', { weekday: 'long', day: 'numeric', month: 'long' })}.` : 'I pasti che restano della settimana.'} I pasti già passati, contando anche l’ora, non entrano in lista.
+        </p>
         {!menu && <p className="mt-2 text-xs text-muted">Nessun menu per questa settimana: entrano in lista i cibi che aggiungi ai pasti e le voci a mano.</p>}
         <form
           className="mt-3 flex gap-2"

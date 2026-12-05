@@ -1,3 +1,4 @@
+import { useBackClose } from '../lib/back'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
@@ -41,6 +42,7 @@ function finishText(p: Planned | undefined, t: Task, today: string) {
 // ---------- bottom sheet ----------
 
 function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  useBackClose(true, onClose)
   return (
     <div className="fixed inset-0 z-40 flex items-end bg-ink/40" onClick={onClose}>
       <div className="mx-auto max-h-[88vh] w-full max-w-xl overflow-auto rounded-t-[28px] bg-white p-5 pb-10" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 28px)' }}>

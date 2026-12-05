@@ -9,7 +9,7 @@ import { SAMPLE_PLAN_TEXT } from './sample'
 import { buildShopping, itemKey, mergeShopping, sortShopping, type ExtraLine } from './shopping'
 import { builtinRecipes } from '../recipes/catalog'
 import { addDays, generateWeek, mondayOf } from './variety'
-import type { MenuSlot, Plan, PlanDay, ShopItem, WeekMenu } from './types'
+import { isPastMeal, type MenuSlot, type Plan, type PlanDay, type ShopItem, type ShopRange, type WeekMenu } from './types'
 
 export const todayKey = () => dateKey()
 export const thisMonday = () => mondayOf(dateKey())
@@ -147,8 +147,8 @@ async function aisleOverrides() {
 }
 
 /** Foods and recipes added by hand to the meals of a week, as shopping lines. */
-async function mealExtras(weekId: string): Promise<ExtraLine[]> {
-  const days = Array.from({ length: 7 }, (_, i) => addDays(weekId, i))
+async function mealExtras(weekId: string, nDays = 7): Promise<ExtraLine[]> {
+  const days = Array.from({ length: nDays }, (_, i) => addDays(weekId, i))
   const logs = (await db.mealLogs.where('date').anyOf(days).toArray()).filter((l) => !l.deletedAt)
   if (!logs.length) return []
   const mine = (await db.myRecipes.toArray()).filter((r) => !r.deletedAt)
@@ -156,25 +156,52 @@ async function mealExtras(weekId: string): Promise<ExtraLine[]> {
   const out: ExtraLine[] = []
   for (const l of logs)
     for (const e of l.items) {
-      if (e.kind === 'food') out.push({ date: l.date, food: e.name, qty: e.qty, unit: e.unit })
+      if (e.kind === 'food') out.push({ date: l.date, meal: l.meal, food: e.name, qty: e.qty, unit: e.unit })
       else {
         const r = recipes.get(e.ref)
-        for (const i of r?.ingredients ?? []) out.push({ date: l.date, food: i.food, qty: i.qty == null ? null : Math.round(i.qty * e.qty * 10) / 10, unit: i.unit })
+        for (const i of r?.ingredients ?? []) out.push({ date: l.date, meal: l.meal, food: i.food, qty: i.qty == null ? null : Math.round(i.qty * e.qty * 10) / 10, unit: i.unit })
       }
     }
   return out
 }
 
-export async function refreshShopping(weekId: string, opts: { fromDate?: string; onlyIfExists?: boolean } = {}) {
+export async function refreshShopping(weekId: string, opts: { range?: ShopRange; onlyIfExists?: boolean; chained?: boolean } = {}) {
   const existing = await db.shoppingLists.get(weekId)
-  if (opts.onlyIfExists && (!existing || existing.deletedAt)) return
-  const menu = await db.weekMenus.get(weekId)
-  const plan = menu ? await db.plans.get(menu.planId) : null
-  const fromDate = opts.fromDate ?? existing?.fromDate
-  const extra = await mealExtras(weekId)
-  const fresh = (menu && plan) || extra.length ? buildShopping(menu && plan ? menu.slots : [], plan ?? null, { fromDate, aisleOverride: await aisleOverrides(), extra }) : []
+  if (opts.onlyIfExists && (!existing || existing.deletedAt)) {
+    if (!opts.chained) await refreshPrevTwoWeeks(weekId)
+    return
+  }
+  const now = new Date()
+  const today = todayKey()
+  const nowMin = now.getHours() * 60 + now.getMinutes()
+  const isCurrent = weekId === mondayOf(today)
+  let range: ShopRange = opts.range ?? existing?.range ?? 'settimana'
+  if (range === 'oggi' && !isCurrent) range = 'settimana'
+  const weeks = range === '2settimane' ? [weekId, addDays(weekId, 7)] : [weekId]
+  const include = (date: string, meal: string) => !isPastMeal(date, meal, today, nowMin) && (range !== 'oggi' || date === today)
+  const slots: MenuSlot[] = []
+  let plan: Plan | null = null
+  for (const w of weeks) {
+    const menu = await db.weekMenus.get(w)
+    if (!menu || menu.deletedAt) continue
+    const p = (await db.plans.get(menu.planId)) ?? null
+    if (!p) continue
+    // both weeks normally use the same plan; slots of another plan are resolved with theirs
+    if (!plan) plan = p
+    if (p.id === plan.id) slots.push(...menu.slots)
+  }
+  const extra = await mealExtras(weekId, weeks.length * 7)
+  const fresh = slots.length || extra.length ? buildShopping(slots, plan, { include, aisleOverride: await aisleOverrides(), extra }) : []
   const items = mergeShopping(existing && !existing.deletedAt ? existing.items : [], fresh)
-  await db.shoppingLists.put({ id: weekId, items, fromDate, generatedAt: Date.now(), updatedAt: Date.now(), deletedAt: null })
+  await db.shoppingLists.put({ id: weekId, items, range, generatedAt: Date.now(), updatedAt: Date.now(), deletedAt: null })
+  if (opts.onlyIfExists && !opts.chained) await refreshPrevTwoWeeks(weekId)
+}
+
+/** A change in a week also changes last week's list when that one covers two weeks. */
+async function refreshPrevTwoWeeks(weekId: string) {
+  const prev = addDays(weekId, -7)
+  const l = await db.shoppingLists.get(prev)
+  if (l && !l.deletedAt && l.range === '2settimane') await refreshShopping(prev, { onlyIfExists: true, chained: true })
 }
 
 async function patchList(weekId: string, fn: (items: ShopItem[]) => ShopItem[]) {

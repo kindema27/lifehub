@@ -70,9 +70,10 @@ export function lineMacros(food: string, qty: number | null, unit: string, idx?:
 }
 
 /** Search for the picker: names that start with the query first, then words, then aliases. */
-export function searchFoods(q: string, foods: Food[], limit = 60): Food[] {
+/** `boost` (0–2) lifts foods that suit the meal: among equal matches they come first. */
+export function searchFoods(q: string, foods: Food[], limit = 60, boost?: (f: Food) => number): Food[] {
   const n = norm(q)
-  if (!n) return foods.slice(0, limit)
+  if (!n) return boost ? foods.map((f, i) => [boost(f), i, f] as const).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, limit).map((x) => x[2]) : foods.slice(0, limit)
   const scored: [number, Food][] = []
   for (const f of foods) {
     const name = norm(f.name)
@@ -84,7 +85,7 @@ export function searchFoods(q: string, foods: Food[], limit = 60): Food[] {
     else if (al.some((a) => a.startsWith(n))) s = 50
     else if (name.includes(n)) s = 40
     else if (al.some((a) => a.includes(n))) s = 30
-    if (s) scored.push([s - name.length / 100, f])
+    if (s) scored.push([s + (boost ? boost(f) * 8 : 0) - name.length / 100, f])
   }
   return scored.sort((a, b) => b[0] - a[0]).slice(0, limit).map((x) => x[1])
 }

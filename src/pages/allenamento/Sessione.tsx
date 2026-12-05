@@ -1,3 +1,4 @@
+import { useBackClose } from '../../lib/back'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -179,6 +180,7 @@ function ExerciseCard({ s, exerciseId, ex, tpl, standard, increment, history }: 
 function ExercisePicker({ s, onClose }: { s: WorkoutSession; onClose: () => void }) {
   const exercises = useExercises()
   const [q, setQ] = useState('')
+  useBackClose(true, onClose)
   const inSession = new Set(exerciseOrder(s))
   const list = exercises.filter((e) => !q.trim() || `${e.name} ${e.muscle}`.toLowerCase().includes(q.trim().toLowerCase()))
   const groups = [...new Set(list.map((e) => e.muscle))]
@@ -286,6 +288,7 @@ function NowBar({ s, name, onAdd, onFinish }: { s: WorkoutSession; name: (id: st
 function FinishSheet({ s, tpl, onCancel, onDone }: { s: WorkoutSession; tpl?: WorkoutTemplate; onCancel: () => void; onDone: () => void }) {
   const templates = useTemplates()
   const gym = useSetting('gym')
+  useBackClose(true, onCancel)
   const [name, setName] = useState(() => nextTemplateName(templates.map((t) => t.name)))
   const [busy, setBusy] = useState(false)
   const now = useNow(true)

@@ -1,10 +1,11 @@
 // Food picker: add simple foods or recipes to a meal, with any quantity, and see calories and macros.
+import { useBackClose } from '../../lib/back'
 import { useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { addEntry, removeEntry, saveMyFood, updateEntry, useFoodCtx, useMealLogs, useRecentEntries } from '../../food/data'
 import { FOOD_CATS, type Food, type FoodCat } from '../../food/foods'
 import { addM, fmtKcal, gramsOf, macrosOf, r1, scaleM, searchFoods, type Macros, ZERO } from '../../food/logic'
-import { dayMacros, defaultQty, entryMacros, recipeMacros, type Ctx } from '../../food/meals'
+import { dayMacros, defaultQty, entryMacros, mealFit, recipeMacros, recipeMealKind, type Ctx } from '../../food/meals'
 import type { FoodEntry } from '../../food/types'
 import { mealLabel, type Meal, type MenuSlot, type Plan } from '../../nutrition/types'
 import { buzz } from '../../lib/sound'
@@ -152,17 +153,22 @@ export function FoodPicker({ date, meal, onClose }: { date: string; meal: Meal; 
   const [pick, setPick] = useState<Pick | null>(null)
   const [creating, setCreating] = useState(false)
   const [flash, setFlash] = useState('')
+  useBackClose(true, () => (creating ? setCreating(false) : pick ? setPick(null) : onClose()))
   const total = (log?.items ?? []).reduce((a, e) => addM(a, entryMacros(e, ctx)), ZERO)
 
+  // foods that suit this meal come first (yogurt and oats at breakfast, chicken and pasta at lunch)
+  const fit = useMemo(() => new Map(ctx.foods.map((f) => [f.id, mealFit(f, meal)])), [ctx.foods, meal])
   const foods = useMemo(() => {
     const list = cat ? ctx.foods.filter((f) => f.cat === cat) : ctx.foods.filter((f) => f.cat !== 'Erbe e spezie')
-    return searchFoods(q, list, q ? 60 : 400)
-  }, [q, cat, ctx.foods])
+    return searchFoods(q, list, q ? 60 : 400, (f) => fit.get(f.id) ?? 0)
+  }, [q, cat, ctx.foods, fit])
+  const suggested = !q && !cat ? foods.filter((f) => (fit.get(f.id) ?? 0) >= 2).length : 0
   const recipes = useMemo(() => {
-    const all = [...ctx.recipeById.values()]
+    const kind = recipeMealKind(meal)
+    const all = [...ctx.recipeById.values()].map((r, i) => [r.meals.includes(kind as never) ? 0 : 1, i, r] as const).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2])
     const n = q.trim().toLowerCase()
-    return (n ? all.filter((r) => r.title.toLowerCase().includes(n)) : all).slice(0, 60)
-  }, [q, ctx.recipeById])
+    return (n ? all.filter((r) => r.title.toLowerCase().includes(n)) : all).slice(0, 80)
+  }, [q, ctx.recipeById, meal])
 
   const added = (name: string) => { buzz(10); setFlash(`${name} aggiunto`); setPick(null); setTimeout(() => setFlash(''), 1600) }
 
@@ -208,8 +214,13 @@ export function FoodPicker({ date, meal, onClose }: { date: string; meal: Meal; 
         )}
         {tab === 'cibi' ? (
           <ul className="surface divide-y divide-line overflow-hidden">
-            {foods.map((f) => (
+            {foods.map((f, i) => (
               <li key={f.id}>
+                {suggested > 0 && (i === 0 || i === suggested) && (
+                  <div className="bg-field/60 px-4 pb-1.5 pt-2.5 text-xs font-semibold" style={{ color: i === 0 ? C : 'var(--color-muted)' }}>
+                    {i === 0 ? `Consigliati per ${mealLabel(meal).toLowerCase()}` : 'Tutti gli alimenti'}
+                  </div>
+                )}
                 <button onClick={() => setPick({ kind: 'food', food: f })} className="flex w-full items-center gap-3 px-4 py-2.5 text-left active:bg-field">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-medium">{f.name}{f.mine && <span className="ml-1.5 text-[11px] font-semibold" style={{ color: C }}>tuo</span>}</span>
@@ -276,6 +287,7 @@ export function FoodPicker({ date, meal, onClose }: { date: string; meal: Meal; 
 function EditEntry({ e, date, meal, ctx, onClose }: { e: FoodEntry; date: string; meal: Meal; ctx: Ctx; onClose: () => void }) {
   const f = e.kind === 'food' ? ctx.foodById.get(e.ref) ?? null : null
   const r = e.kind === 'recipe' ? ctx.recipeById.get(e.ref) : undefined
+  useBackClose(true, onClose)
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end bg-ink/40" onClick={onClose}>
       <div className="mx-auto w-full max-w-xl rounded-t-[28px] bg-white p-5" onClick={(ev) => ev.stopPropagation()} style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 20px)' }}>

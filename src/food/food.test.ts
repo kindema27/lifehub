@@ -67,3 +67,23 @@ describe('v1.5 meals', () => {
     expect(builtinRecipes().length).toBeGreaterThan(450)
   })
 })
+
+describe('v1.6 shopping range', () => {
+  it('meals already eaten (date and time) are left out', async () => {
+    const { isPastMeal } = await import('../nutrition/types')
+    const { buildShopping } = await import('../nutrition/shopping')
+    const today = '2026-12-05'
+    const at1635 = 16 * 60 + 35
+    expect(isPastMeal('2026-12-04', 'cena', today, at1635)).toBe(true)
+    expect(isPastMeal(today, 'pranzo', today, at1635)).toBe(true)
+    expect(isPastMeal(today, 'merenda', today, at1635)).toBe(false)
+    expect(isPastMeal('2026-12-06', 'colazione', today, at1635)).toBe(false)
+    const include = (d: string, m: string) => !isPastMeal(d, m, today, at1635) && d === today
+    const items = buildShopping([], null, { include, extra: [
+      { date: today, meal: 'pranzo', food: 'Riso', qty: 80, unit: 'g' },
+      { date: today, meal: 'cena', food: 'Salmone', qty: 150, unit: 'g' },
+      { date: '2026-12-06', meal: 'pranzo', food: 'Pasta', qty: 80, unit: 'g' },
+    ] })
+    expect(items.map((i) => i.name)).toEqual(['Salmone'])
+  })
+})

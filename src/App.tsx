@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { SCENES, areaOfPath } from './art/scenes'
 import { App as CapApp } from '@capacitor/app'
+import { closeTopOverlay } from './lib/back'
 import { AREAS, Icon, type IconName } from './areas'
 import { SECTIONS, isShown, navSections, sectionOfPath } from './sections'
 import { setSetting, useSetting } from './settings'
@@ -140,7 +141,13 @@ export default function App() {
         void drainQuickActions().catch(() => undefined).then(() => refreshWaterReminders())
         void syncHealthIfConnected().catch(() => undefined)
       })
-      const back = CapApp.addListener('backButton', ({ canGoBack }) => (canGoBack ? window.history.back() : CapApp.exitApp()))
+      const back = CapApp.addListener('backButton', ({ canGoBack }) => {
+        if (closeTopOverlay()) return // a sheet or picker is open: close it
+        const home = !window.location.hash || window.location.hash === '#/' || window.location.hash === '#'
+        if (canGoBack && !home) window.history.back()
+        else if (!home) window.location.hash = '#/'
+        else void CapApp.minimizeApp()
+      })
       return () => {
         stopWidget()
         void url.then((s) => s.remove())

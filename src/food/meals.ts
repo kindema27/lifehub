@@ -64,3 +64,31 @@ export function defaultQty(f: Food): { qty: number; unit: string } {
   if (/salumi/.test(f.cat) && f.kcal > 140) return { qty: 50, unit: 'g' }
   return { qty: portion[f.cat] ?? 100, unit: 'g' }
 }
+
+// ------------------------------------------------------------ what suits each meal
+
+const PICKS: Record<'colazione' | 'spuntino' | 'pasto', string[]> = {
+  colazione: ['latte', 'bevanda di', 'yogurt', 'skyr', 'kefir', 'fiocchi d', 'muesli', 'granola', 'cornflakes', 'fette biscottate', 'pane integrale', 'pane di segale', 'pane in cassetta', 'gallette', 'marmellata', 'miele', 'burro di arachidi', 'crema spalmabile', 'ricotta', 'uova', 'albume', 'frutti di bosco', 'banana', 'mela', 'kiwi', 'fragole', 'mirtilli', 'caffe', 'te', 'succo d', 'cornetto', 'biscotti', 'torta da forno', 'proteine in polvere', 'semi di chia', 'cacao amaro', 'avocado', 'prosciutto cotto', 'sciroppo d'],
+  spuntino: ['yogurt', 'skyr', 'kefir', 'fiocchi di latte', 'mandorle', 'noci', 'nocciole', 'anacardi', 'pistacchi', 'frutta secca', 'crackers', 'gallette', 'grissini', 'barretta', 'cioccolato fondente', 'hummus', 'grana', 'parmigiano', 'bresaola', 'mela', 'banana', 'pera', 'kiwi', 'arancia', 'mandarini', 'frutti di bosco', 'fragole', 'uva', 'carote', 'edamame', 'proteine in polvere', 'te', 'caffe', 'biscotti secchi', 'pane integrale'],
+  pasto: ['petto di pollo', 'fesa di tacchino', 'manzo magro', 'hamburger di manzo', 'bresaola', 'salmone', 'merluzzo', 'tonno', 'orata', 'branzino', 'gamberi', 'uova', 'mozzarella', 'ricotta', 'pasta', 'riso', 'farro', 'quinoa', 'cous cous', 'gnocchi', 'patate', 'pane integrale', 'piadina', 'lenticchie', 'ceci', 'fagioli', 'piselli', 'tofu', 'insalata mista', 'rucola', 'pomodori', 'zucchine', 'melanzane', 'peperoni', 'broccoli', 'spinaci', 'fagiolini', 'carote', 'finocchi', 'verdure miste', 'olio extravergine', 'parmigiano', 'grana'],
+}
+const CATS: Record<'colazione' | 'spuntino' | 'pasto', Food['cat'][]> = {
+  colazione: ['Uova e latte', 'Pane e cereali', 'Frutta'],
+  spuntino: ['Frutta', 'Frutta secca e semi', 'Uova e latte'],
+  pasto: ['Carne e salumi', 'Pesce', 'Pasta e riso', 'Legumi e proteine vegetali', 'Verdura', 'Formaggi'],
+}
+const kindOf = (meal: string) => (meal === 'colazione' ? 'colazione' : meal === 'spuntino' || meal === 'merenda' ? 'spuntino' : 'pasto')
+const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ')
+
+/** How well a food suits a meal: ≥2 typical (higher = more typical), 1 right category, 0 other. */
+export function mealFit(f: Food, meal: string): number {
+  const k = kindOf(meal)
+  const n = plain(f.name)
+  if (n.startsWith('latte di cocco')) return 0
+  const i = PICKS[k].findIndex((p) => { const q = plain(p); return n === q || n.startsWith(q + ' ') })
+  if (i >= 0) return 2 + 0.9 * (1 - i / PICKS[k].length) // typical: in the order above
+  return CATS[k].includes(f.cat) ? 1 : 0
+}
+
+/** Recipe meal kinds for a meal of the day (merenda = spuntino). */
+export const recipeMealKind = (meal: string) => (meal === 'merenda' ? 'spuntino' : meal)

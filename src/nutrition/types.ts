@@ -12,6 +12,19 @@ export const MEALS: { key: Meal; label: string }[] = [
 
 export const mealLabel = (m: Meal) => MEALS.find((x) => x.key === m)?.label ?? m
 
+/** When a meal is over (minutes from midnight): after this it no longer counts for the shopping list. */
+export const MEAL_END: Record<Meal, number> = { colazione: 10 * 60, spuntino: 11 * 60 + 30, pranzo: 14 * 60 + 30, merenda: 17 * 60 + 30, cena: 21 * 60 + 30 }
+
+/** Meal already eaten (date in the past, or today and its time is over). `today` is YYYY-MM-DD. */
+export function isPastMeal(date: string, meal: string, today: string, nowMin: number): boolean {
+  if (date < today) return true
+  if (date > today) return false
+  return nowMin >= (MEAL_END[meal as Meal] ?? 24 * 60)
+}
+
+/** Which meals the shopping list covers: today only, the rest of the week, or the rest of the week plus the next. */
+export type ShopRange = 'oggi' | 'settimana' | '2settimane'
+
 /** One food with its quantity, e.g. 80 g pasta. qty null = q.b. */
 export interface Choice {
   food: string
@@ -83,7 +96,8 @@ export interface ShopItem {
 /** id = Monday of the week */
 export interface ShoppingList extends Base {
   items: ShopItem[]
-  fromDate?: string
+  fromDate?: string // legacy (v≤1.5)
+  range?: ShopRange
   generatedAt?: number
 }
 

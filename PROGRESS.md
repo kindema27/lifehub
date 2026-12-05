@@ -165,8 +165,15 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Fix: le dimensioni del testo di pulsanti e campi ora rispettano lo stile (la regola `font: inherit` è in `@layer base`)
 - Test: 88/88
 
+## v1.6 — spesa a tempo, consigli per pasto, tasto indietro (richiesta del 5/12)
+- [x] Spesa: i pasti già passati non entrano più in lista, contando anche l'ora (`isPastMeal`, `MEAL_END` in `nutrition/types.ts`: colazione finita alle 10, spuntino 11:30, pranzo 14:30, merenda 17:30, cena 21:30). La lista si ricalcola ogni volta che apri Spesa o torni nell'app; le voci spuntate e quelle a mano restano
+- [x] Spesa: "Solo oggi" (al posto di "Da oggi"), "Settimana", "2 settimane" (settimana in corso + la successiva; se il menu della prossima settimana manca viene creato). Campo `range` in `shoppingLists`
+- [x] Ricerca nel selettore di cibo: prima i cibi tipici del pasto ("Consigliati per colazione": latte, yogurt, avena, fette biscottate, frutta… / pranzo e cena: carne, pesce, pasta, riso, legumi, verdure / spuntino e merenda: yogurt, frutta, frutta secca, crackers…), anche quando cerchi; nelle Ricette prima quelle adatte al pasto (`mealFit` in `food/meals.ts`)
+- [x] Tasto/gesto indietro di Android: chiude prima il foglio o il selettore aperto (`lib/back.ts`), poi torna alla schermata precedente; dalla home manda l'app in background. Esc fa lo stesso sul web
+- Test: 89/89
+
 ## Punto di ripresa
-Ultimo passo completato: v1.5.0 (selettore di cibo con quantità, calorie e macro, 498 ricette con valori), 88/88 test verdi. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
+Ultimo passo completato: v1.6.0 (spesa senza pasti passati, Solo oggi / Settimana / 2 settimane, consigli per pasto, tasto indietro), 89/89 test verdi. Da provare sul telefono anche il gesto indietro. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5

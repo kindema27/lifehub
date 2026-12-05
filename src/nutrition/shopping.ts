@@ -23,18 +23,19 @@ export function itemKey(food: string, unit: string) {
 }
 
 /** A food added by hand to a meal (recipes already expanded to ingredients). */
-export interface ExtraLine { date: string; food: string; qty: number | null; unit: string }
+export interface ExtraLine { date: string; meal?: string; food: string; qty: number | null; unit: string }
 
 export function buildShopping(
   slots: MenuSlot[],
   plan: Plan | null,
-  opts: { fromDate?: string; aisleOverride?: (food: string) => string | undefined; extra?: ExtraLine[] } = {},
+  opts: { fromDate?: string; include?: (date: string, meal: string) => boolean; aisleOverride?: (food: string) => string | undefined; extra?: ExtraLine[] } = {},
 ): ShopItem[] {
   const options = new Map<string, PlanOption>()
   plan?.days.forEach((d) => d.slots.forEach((s) => s.options.forEach((o) => options.set(o.id, o))))
   const lines: { food: string; qty: number | null; unit: string }[] = []
   for (const s of plan ? slots : []) {
     if (opts.fromDate && s.date < opts.fromDate) continue
+    if (opts.include && !opts.include(s.date, s.meal)) continue
     const o = s.optionId ? options.get(s.optionId) : undefined
     if (!o) continue
     for (const it of o.items) {
@@ -42,7 +43,7 @@ export function buildShopping(
       if (c?.food) lines.push(c)
     }
   }
-  for (const l of opts.extra ?? []) if (!opts.fromDate || l.date >= opts.fromDate) lines.push(l)
+  for (const l of opts.extra ?? []) if ((!opts.fromDate || l.date >= opts.fromDate) && (!opts.include || opts.include(l.date, l.meal ?? ''))) lines.push(l)
   const agg = new Map<string, ShopItem>()
   {
     for (const c of lines) {

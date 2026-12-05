@@ -1,4 +1,5 @@
 // Global "+" — a bottom sheet with one-tap shortcuts for every area.
+import { useBackClose } from './lib/back'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon, type IconName } from './areas'
@@ -179,6 +180,7 @@ export default function QuickAdd({ open, onClose }: { open: boolean; onClose: ()
   const shown = useShown()
   const [form, setForm] = useState<Form | null>(null)
   const [toast, setToast] = useState('')
+  useBackClose(open, () => (form ? setForm(null) : onClose()))
 
   useEffect(() => { if (!open) setForm(null); else setToast('') }, [open])
   useEffect(() => {
