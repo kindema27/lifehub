@@ -1,3 +1,4 @@
+import { MobilityRow } from './allenamento/Mobilita'
 import { useFoodCtx, useMealLogs } from '../food/data'
 import { dayMacros } from '../food/meals'
 import { Link } from 'react-router-dom'
@@ -117,6 +118,7 @@ function TrainingToday() {
           ))}
         </div>
       </div>
+      <MobilityRow />
     </Card>
   )
 }

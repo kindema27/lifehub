@@ -1,3 +1,4 @@
+import { refreshMobilityReminders } from '../mobility/data'
 import { useBackClose } from '../lib/back'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -11,6 +12,9 @@ import { dateKey } from '../lib/calc'
 import { setSetting } from '../settings'
 import { Button, Card, Chip, Empty, Field, Page, fmtDate, inputCls } from '../ui'
 import { Tabs } from './nutrizione/common'
+
+/** Work hours also set when the mobility breaks fall. */
+const saveWork = (patch: Parameters<typeof setSetting<'work'>>[1]) => setSetting('work', patch).then(() => refreshMobilityReminders())
 
 export const WC = 'var(--color-lavoro)'
 const WHEX = '#5b4fd1'
@@ -438,16 +442,16 @@ function WorkHoursCard() {
   return (
     <Card title="Orario di lavoro">
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Inizio"><input type="time" className={inputCls} defaultValue={work.dayStart} onBlur={(e) => e.target.value && setSetting('work', { dayStart: e.target.value })} /></Field>
-        <Field label="Fine"><input type="time" className={inputCls} defaultValue={work.dayEnd} onBlur={(e) => e.target.value && setSetting('work', { dayEnd: e.target.value })} /></Field>
-        <Field label="Pausa pranzo"><input type="time" className={inputCls} defaultValue={work.lunchStart} onBlur={(e) => e.target.value && setSetting('work', { lunchStart: e.target.value })} /></Field>
-        <Field label="Durata pausa (min)"><input className={inputCls} inputMode="numeric" defaultValue={work.lunchMin} onBlur={(e) => setSetting('work', { lunchMin: Math.max(0, Number(e.target.value) || 0) })} /></Field>
+        <Field label="Inizio"><input type="time" className={inputCls} defaultValue={work.dayStart} onBlur={(e) => e.target.value && saveWork({ dayStart: e.target.value })} /></Field>
+        <Field label="Fine"><input type="time" className={inputCls} defaultValue={work.dayEnd} onBlur={(e) => e.target.value && saveWork({ dayEnd: e.target.value })} /></Field>
+        <Field label="Pausa pranzo"><input type="time" className={inputCls} defaultValue={work.lunchStart} onBlur={(e) => e.target.value && saveWork({ lunchStart: e.target.value })} /></Field>
+        <Field label="Durata pausa (min)"><input className={inputCls} inputMode="numeric" defaultValue={work.lunchMin} onBlur={(e) => saveWork({ lunchMin: Math.max(0, Number(e.target.value) || 0) })} /></Field>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'].map((l, i) => {
           const d = i + 1
           const on = work.workdays.includes(d)
-          return <Chip key={l} active={on} color={WHEX} onClick={() => setSetting('work', { workdays: on ? work.workdays.filter((x) => x !== d) : [...work.workdays, d].sort() })}>{l}</Chip>
+          return <Chip key={l} active={on} color={WHEX} onClick={() => saveWork({ workdays: on ? work.workdays.filter((x) => x !== d) : [...work.workdays, d].sort() })}>{l}</Chip>
         })}
       </div>
     </Card>

@@ -7,6 +7,7 @@ import type { RelaxLog } from './relax/types'
 import type { Account, Budget, Category, Deadline, Rule, Txn } from './finance/types'
 import type { Todo } from './todo/types'
 import type { MealLog, MyFood } from './food/types'
+import type { MobilityBreak } from './mobility/types'
 
 /** Every synced record carries these fields (soft delete + last-write-wins). */
 export interface Base {
@@ -65,6 +66,7 @@ export class LifeHubDB extends Dexie {
   todos!: Table<Todo, string>
   mealLogs!: Table<MealLog, string>
   myFoods!: Table<MyFood, string>
+  mobility!: Table<MobilityBreak, string>
 
   constructor() {
     super('lifehub')
@@ -120,6 +122,10 @@ export class LifeHubDB extends Dexie {
       mealLogs: '&id, date, updatedAt',
       myFoods: '&id, updatedAt',
     })
+    // v9: mobility breaks
+    this.version(9).stores({
+      mobility: '&id, date, updatedAt',
+    })
   }
 }
 
@@ -129,7 +135,7 @@ export const db = new LifeHubDB()
 export const SYNCED_TABLES = [
   'settings', 'weights', 'waterLogs', 'dayMeta', 'plans', 'weekMenus', 'shoppingLists', 'foods',
   'exercises', 'templates', 'sessions', 'healthDays', 'tasks', 'workLogs', 'meetings', 'myRecipes', 'relaxLogs',
-  'accounts', 'txns', 'categories', 'rules', 'budgets', 'deadlines', 'todos', 'mealLogs', 'myFoods',
+  'accounts', 'txns', 'categories', 'rules', 'budgets', 'deadlines', 'todos', 'mealLogs', 'myFoods', 'mobility',
 ] as const
 export type SyncedTable = (typeof SYNCED_TABLES)[number]
 

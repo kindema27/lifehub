@@ -1,6 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
 import { DEFAULT_WORK, type WorkSettings } from './work/schedule'
+import { DEFAULT_MOBILITY } from './mobility/logic'
+import type { MobilitySettings } from './mobility/types'
 
 export type Sex = 'M' | 'F'
 
@@ -97,6 +99,7 @@ export const DEFAULTS = {
   recipes: { favorites: [] as string[] },
   relax: { dailyGoalMin: 10, sound: true, haptics: true, pathDay: 0, hueLevel: 0 },
   sections: { hidden: [] as string[] },
+  mobility: DEFAULT_MOBILITY as MobilitySettings,
 }
 
 export type SettingKey = keyof typeof DEFAULTS

@@ -1,4 +1,5 @@
 // Settings: hide sections you don't need for a while, choose photos or illustrations as backgrounds.
+import { refreshMobilityReminders } from '../mobility/data'
 import { AREAS, Icon } from '../areas'
 import { PHOTO_CREDITS } from '../art/photos'
 import { refreshWaterReminders } from '../data'
@@ -23,6 +24,7 @@ export function SectionsCard() {
     await setSetting('sections', { hidden: next })
     // reminders follow the sections
     if (key === 'acqua') await refreshWaterReminders().catch(() => undefined)
+    if (key === 'allenamento') await refreshMobilityReminders().catch(() => undefined)
     if (key === 'vita') await scheduleDeadlineReminders().catch(() => undefined)
   }
   const off = SECTIONS.filter((x) => !isShown(hidden, x.key)).length

@@ -172,8 +172,16 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Tasto/gesto indietro di Android: chiude prima il foglio o il selettore aperto (`lib/back.ts`), poi torna alla schermata precedente; dalla home manda l'app in background. Esc fa lo stesso sul web
 - Test: 89/89
 
+## v1.7 — Mobilità contro la sedentarietà (richiesta del 7/12)
+- [x] Nuova linguetta Sport → Mobilità: pause di oggi (es. 11:00 · 15:00 · 17:00, saltata/fatta/prossima), "Seduto da…", routine consigliata (quella fatta meno di recente; filtro "Senza alzarmi"), "L'ho fatta per conto mio"
+- [x] 7 routine da 2–7 minuti con 25 esercizi spiegati (collo, spalle, schiena, anche, gambe, polsi, occhi, circolazione) in `src/mobility/routines.ts`
+- [x] Sessione guidata a tutto schermo (`/allenamento/mobilita/:id`): conto alla rovescia ad anello, lato destro/sinistro, vibrazione e suono a ogni cambio, pausa/avanti/indietro, schermata finale; registra la pausa (tabella `mobility`, DB v9)
+- [x] Promemoria ogni 1 h / 1 h ½ / 2 h / 2 h ½ negli orari di lavoro (impostazioni di Lavoro, salta il pranzo) o in orari tuoi; una pausa fatta prima fa saltare quella notifica. Notifica nativa (gruppo `mobility`): tocco = apre la routine, "Fatto" la segna senza aprire l'app, "Tra 15 min". Riprogrammati all'avvio, al ritorno nell'app e cambiando orari di lavoro
+- [x] Home: riga Mobilità nella scheda Sport; "+": "Pausa mobilità"
+- Test: 93/93. Java compilato contro stub; notifiche e vibrazione da provare sul telefono
+
 ## Punto di ripresa
-Ultimo passo completato: v1.6.0 (spesa senza pasti passati, Solo oggi / Settimana / 2 settimane, consigli per pasto, tasto indietro), 89/89 test verdi. Da provare sul telefono anche il gesto indietro. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
+Ultimo passo completato: v1.7.0 (Mobilità: pause ogni 2 ore con routine guidate e promemoria), 93/93 test verdi. Da provare sul telefono: gesto indietro, notifiche mobilità. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5

@@ -70,7 +70,7 @@ final class Reminders {
 
     /** After a reboot or an app update alarms are gone: arm again the ones still in the future. */
     static void rearmAll(Context c) {
-        for (String group : new String[] {"water", "deadline", "plain"}) {
+        for (String group : new String[] {"water", "deadline", "plain", "mobility"}) {
             JSONArray items = QuickStore.readArray(c, "rem_" + group);
             for (int i = 0; i < items.length(); i++) {
                 JSONObject it = items.optJSONObject(i);

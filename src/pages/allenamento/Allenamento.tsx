@@ -1,3 +1,4 @@
+import MobilitaTab from './Mobilita'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -15,7 +16,7 @@ import { Tabs } from '../nutrizione/common'
 export const GC = 'var(--color-allenamento)'
 export const GHEX = '#e07a12'
 
-type Tab = 'oggi' | 'sessione' | 'schede' | 'progressi' | 'esercizi'
+type Tab = 'oggi' | 'sessione' | 'mobilita' | 'schede' | 'progressi' | 'esercizi'
 
 function Heatmap({ dates }: { dates: string[] }) {
   const today = dateKey()
@@ -404,13 +405,13 @@ export default function Allenamento() {
   const dates = sessions.map((s) => s.date)
   const today = dateKey()
   const hasActive = sessions.some((s) => !s.endAt && s.source === 'app')
-  const t = (viewId ? 'sessione' : ['oggi', 'sessione', 'schede', 'progressi', 'esercizi'].includes(tab) ? tab : hasActive ? 'sessione' : 'oggi') as Tab
+  const t = (viewId ? 'sessione' : ['oggi', 'sessione', 'mobilita', 'schede', 'progressi', 'esercizi'].includes(tab) ? tab : hasActive ? 'sessione' : 'oggi') as Tab
   const done = weekCount(dates, today)
   const streak = weeklyStreak(dates, gym.weeklyTarget, today)
   return (
     <Page
       title="Sport"
-      subtitle="Palestra, sessioni e progressi"
+      subtitle="Palestra, mobilità e progressi"
       accent={GC}
       band={
         <div className="flex gap-8 text-white">
@@ -425,9 +426,10 @@ export default function Allenamento() {
         </div>
       }
     >
-      <Tabs value={t} onChange={(k) => nav(`/allenamento/${k}`, { replace: true })} tabs={[{ key: 'oggi', label: 'Oggi' }, { key: 'sessione', label: hasActive ? '● Sessione' : 'Sessione' }, { key: 'schede', label: 'Schede' }, { key: 'progressi', label: 'Progressi' }, { key: 'esercizi', label: 'Esercizi' }]} color={GHEX} small />
+      <Tabs value={t} onChange={(k) => nav(`/allenamento/${k}`, { replace: true })} tabs={[{ key: 'oggi', label: 'Oggi' }, { key: 'sessione', label: hasActive ? '● Sessione' : 'Sessione' }, { key: 'mobilita', label: 'Mobilità' }, { key: 'schede', label: 'Schede' }, { key: 'progressi', label: 'Progressi' }, { key: 'esercizi', label: 'Esercizi' }]} color={GHEX} small />
       {t === 'oggi' && <OggiTab />}
       {t === 'sessione' && <SessioneTab viewId={viewId} />}
+      {t === 'mobilita' && <MobilitaTab />}
       {t === 'schede' && <SchedeTab />}
       {t === 'progressi' && <ProgressiTab />}
       {t === 'esercizi' && <EserciziTab />}

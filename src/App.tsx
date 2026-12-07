@@ -3,6 +3,8 @@ import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-rou
 import { SCENES, areaOfPath } from './art/scenes'
 import { App as CapApp } from '@capacitor/app'
 import { closeTopOverlay } from './lib/back'
+import { refreshMobilityReminders } from './mobility/data'
+import { MobilitySession } from './pages/allenamento/Mobilita'
 import { AREAS, Icon, type IconName } from './areas'
 import { SECTIONS, isShown, navSections, sectionOfPath } from './sections'
 import { setSetting, useSetting } from './settings'
@@ -130,6 +132,7 @@ export default function App() {
       await drainQuickActions().catch(() => undefined)
       await refreshWaterReminders()
       await scheduleDeadlineReminders().catch(() => undefined)
+      await refreshMobilityReminders().catch(() => undefined)
       await syncHealthIfConnected().catch(() => undefined)
     })()
     // reschedule when the app comes back to the foreground (new day, new pace)
@@ -138,7 +141,7 @@ export default function App() {
       void CapApp.getLaunchUrl().then((r) => r?.url && openDeepLink(r.url)).catch(() => undefined)
       const url = CapApp.addListener('appUrlOpen', ({ url }) => openDeepLink(url))
       const sub = CapApp.addListener('resume', () => {
-        void drainQuickActions().catch(() => undefined).then(() => refreshWaterReminders())
+        void drainQuickActions().catch(() => undefined).then(() => refreshWaterReminders()).then(() => refreshMobilityReminders())
         void syncHealthIfConnected().catch(() => undefined)
       })
       const back = CapApp.addListener('backButton', ({ canGoBack }) => {
@@ -155,7 +158,7 @@ export default function App() {
         void back.then((s) => s.remove())
       }
     }
-    const onVis = () => document.visibilityState === 'visible' && void refreshWaterReminders()
+    const onVis = () => document.visibilityState === 'visible' && void refreshWaterReminders().then(() => refreshMobilityReminders())
     document.addEventListener('visibilitychange', onVis)
     return () => document.removeEventListener('visibilitychange', onVis)
   }, [])
@@ -173,6 +176,7 @@ export default function App() {
           <Route path="/nutrizione/:tab" element={<Nutrizione />} />
           <Route path="/allenamento" element={<Allenamento />} />
           <Route path="/allenamento/sessione/:id" element={<Allenamento />} />
+          <Route path="/allenamento/mobilita/:id" element={<MobilitySession />} />
           <Route path="/allenamento/:tab" element={<Allenamento />} />
           <Route path="/lavoro" element={<Lavoro />} />
           <Route path="/lavoro/:tab" element={<Lavoro />} />

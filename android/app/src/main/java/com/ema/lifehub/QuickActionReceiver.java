@@ -70,12 +70,21 @@ public class QuickActionReceiver extends BroadcastReceiver {
                 toast = "Scadenza segnata come fatta";
                 break;
             }
+            case "mobility": {
+                JSONObject a = new JSONObject();
+                Notifs.with(a, "kind", "mobility");
+                Notifs.with(a, "at", now);
+                QuickStore.pushAction(c, a);
+                toast = "Pausa segnata";
+                break;
+            }
             case "snooze": {
-                long later = "deadline".equals(item.optString("type")) ? now + 24L * 3600_000L : now + 30L * 60_000L;
+                String t = item.optString("type");
+                long later = "deadline".equals(t) ? now + 24L * 3600_000L : "mobility".equals(t) ? now + 15L * 60_000L : now + 30L * 60_000L;
                 JSONObject again = QuickStore.parse(item.toString());
                 Notifs.with(again, "at", later);
                 Reminders.arm(c, again);
-                toast = "deadline".equals(item.optString("type")) ? "Te lo ricordo domani" : "Te lo ricordo tra 30 minuti";
+                toast = "deadline".equals(t) ? "Te lo ricordo domani" : "mobility".equals(t) ? "Te lo ricordo tra 15 minuti" : "Te lo ricordo tra 30 minuti";
                 break;
             }
             default:

@@ -195,6 +195,7 @@ export default function QuickAdd({ open, onClose }: { open: boolean; onClose: ()
     { area: 'acqua', key: 'acqua', label: `Bicchiere d'acqua`, sub: `+${water.dose} ml`, icon: 'acqua', color: HEX.acqua, run: { now: async () => { await addWater(water.dose); return `+${water.dose} ml d'acqua` } } },
     { area: 'todo', key: 'todo', label: 'Cosa da fare', sub: 'Checklist personale', icon: 'todo', color: HEX.todo, run: { form: 'todo' } },
     { area: 'allenamento', key: 'scheda', label: 'Inizia palestra', sub: 'Cronometro, serie e pesi', icon: 'palestra', color: HEX.allenamento, run: { go: '/allenamento/sessione' } },
+    { area: 'allenamento', key: 'mobilita', label: 'Pausa mobilità', sub: 'Pochi minuti di movimento', icon: 'palestra', color: HEX.allenamento, run: { go: '/allenamento/mobilita' } },
     { area: 'allenamento', key: 'allenamento', label: 'Sport già fatto', sub: 'Palestra, corsa, calcetto…', icon: 'palestra', color: HEX.allenamento, run: { form: 'allenamento' } },
     { area: 'corpo', key: 'peso', label: 'Peso', sub: 'Pesata di oggi', icon: 'corpo', color: HEX.corpo, run: { form: 'peso' } },
     { area: 'lavoro', key: 'lavoro', label: 'Attività lavoro', sub: 'Va nel calendario', icon: 'lavoro', color: HEX.lavoro, run: { form: 'lavoro' } },

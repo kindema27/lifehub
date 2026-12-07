@@ -6,14 +6,14 @@ export interface ReminderItem {
   at: number // ms
   title: string
   body: string
-  type: 'water' | 'deadline' | 'plain'
+  type: 'water' | 'deadline' | 'plain' | 'mobility'
   ref?: string
   ml?: number
   route?: string
 }
 
 export interface QuickAction {
-  kind: 'water' | 'gym' | 'deadline'
+  kind: 'water' | 'gym' | 'deadline' | 'mobility'
   at: number
   ml?: number
   sport?: string
@@ -33,7 +33,7 @@ export interface WidgetData {
 interface LifeHubNative {
   setWidget(o: { data: WidgetData }): Promise<void>
   takeActions(): Promise<{ actions: QuickAction[] }>
-  schedule(o: { group: 'water' | 'deadline' | 'plain'; items: ReminderItem[] }): Promise<void>
+  schedule(o: { group: 'water' | 'deadline' | 'plain' | 'mobility'; items: ReminderItem[] }): Promise<void>
   /** pattern: vibrate, pause, vibrate… in ms */
   vibrate(o: { pattern: number[] }): Promise<void>
   addListener(event: 'quickAction', fn: () => void): Promise<PluginListenerHandle>

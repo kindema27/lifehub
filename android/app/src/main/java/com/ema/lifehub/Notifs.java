@@ -71,6 +71,10 @@ final class Notifs {
             int ml = it.optInt("ml", 150);
             b.addAction(action(c, "Bevuto " + ml + " ml", quick(c, "water", id, it, id * 10 + 1)));
             b.addAction(action(c, "Tra 30 min", quick(c, "snooze", id, it, id * 10 + 2)));
+        } else if ("mobility".equals(type)) {
+            b.setColor(0xFFE07A12);
+            b.addAction(action(c, "Fatto", quick(c, "mobility", id, it, id * 10 + 1)));
+            b.addAction(action(c, "Tra 15 min", quick(c, "snooze", id, it, id * 10 + 2)));
         } else if ("deadline".equals(type)) {
             b.setColor(0xFFB0508C);
             b.addAction(action(c, "Fatto", quick(c, "deadline", id, it, id * 10 + 1)));
