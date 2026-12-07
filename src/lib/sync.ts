@@ -4,34 +4,37 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Table } from 'dexie'
 import { db, SYNCED_TABLES, type Base } from '../db'
 import { getSetting, setSetting } from '../settings'
+import { currentProfile, getServer, type Server } from '../account/profiles'
 
 let client: SupabaseClient | null = null
 let clientKey = ''
 
+/** Supabase client of the profile in use (its session is kept on the phone: no login every time). */
 export async function getClient(): Promise<SupabaseClient | null> {
-  const s = await getSetting('sync')
-  const url = s.url || import.meta.env.VITE_SUPABASE_URL || ''
-  const key = s.anonKey || import.meta.env.VITE_SUPABASE_ANON_KEY || ''
-  if (!url || !key) return null
-  if (!client || clientKey !== url + key) {
-    client = createClient(url, key, { auth: { persistSession: true, storageKey: 'lifehub-auth' } })
-    clientKey = url + key
+  const p = currentProfile()
+  let server = getServer()
+  if (!server) {
+    // setups from before v1.8 kept the server in the profile's settings
+    const s = await getSetting('sync')
+    if (s.url && s.anonKey) server = { url: s.url, key: s.anonKey }
   }
-  return client
+  if (!server || (p && p.kind !== 'cloud')) return null
+  const storageKey = p?.authKey ?? 'lifehub-auth'
+  return clientFor(server, storageKey)
 }
 
-export async function sendCode(email: string) {
-  const c = await getClient()
-  if (!c) throw new Error('Configura URL e chiave di Supabase')
-  const { error } = await c.auth.signInWithOtp({ email, options: { shouldCreateUser: true } })
-  if (error) throw error
-}
-
-export async function verifyCode(email: string, token: string) {
-  const c = await getClient()
-  if (!c) throw new Error('Configura URL e chiave di Supabase')
-  const { error } = await c.auth.verifyOtp({ email, token, type: 'email' })
-  if (error) throw error
+const clients = new Map<string, SupabaseClient>()
+export function clientFor(server: Server, storageKey: string): SupabaseClient {
+  const k = server.url + server.key + storageKey
+  if (clientKey === k && client) return client
+  let c = clients.get(k)
+  if (!c) {
+    c = createClient(server.url, server.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey } })
+    clients.set(k, c)
+  }
+  client = c
+  clientKey = k
+  return c
 }
 
 export async function currentUserEmail(): Promise<string | null> {
@@ -45,6 +48,9 @@ export async function signOut() {
   const c = await getClient()
   await c?.auth.signOut()
 }
+
+/** Pull writes rows coming from the cloud: they must not trigger another sync. */
+export let applyingRemote = false
 
 export interface SyncResult {
   pushed: number
@@ -103,7 +109,8 @@ export async function syncNow(): Promise<SyncResult> {
       const table = db.table(rec.tbl) as Table<Base, string>
       const cur = await table.get(rec.id)
       if (!cur || rec.data.updatedAt > cur.updatedAt) {
-        await table.put(rec.data)
+        applyingRemote = true
+        try { await table.put(rec.data) } finally { applyingRemote = false }
         pulled++
       }
     }

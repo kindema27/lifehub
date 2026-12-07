@@ -1,3 +1,5 @@
+import { currentProfile } from '../account/profiles'
+import { Avatar } from './Welcome'
 import { MobilityRow } from './allenamento/Mobilita'
 import { useFoodCtx, useMealLogs } from '../food/data'
 import { dayMacros } from '../food/meals'
@@ -209,8 +211,9 @@ export default function Oggi() {
     { key: 'relax', ring: { value: relaxMin, max: relaxCfg.dailyGoalMin, color: '#b4a6ff' }, row: ['#b4a6ff', 'Relax', `${Math.round(relaxMin)} / ${relaxCfg.dailyGoalMin} min`, '/relax'] },
   ].filter((r) => shown(r.key))
 
+  const me = currentProfile()
   return (
-    <Page title={greeting(profile.name)} subtitle={fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })} accent="var(--color-ink)" action={<Link to="/impostazioni" aria-label="Impostazioni" className="surface flex h-10 w-10 items-center justify-center rounded-full! text-ink"><Icon name="impostazioni" size={20} /></Link>} band={
+    <Page title={greeting(profile.name)} subtitle={fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })} accent="var(--color-ink)" action={<div className="flex items-center gap-2">{me && <Link to="/impostazioni" aria-label={`Account di ${me.name}`} className="rounded-full shadow-sm"><Avatar p={me} size={40} /></Link>}<Link to="/impostazioni" aria-label="Impostazioni" className="surface flex h-10 w-10 items-center justify-center rounded-full! text-ink"><Icon name="impostazioni" size={20} /></Link></div>} band={
       <div className="flex items-center gap-5">
         {rings.length > 0 && <Rings rings={rings.map((r) => r.ring)} />}
         <div className="min-w-0 flex-1 space-y-2">

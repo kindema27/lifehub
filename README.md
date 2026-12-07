@@ -38,13 +38,20 @@ Nell'app: Impostazioni → Google Watch → "Collega Health Connect" e concedi i
 Health Connect è già presente da Android 14; sulle versioni precedenti si installa dal Play Store.
 Gli allenamenti del watch contano nelle presenze e aggiungono l'acqua extra; quelli che si sovrappongono a una sessione registrata nell'app vengono ignorati.
 
-## Sincronizzazione con Supabase (facoltativa)
-1. Crea un progetto gratuito su supabase.com, regione UE.
-2. SQL Editor → incolla ed esegui `supabase/schema.sql`.
-3. Authentication → Providers → Email: attivo. Nel template "Magic Link" usa `{{ .Token }}` così l'email contiene il codice a 6 cifre.
-4. Nell'app: Impostazioni → Sincronizzazione → URL del progetto e chiave `anon` (Project Settings → API) → email → codice.
+## Account e salvataggio online (per te e gli amici)
+Al primo avvio l'app chiede chi la usa. Ogni persona ha il suo profilo con i suoi dati separati; il telefono se lo ricorda, quindi l'accesso si fa una volta sola. Più persone possono stare sullo stesso telefono (Impostazioni → Account → Cambia utente).
 
-I dati restano sempre sul telefono: il cloud è una copia. Il backup JSON (Impostazioni → Backup) funziona anche senza Supabase.
+- **Con account**: email e password, i dati vengono salvati online in automatico (all'avvio, pochi secondi dopo ogni modifica, quando l'app va in background, ogni 5 minuti) e si ritrovano su un altro telefono.
+- **Senza account**: i dati restano solo sul telefono. Più avanti si può creare l'account da Impostazioni → Account e i dati vengono caricati online.
+
+Per attivare gli account (una volta sola):
+1. Crea un progetto gratuito su supabase.com, regione UE.
+2. SQL Editor → incolla ed esegui `supabase/schema.sql` (ogni utente vede solo i propri dati: Row Level Security).
+3. Authentication → Sign In / Providers → Email: attivo. Per far entrare subito gli amici disattiva "Confirm email"; se la lasci attiva, ricevono un'email di conferma (il server email gratuito di Supabase manda poche email all'ora).
+4. GitHub → Settings → Secrets and variables → Actions → aggiungi `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (Project Settings → API). L'APK compilato da GitHub ha già il server dentro: gli amici installano e accedono, senza configurare nulla.
+5. In alternativa, senza segreti: nella schermata iniziale "Account online: collega il server" e incolla URL e chiave.
+
+La chiave `anon` è pubblica per natura: la protezione dei dati è data dalle regole RLS dello schema. Il backup JSON (Impostazioni → Backup) funziona anche senza account.
 
 ## Collegamento con la banca (Enable Banking, facoltativo)
 Il modo più semplice resta importare l'estratto conto: Finanze → Banca e import → "Scegli il file" (Excel .xlsx o CSV esportato da Intesa Sanpaolo).

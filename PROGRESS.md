@@ -180,8 +180,16 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Home: riga Mobilità nella scheda Sport; "+": "Pausa mobilità"
 - Test: 93/93. Java compilato contro stub; notifiche e vibrazione da provare sul telefono
 
+## v1.8 — Accesso iniziale e più utenti (richiesta del 7/12)
+- [x] Schermata iniziale (`pages/Welcome.tsx`): "Chi sei?" con i profili salvati sul telefono, "Accedi" / "Crea account" (email e password, Supabase Auth), "Prova senza account" (profilo locale). Dopo la prima volta l'app si apre direttamente: sessione salvata per profilo (`lifehub-auth-<id>`)
+- [x] Profili del telefono in localStorage (`account/profiles.ts`); ogni profilo ha il suo database IndexedDB (`lifehub-<id>`). I dati di prima (database `lifehub`) vanno al primo profilo creato. Cambio utente = riavvio sull'altro database
+- [x] Salvataggio online automatico per i profili con account (`account/autosync.ts`): all'avvio, 8 s dopo ogni modifica (hook Dexie), al ritorno/uscita dall'app, ogni 5 min, quando torna la rete. Stato in Impostazioni → Account ("Salvato online alle…", "Salva ora")
+- [x] Impostazioni → Account: avatar, stato, "Crea account" per portare online un profilo locale, "Cambia utente", "Esci da questo telefono" (dati restano online) / "Elimina profilo" (doppio tocco). Avatar anche in home
+- [x] Server degli account: dal build (`VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`, segreti GitHub nel workflow) o inserito a mano nella schermata iniziale; README aggiornato
+- Test: 97/97. Accesso con un vero progetto Supabase da provare (serve il progetto con `schema.sql`)
+
 ## Punto di ripresa
-Ultimo passo completato: v1.7.0 (Mobilità: pause ogni 2 ore con routine guidate e promemoria), 93/93 test verdi. Da provare sul telefono: gesto indietro, notifiche mobilità. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
+Ultimo passo completato: v1.8.0 (accesso iniziale, più utenti, salvataggio online automatico), 97/97 test verdi. Da provare: gesto indietro, notifiche mobilità, accesso con il progetto Supabase reale. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5

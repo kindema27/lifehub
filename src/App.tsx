@@ -3,11 +3,14 @@ import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-rou
 import { SCENES, areaOfPath } from './art/scenes'
 import { App as CapApp } from '@capacitor/app'
 import { closeTopOverlay } from './lib/back'
+import { currentProfile } from './account/profiles'
+import { startAutoSync } from './account/autosync'
+import Welcome from './pages/Welcome'
 import { refreshMobilityReminders } from './mobility/data'
 import { MobilitySession } from './pages/allenamento/Mobilita'
 import { AREAS, Icon, type IconName } from './areas'
 import { SECTIONS, isShown, navSections, sectionOfPath } from './sections'
-import { setSetting, useSetting } from './settings'
+import { getSetting, setSetting, useSetting } from './settings'
 import { Button, Card, Page } from './ui'
 import QuickAdd from './QuickAdd'
 import Oggi from './pages/Oggi'
@@ -126,8 +129,19 @@ function BottomNav() {
 }
 
 export default function App() {
+  // no profile chosen on this phone yet: first screen (accounts are remembered after that)
+  if (!currentProfile()) return <Welcome />
+  return <MainApp />
+}
+
+function MainApp() {
   useEffect(() => {
+    const stopSync = startAutoSync()
     ;(async () => {
+      // the name given at sign-up becomes the profile name
+      const me = currentProfile()
+      const prof = await getSetting('profile')
+      if (me && !prof.name) await setSetting('profile', { name: me.name })
       await createChannels()
       await drainQuickActions().catch(() => undefined)
       await refreshWaterReminders()
@@ -152,6 +166,7 @@ export default function App() {
         else void CapApp.minimizeApp()
       })
       return () => {
+        stopSync()
         stopWidget()
         void url.then((s) => s.remove())
         void sub.then((s) => s.remove())
@@ -160,7 +175,7 @@ export default function App() {
     }
     const onVis = () => document.visibilityState === 'visible' && void refreshWaterReminders().then(() => refreshMobilityReminders())
     document.addEventListener('visibilitychange', onVis)
-    return () => document.removeEventListener('visibilitychange', onVis)
+    return () => { stopSync(); document.removeEventListener('visibilitychange', onVis) }
   }, [])
 
   return (

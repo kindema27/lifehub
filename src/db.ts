@@ -8,6 +8,7 @@ import type { Account, Budget, Category, Deadline, Rule, Txn } from './finance/t
 import type { Todo } from './todo/types'
 import type { MealLog, MyFood } from './food/types'
 import type { MobilityBreak } from './mobility/types'
+import { currentDbName } from './account/profiles'
 
 /** Every synced record carries these fields (soft delete + last-write-wins). */
 export interface Base {
@@ -68,8 +69,8 @@ export class LifeHubDB extends Dexie {
   myFoods!: Table<MyFood, string>
   mobility!: Table<MobilityBreak, string>
 
-  constructor() {
-    super('lifehub')
+  constructor(name = currentDbName()) {
+    super(name)
     this.version(1).stores({
       settings: '&id, updatedAt',
       weights: '&id, at, updatedAt',

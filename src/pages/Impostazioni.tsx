@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { refreshWaterReminders } from '../data'
 import { downloadJson, exportAll, importBackup } from '../lib/backup'
 import { ensurePermission, isNative, testNotification } from '../lib/notify'
-import { currentUserEmail, sendCode, signOut, syncNow, verifyCode } from '../lib/sync'
+import { currentProfile, getServer, serverFromBuild, setServer, switchProfile } from '../account/profiles'
+import { forgetProfile, linkAccount } from '../account/auth'
+import { runSync, useSyncState } from '../account/autosync'
+import { Avatar } from './Welcome'
 import { setSetting, useSetting } from '../settings'
 import { Button, Card, Field, Page, inputCls } from '../ui'
 import { ProfileForm } from './Corpo'
@@ -158,68 +161,91 @@ function BackupCard() {
   )
 }
 
-function SyncCard() {
-  const s = useSetting('sync')
+function AccountCard() {
+  const me = currentProfile()
+  const sync = useSyncState()
+  const server = getServer()
+  const [confirm, setConfirm] = useState(false)
+  const [link, setLink] = useState<'accedi' | 'crea' | null>(null)
   const [email, setEmail] = useState('')
-  const [code, setCode] = useState('')
-  const [user, setUser] = useState<string | null>(null)
-  const [step, setStep] = useState<'email' | 'code'>('email')
-  const [msg, setMsg] = useState('')
+  const [pw, setPw] = useState('')
   const [busy, setBusy] = useState(false)
-  const configured = !!(s.url || import.meta.env.VITE_SUPABASE_URL)
-
-  useEffect(() => {
-    void currentUserEmail().then(setUser).catch(() => setUser(null))
-  }, [s.url, s.anonKey])
-
+  const [msg, setMsg] = useState('')
+  const [srvUrl, setSrvUrl] = useState(server?.url ?? '')
+  const [srvKey, setSrvKey] = useState(server?.key ?? '')
+  if (!me) return null
+  const cloud = me.kind === 'cloud'
+  const status = !cloud ? 'I dati sono solo su questo telefono.'
+    : sync.status === 'syncing' ? 'Salvataggio online…'
+    : sync.status === 'offline' ? 'Senza connessione: salvo appena torni online.'
+    : sync.status === 'error' ? `Non riesco a salvare online: ${sync.error}`
+    : sync.lastOk ? `Salvato online alle ${new Date(sync.lastOk).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}.` : 'Salvataggio online automatico.'
   const run = async (fn: () => Promise<void>) => {
-    setBusy(true)
-    setMsg('')
-    try {
-      await fn()
-    } catch (e) {
-      setMsg((e as Error).message)
-    } finally {
-      setBusy(false)
-    }
+    setBusy(true); setMsg('')
+    try { await fn() } catch (e) { setMsg((e as Error).message) } finally { setBusy(false) }
   }
-
   return (
-    <Card title="Sincronizzazione (Supabase)">
-      <p className="mb-3 text-sm text-muted">Facoltativa. I dati restano sempre sul telefono; con la sincronizzazione hai una copia nel cloud e puoi usare più dispositivi.</p>
-      <div className="grid gap-3">
-        <Field label="URL progetto">
-          <input className={inputCls} placeholder="https://xxxx.supabase.co" defaultValue={s.url} key={s.url} onBlur={(e) => setSetting('sync', { url: e.target.value.trim() })} />
-        </Field>
-        <Field label="Chiave pubblica (anon)">
-          <input className={inputCls} defaultValue={s.anonKey} key={s.anonKey} onBlur={(e) => setSetting('sync', { anonKey: e.target.value.trim() })} />
-        </Field>
+    <Card title="Account">
+      <div className="flex items-center gap-3">
+        <Avatar p={me} size={48} />
+        <div className="min-w-0">
+          <div className="truncate text-[17px] font-semibold">{me.name}</div>
+          <div className="truncate text-[13px] text-muted">{cloud ? me.email : 'Profilo locale'}</div>
+        </div>
       </div>
-      {configured && (
-        <div className="mt-4 border-t border-line pt-4">
-          {user ? (
+      <p className="mt-3 text-[14px]" style={{ color: sync.status === 'error' ? '#c0392b' : 'var(--color-muted)' }}>{status}</p>
+      {cloud && <Button className="mt-2" variant="ghost" disabled={sync.status === 'syncing'} onClick={() => void runSync()}>Salva ora</Button>}
+
+      {!cloud && server && (
+        <div className="mt-3 rounded-[16px] bg-field p-3">
+          {link === null ? (
             <>
-              <div className="text-sm">Collegato come <b>{user}</b></div>
-              <div className="mt-1 text-xs text-muted">Ultima sincronizzazione: {s.lastPush ? new Date(s.lastPush).toLocaleString('it-IT') : 'mai'}</div>
-              <div className="mt-3 flex gap-2">
-                <Button disabled={busy} onClick={() => run(async () => { const r = await syncNow(); setMsg(`Inviati ${r.pushed}, ricevuti ${r.pulled}.`) })}>Sincronizza ora</Button>
-                <Button variant="ghost" onClick={() => run(async () => { await signOut(); setUser(null) })}>Esci</Button>
+              <div className="text-[14.5px] font-semibold">Salva i tuoi dati online</div>
+              <p className="mt-0.5 text-[13px] text-muted">Con un account i dati vengono salvati in automatico e li ritrovi su un altro telefono.</p>
+              <div className="mt-2 flex gap-2">
+                <Button onClick={() => setLink('crea')}>Crea account</Button>
+                <Button variant="ghost" onClick={() => setLink('accedi')}>Ho già un account</Button>
               </div>
             </>
-          ) : step === 'email' ? (
-            <div className="flex gap-2">
-              <input className={inputCls} type="email" placeholder="La tua email" value={email} onChange={(e) => setEmail(e.target.value)} />
-              <Button disabled={busy || !email} onClick={() => run(async () => { await sendCode(email); setStep('code'); setMsg('Ti ho inviato un codice via email.') })}>Invia codice</Button>
-            </div>
           ) : (
-            <div className="flex gap-2">
-              <input className={inputCls} inputMode="numeric" placeholder="Codice ricevuto" value={code} onChange={(e) => setCode(e.target.value)} />
-              <Button disabled={busy || !code} onClick={() => run(async () => { await verifyCode(email, code.trim()); setUser(email); setStep('email'); setMsg('Accesso eseguito.') })}>Accedi</Button>
-            </div>
+            <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void run(async () => { const r = await linkAccount(me, link, email, pw); if (r === 'confirm') setMsg('Ti abbiamo mandato un’email: conferma e poi scegli “Ho già un account”.') }) }}>
+              <input className={inputCls} type="email" autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email" />
+              <input className={inputCls} type="password" autoComplete={link === 'crea' ? 'new-password' : 'current-password'} placeholder={link === 'crea' ? 'Password (almeno 6 caratteri)' : 'Password'} value={pw} onChange={(e) => setPw(e.target.value)} aria-label="Password" />
+              <div className="flex gap-2">
+                <Button type="submit" disabled={busy || !email.includes('@') || pw.length < (link === 'crea' ? 6 : 1)}>{link === 'crea' ? 'Crea e salva' : 'Accedi e salva'}</Button>
+                <Button variant="ghost" onClick={() => setLink(null)}>Annulla</Button>
+              </div>
+            </form>
           )}
         </div>
       )}
-      {msg && <p className="mt-2 text-sm text-muted">{msg}</p>}
+
+      <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-3">
+        <Button variant="ghost" onClick={() => switchProfile(null)}>Cambia utente</Button>
+        <Button variant="ghost" disabled={busy} onClick={() => {
+          if (!confirm) { setConfirm(true); return }
+          void run(async () => {
+            if (cloud) await runSync().catch(() => undefined)
+            await forgetProfile(me)
+            switchProfile(null)
+          })
+        }}>
+          {confirm ? (cloud ? 'Tocca di nuovo per uscire' : 'Tocca di nuovo per eliminare') : cloud ? 'Esci da questo telefono' : 'Elimina profilo'}
+        </Button>
+      </div>
+      {confirm && <p className="mt-2 text-[13px] text-muted">{cloud ? 'I tuoi dati restano salvati online: li ritrovi accedendo di nuovo. Da questo telefono vengono tolti.' : `I dati di ${me.name} vengono cancellati da questo telefono e non si possono recuperare.`}</p>}
+      {msg && <p className="mt-2 text-sm" style={{ color: '#c0392b' }}>{msg}</p>}
+
+      {!serverFromBuild() && (
+        <details className="mt-3 border-t border-line pt-3">
+          <summary className="cursor-pointer text-[13px] font-semibold text-muted">Server degli account (Supabase)</summary>
+          <div className="mt-2 grid gap-2">
+            <Field label="URL progetto"><input className={inputCls} placeholder="https://xxxx.supabase.co" value={srvUrl} onChange={(e) => setSrvUrl(e.target.value)} /></Field>
+            <Field label="Chiave pubblica (anon)"><input className={inputCls} value={srvKey} onChange={(e) => setSrvKey(e.target.value)} /></Field>
+            <Button onClick={() => { setServer({ url: srvUrl.trim(), key: srvKey.trim() }); window.location.reload() }}>Salva</Button>
+          </div>
+        </details>
+      )}
     </Card>
   )
 }
@@ -228,6 +254,7 @@ export default function Impostazioni() {
   const shown = useShown()
   return (
     <Page title="Impostazioni">
+      <AccountCard />
       <Card title="Profilo">
         <ProfileForm />
       </Card>
@@ -240,8 +267,8 @@ export default function Impostazioni() {
         <p className="mb-3 text-sm text-muted">Riempie le aree vuote con dati finti per provare l'app. Non tocca i dati che hai già inserito.</p>
         <Button variant="soft" onClick={() => seedDemo()}>Carica dati di esempio</Button>
       </Card>
-      <SyncCard />
-      <p className="px-1 text-center text-xs text-muted">Life Hub · v1.7 · calcoli indicativi, non sostituiscono il parere medico</p>
+      
+      <p className="px-1 text-center text-xs text-muted">Life Hub · v1.8 · calcoli indicativi, non sostituiscono il parere medico</p>
       <PhotoCredits />
     </Page>
   )
