@@ -1,5 +1,6 @@
 import { currentProfile } from '../account/profiles'
 import { Avatar } from './Welcome'
+import { openDownload, useUpdate } from '../lib/update'
 import { MobilityRow } from './allenamento/Mobilita'
 import { useFoodCtx, useMealLogs } from '../food/data'
 import { dayMacros } from '../food/meals'
@@ -212,6 +213,7 @@ export default function Oggi() {
   ].filter((r) => shown(r.key))
 
   const me = currentProfile()
+  const update = useUpdate()
   return (
     <Page title={greeting(profile.name)} subtitle={fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })} accent="var(--color-ink)" action={<div className="flex items-center gap-2">{me && <Link to="/impostazioni" aria-label={`Account di ${me.name}`} className="rounded-full shadow-sm"><Avatar p={me} size={40} /></Link>}<Link to="/impostazioni" aria-label="Impostazioni" className="surface flex h-10 w-10 items-center justify-center rounded-full! text-ink"><Icon name="impostazioni" size={20} /></Link></div>} band={
       <div className="flex items-center gap-5">
@@ -227,6 +229,12 @@ export default function Oggi() {
         </div>
       </div>
     }>
+      {update && (
+        <button onClick={() => openDownload(update)} className="surface flex w-full items-center justify-between gap-3 p-4 text-left">
+          <span><span className="block text-[15px] font-semibold">Nuova versione {update.version}</span><span className="block text-[13px] text-muted">Tocca per scaricarla: i tuoi dati restano</span></span>
+          <span className="shrink-0 rounded-full bg-ink px-3.5 py-2 text-[13.5px] font-semibold text-white">Scarica</span>
+        </button>
+      )}
       {shown('nutrizione') && <MealsToday />}
 
       {shown('acqua') && <Card title="Acqua" right={<More to="/acqua" color="var(--color-acqua)">Dettagli</More>}>

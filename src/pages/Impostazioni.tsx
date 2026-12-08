@@ -6,6 +6,7 @@ import { currentProfile, getServer, serverFromBuild, setServer, switchProfile } 
 import { forgetProfile, linkAccount } from '../account/auth'
 import { runSync, useSyncState } from '../account/autosync'
 import { Avatar } from './Welcome'
+import { APP_VERSION, canCheckUpdates, checkUpdate, openDownload, useUpdate, type Update } from '../lib/update'
 import { setSetting, useSetting } from '../settings'
 import { Button, Card, Field, Page, inputCls } from '../ui'
 import { ProfileForm } from './Corpo'
@@ -161,6 +162,29 @@ function BackupCard() {
   )
 }
 
+function UpdateCard() {
+  const auto = useUpdate()
+  const [u, setU] = useState<Update | null | undefined>(undefined)
+  const shown = u === undefined ? auto : u
+  if (!canCheckUpdates() || !isNative()) return null
+  return (
+    <Card title="Aggiornamenti">
+      {shown ? (
+        <>
+          <p className="text-[15px]">È disponibile la versione <b>{shown.version}</b> (hai la {APP_VERSION}).</p>
+          <p className="mt-1 text-[13px] text-muted">Scarica l’APK e aprilo: si installa sopra questa versione e i dati restano.</p>
+          <Button className="mt-3" onClick={() => openDownload(shown)}>Scarica la {shown.version}</Button>
+        </>
+      ) : (
+        <>
+          <p className="text-[14px] text-muted">{u === null ? `Hai già l’ultima versione (${APP_VERSION}).` : `Versione ${APP_VERSION}.`}</p>
+          <Button className="mt-2" variant="ghost" onClick={() => void checkUpdate(true).then(setU)}>Controlla aggiornamenti</Button>
+        </>
+      )}
+    </Card>
+  )
+}
+
 function AccountCard() {
   const me = currentProfile()
   const sync = useSyncState()
@@ -268,7 +292,8 @@ export default function Impostazioni() {
         <Button variant="soft" onClick={() => seedDemo()}>Carica dati di esempio</Button>
       </Card>
       
-      <p className="px-1 text-center text-xs text-muted">Life Hub · v1.8 · calcoli indicativi, non sostituiscono il parere medico</p>
+      <UpdateCard />
+      <p className="px-1 text-center text-xs text-muted">Life Hub · v{APP_VERSION} · calcoli indicativi, non sostituiscono il parere medico</p>
       <PhotoCredits />
     </Page>
   )

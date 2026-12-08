@@ -1,0 +1,72 @@
+name: Rilascio
+
+# Publishes a signed APK on the repository's Releases page.
+# Run it from Actions → Rilascio → Run workflow, or push a tag like v1.9.0.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Controlla la chiave di firma
+        env:
+          KS: ${{ secrets.LIFEHUB_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.LIFEHUB_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$PW" ]; then
+            echo "::error::Mancano i segreti LIFEHUB_KEYSTORE_BASE64 e LIFEHUB_KEYSTORE_PASSWORD (vedi README, 'Pubblicare l'app')."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - run: npm ci
+      - run: npx vitest run
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_GITHUB_REPO: ${{ github.repository }}
+      - run: npx cap sync android
+
+      - name: APK firmato
+        working-directory: android
+        env:
+          LIFEHUB_KEYSTORE_PASSWORD: ${{ secrets.LIFEHUB_KEYSTORE_PASSWORD }}
+          LIFEHUB_KEY_ALIAS: ${{ secrets.LIFEHUB_KEY_ALIAS }}
+          LIFEHUB_KEY_PASSWORD: ${{ secrets.LIFEHUB_KEY_PASSWORD }}
+        run: |
+          echo "${{ secrets.LIFEHUB_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/lifehub.jks"
+          export LIFEHUB_KEYSTORE="$RUNNER_TEMP/lifehub.jks"
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          VERSION=$(node -p "require('../package.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/LifeHub-$VERSION.apk"
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: Life Hub ${{ env.VERSION }}
+          files: ${{ runner.temp }}/LifeHub-${{ env.VERSION }}.apk
+          body: |
+            Scarica **LifeHub-${{ env.VERSION }}.apk** qui sotto (Assets) e aprilo sul telefono Android.
+            La prima volta Android chiede di consentire l'installazione da questa fonte. Gli aggiornamenti si installano sopra la versione precedente, senza perdere i dati.

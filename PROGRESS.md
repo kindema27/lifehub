@@ -188,8 +188,14 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Server degli account: dal build (`VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`, segreti GitHub nel workflow) o inserito a mano nella schermata iniziale; README aggiornato
 - Test: 97/97. Accesso con un vero progetto Supabase da provare (serve il progetto con `schema.sql`)
 
+## v1.8.1 — Pubblicazione gratuita (richiesta dell'8/12)
+- [x] Workflow GitHub **Rilascio** (`.github/workflows/release.yml`): APK firmato sempre con la stessa chiave (segreti `LIFEHUB_KEYSTORE_BASE64`, `LIFEHUB_KEYSTORE_PASSWORD`) pubblicato in Releases come `LifeHub-<versione>.apk`; `build.gradle` firma il release se trova la chiave
+- [x] Controllo aggiornamenti nell'app Android (`lib/update.ts`): legge l'ultima Release del repository (`VITE_GITHUB_REPO` dal workflow), banner "Nuova versione" in home e scheda Aggiornamenti in Impostazioni; versione mostrata da `package.json`
+- [x] README: "Pubblicare l'app gratis", "Provarla in produzione" (checklist), verifica sviluppatore Android 2027 (account gratuito a distribuzione limitata, 50 dispositivi)
+- Test: 98/98
+
 ## Punto di ripresa
-Ultimo passo completato: v1.8.0 (accesso iniziale, più utenti, salvataggio online automatico), 97/97 test verdi. Da provare: gesto indietro, notifiche mobilità, accesso con il progetto Supabase reale. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
+Ultimo passo completato: v1.8.1 (workflow Rilascio con APK firmato, controllo aggiornamenti), 98/98 test verdi. Da provare: gesto indietro, notifiche mobilità, accesso con il progetto Supabase reale. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5

@@ -7,8 +7,8 @@ android {
         applicationId "com.ema.lifehub"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 18
-        versionName "1.8.0"
+        versionCode 19
+        versionName "1.8.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +16,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Release signing: the same key every time, otherwise phones refuse the update.
+    // Set by the GitHub "Rilascio" workflow from the repository secrets (see README).
+    signingConfigs {
+        release {
+            if (System.getenv("LIFEHUB_KEYSTORE")) {
+                storeFile file(System.getenv("LIFEHUB_KEYSTORE"))
+                storePassword System.getenv("LIFEHUB_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("LIFEHUB_KEY_ALIAS") ?: "lifehub"
+                keyPassword System.getenv("LIFEHUB_KEY_PASSWORD") ?: System.getenv("LIFEHUB_KEYSTORE_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv("LIFEHUB_KEYSTORE")) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
