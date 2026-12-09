@@ -4,6 +4,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { addBreak, deleteBreak, refreshMobilityReminders, routineName, useBreaks } from '../../mobility/data'
 import { isSeated, routineAreas, routineMinutes, sittingFor, slotStates, slotsOfDay, stepsOf, suggestRoutine, windowOf, type SlotState } from '../../mobility/logic'
 import { ROUTINES, ROUTINE_BY_ID } from '../../mobility/routines'
+import { MOBILITY_ANIM } from '../../anim/mobility'
+import { MotionFigure, StillFigure } from '../../anim/figure'
 import { ensurePermission } from '../../lib/notify'
 import { buzz, chime } from '../../lib/sound'
 import { dateKey } from '../../lib/calc'
@@ -160,9 +162,12 @@ export default function MobilitaTab() {
                       const e = st[0]?.ex
                       if (!e) return null
                       return (
-                        <li key={id} className="text-[13.5px]">
-                          <span className="font-semibold">{e.name}</span> <span className="text-muted">· {e.sides ? `${e.seconds} s per lato` : `${e.seconds} s`}</span>
-                          <div className="text-[12.5px] text-muted">{e.how}</div>
+                        <li key={id} className="flex gap-2.5 text-[13.5px]">
+                          <span className="shrink-0 overflow-hidden rounded-[12px] bg-white/80">{MOBILITY_ANIM[id] && <StillFigure anim={MOBILITY_ANIM[id]} frame={1} size={60} />}</span>
+                          <span className="min-w-0">
+                            <span className="font-semibold">{e.name}</span> <span className="text-muted">· {e.sides ? `${e.seconds} s per lato` : `${e.seconds} s`}</span>
+                            <span className="block text-[12.5px] text-muted">{e.how}</span>
+                          </span>
                         </li>
                       )
                     })}
@@ -252,11 +257,12 @@ export function MobilitySession() {
   const routine = ROUTINE_BY_ID.get(id) ?? ROUTINES[0]
   const steps = useMemo(() => stepsOf(routine), [routine])
   const relax = useSetting('relax')
-  const [i, setI] = useState(-1) // -1: get ready
-  const [left, setLeft] = useState(3)
+  const [i, setI] = useState(0)
+  // intro: the exercise waits for Start · switch: a few seconds to change side · run: timer
+  const [phase, setPhase] = useState<'intro' | 'switch' | 'run' | 'done'>('intro')
+  const [left, setLeft] = useState(steps[0]?.seconds ?? 0)
   const [paused, setPaused] = useState(false)
-  const [done, setDone] = useState(false)
-  const endAt = useRef(Date.now() + 3000)
+  const endAt = useRef(0)
   const spent = useRef(0)
   const lastTick = useRef(Date.now())
   const close = () => nav('/allenamento/mobilita', { replace: true })
@@ -266,48 +272,71 @@ export function MobilitySession() {
     if (relax.haptics) buzz(strong ? [90, 70, 90] : 30)
     if (relax.sound) chime(strong ? 660 : 528, 0.1, strong ? 1.2 : 0.5)
   }
-  const go = (n: number) => {
-    if (n >= steps.length) { void finish(true); return }
+  const startRun = (n: number) => {
     setI(n)
-    const sec = steps[Math.max(0, n)].seconds
-    endAt.current = Date.now() + sec * 1000
-    setLeft(sec)
+    setPhase('run')
+    setPaused(false)
+    endAt.current = Date.now() + steps[n].seconds * 1000
+    setLeft(steps[n].seconds)
     cue(true)
   }
+  /** next step: the other side starts by itself, a new exercise waits on its intro */
+  const next = (n: number) => {
+    if (n >= steps.length) { void finish(true); return }
+    if (n > 0 && steps[n].ex.id === steps[n - 1].ex.id) {
+      setI(n)
+      setPhase('switch')
+      endAt.current = Date.now() + 4000
+      setLeft(4)
+      cue(false)
+    } else {
+      setI(n)
+      setPhase('intro')
+      setLeft(steps[n].seconds)
+      cue(false)
+    }
+  }
   async function finish(all: boolean) {
-    if (done) return close()
+    if (phase === 'done') return close()
     const secs = Math.round(spent.current / 1000)
-    if (all || secs >= 60) { await addBreak(routine.id, secs, all); setDone(true) } else close()
+    if (all || secs >= 60) { await addBreak(routine.id, secs, all); setPhase('done') } else close()
   }
 
   useEffect(() => {
-    if (paused || done) return
+    if (paused || (phase !== 'run' && phase !== 'switch')) return
     lastTick.current = Date.now()
     const t = window.setInterval(() => {
       const now = Date.now()
-      if (i >= 0) spent.current += now - lastTick.current
+      if (phase === 'run') spent.current += now - lastTick.current
       lastTick.current = now
       const l = Math.max(0, Math.ceil((endAt.current - now) / 1000))
       setLeft((prev) => {
         if (l !== prev && l > 0 && l <= 3 && relax.haptics) buzz(12)
         return l
       })
-      if (l <= 0) go(i + 1)
+      if (l <= 0) {
+        if (phase === 'switch') startRun(i)
+        else next(i + 1)
+      }
     }, 200)
     return () => clearInterval(t)
-  }, [i, paused, done]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [i, paused, phase]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const togglePause = () => {
     if (!paused) setPaused(true)
     else { endAt.current = Date.now() + left * 1000; setPaused(false) }
   }
 
-  const step = steps[Math.max(0, i)]
+  const step = steps[i]
+  const anim = MOBILITY_ANIM[step.ex.id]
+  const mirror = step.side === 'sinistro'
   const nextStep = steps[i + 1]
-  const total = i < 0 ? 3 : step.seconds
+  const total = phase === 'switch' ? 4 : step.seconds
   const frac = total ? left / total : 0
-  const R = 108
-  const L = 2 * Math.PI * R
+  const R = 86
+  const Lc = 2 * Math.PI * R
+  const duration = step.ex.sides ? `${step.ex.seconds} secondi per lato` : `${step.ex.seconds} secondi`
+  const roundBtn = 'flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm disabled:opacity-40'
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col" style={{ background: 'linear-gradient(180deg, #fff6ec, #fbe7d2)', color: 'var(--color-ink)' }} role="dialog" aria-label={routine.name}>
@@ -316,54 +345,77 @@ export function MobilitySession() {
           <div className="text-xs font-semibold" style={{ color: DEEP }}>Pausa mobilità</div>
           <div className="display text-[20px] font-semibold">{routine.name}</div>
         </div>
-        <button onClick={() => void finish(false)} className="rounded-full bg-white px-4 py-2 text-sm font-semibold shadow-sm">{done ? 'Chiudi' : 'Fine'}</button>
+        <button onClick={() => void finish(false)} className="rounded-full bg-white px-4 py-2 text-sm font-semibold shadow-sm">{phase === 'done' ? 'Chiudi' : 'Fine'}</button>
       </div>
-      {!done && (
+      {phase !== 'done' && (
         <div className="flex gap-1 px-5">
           {steps.map((_, k) => (
             <div key={k} className="h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: 'rgb(224 122 18 / .18)' }}>
-              <div className="h-full rounded-full" style={{ width: k < i ? '100%' : k === i ? `${(1 - frac) * 100}%` : '0%', background: C, transition: 'width .2s linear' }} />
+              <div className="h-full rounded-full" style={{ width: k < i ? '100%' : k === i && phase === 'run' ? `${(1 - frac) * 100}%` : '0%', background: C, transition: 'width .2s linear' }} />
             </div>
           ))}
         </div>
       )}
-      {done ? (
+
+      {phase === 'done' ? (
         <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
           <div className="flex h-24 w-24 items-center justify-center rounded-full text-[44px] text-white" style={{ background: C }}>✓</div>
           <div className="display mt-5 text-[30px] font-bold">Pausa fatta</div>
           <p className="mt-2 text-muted">{Math.max(1, Math.round(spent.current / 60000))} minuti in movimento. Ora torna al lavoro più sciolto.</p>
           <button onClick={close} className="mt-8 rounded-full px-8 py-3 font-semibold text-white" style={{ background: C }}>Chiudi</button>
         </div>
-      ) : (
-        <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-          <div className="text-[13px] font-semibold" style={{ color: DEEP }}>
-            {i < 0 ? 'Preparati' : `${step.ex.area}${step.side ? ` · lato ${step.side}` : ''} · ${i + 1} di ${steps.length}`}
+      ) : phase === 'intro' ? (
+        <div className="flex flex-1 flex-col items-center overflow-y-auto px-6 pt-3 text-center">
+          <div className="text-[13px] font-semibold" style={{ color: DEEP }}>Esercizio {new Set(steps.slice(0, i + 1).map((s) => s.ex.id)).size} di {new Set(steps.map((s) => s.ex.id)).size} · {step.ex.area}</div>
+          <div className="display mt-1 text-[30px] font-bold leading-tight">{step.ex.name}</div>
+          <div className="mt-3 w-full max-w-sm rounded-[28px] bg-white/70 shadow-sm">
+            {anim && <MotionFigure anim={anim} mirror={mirror} size={300} className="mx-auto block w-full max-w-[300px]" label={`Come si fa: ${step.ex.name}`} />}
           </div>
-          <div className="display mt-1 text-[30px] font-bold leading-tight">{i < 0 ? steps[0].ex.name : step.ex.name}</div>
-          <div className="relative mt-5 h-[240px] w-[240px]">
-            <svg viewBox="0 0 240 240" className="h-full w-full -rotate-90" aria-hidden>
-              <circle cx="120" cy="120" r={R} fill="none" stroke="rgb(224 122 18 / .15)" strokeWidth="12" />
-              <circle cx="120" cy="120" r={R} fill="none" stroke={C} strokeWidth="12" strokeLinecap="round" strokeDasharray={L} strokeDashoffset={L * (1 - frac)} style={{ transition: 'stroke-dashoffset .2s linear' }} />
+          <p className="mt-4 max-w-sm text-[16px] leading-snug">{step.ex.how}</p>
+          <p className="mt-2 text-[14px] font-semibold" style={{ color: DEEP }}>{duration}{step.side ? ' · inizia dal lato destro' : ''}</p>
+        </div>
+      ) : (
+        <div className="flex flex-1 flex-col items-center overflow-y-auto px-6 pt-2 text-center">
+          <div className="text-[13px] font-semibold" style={{ color: DEEP }}>
+            {phase === 'switch' ? 'Cambia lato' : `${step.ex.area}${step.side ? ` · lato ${step.side}` : ''}`}
+          </div>
+          <div className="display mt-0.5 text-[26px] font-bold leading-tight">{step.ex.name}</div>
+          <div className="mt-3 rounded-[26px] bg-white/70 px-2 shadow-sm">
+            {anim && <MotionFigure anim={anim} mirror={mirror} size={220} playing={!paused} label={`Come si fa: ${step.ex.name}`} />}
+          </div>
+          <div className="relative mt-4 h-[176px] w-[176px]">
+            <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90" aria-hidden>
+              <circle cx="100" cy="100" r={R} fill="none" stroke="rgb(224 122 18 / .15)" strokeWidth="11" />
+              <circle cx="100" cy="100" r={R} fill="none" stroke={phase === 'switch' ? '#f2b77a' : C} strokeWidth="11" strokeLinecap="round" strokeDasharray={Lc} strokeDashoffset={Lc * (1 - frac)} style={{ transition: 'stroke-dashoffset .2s linear' }} />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <div className="num" style={{ font: '700 64px/1 var(--font-display, Outfit), sans-serif' }}>{left}</div>
-              <div className="text-[13px] text-muted">{paused ? 'in pausa' : 'secondi'}</div>
+              <div className="num" style={{ font: '700 54px/1 var(--font-display, Outfit), sans-serif' }}>{left}</div>
+              <div className="text-[13px] text-muted">{paused ? 'in pausa' : phase === 'switch' ? `poi lato ${step.side}` : 'secondi'}</div>
             </div>
           </div>
-          <p className="mt-5 max-w-sm text-[16px] leading-snug">{(i < 0 ? steps[0] : step).ex.how}</p>
-          <p className="mt-3 h-5 text-[13px] text-muted">{nextStep ? `Poi: ${nextStep.ex.name}${nextStep.side ? ` (${nextStep.side})` : ''}` : i >= 0 ? 'Ultimo esercizio' : ''}</p>
+          <p className="mt-2 h-5 text-[13px] text-muted">{nextStep ? `Poi: ${nextStep.ex.name}${nextStep.side ? ` (${nextStep.side})` : ''}` : 'Ultimo esercizio'}</p>
         </div>
       )}
-      {!done && (
+
+      {phase === 'intro' && (
+        <div className="px-6 pt-3" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 22px)' }}>
+          <button onClick={() => startRun(i)} className="h-14 w-full rounded-full text-[18px] font-semibold text-white shadow-md active:scale-[0.99]" style={{ background: C }}>Start</button>
+          <div className="mt-2 flex justify-between text-[14px] font-semibold text-muted">
+            <button onClick={() => { const prev = steps.findLastIndex((s, k) => k < i && s.ex.id !== step.ex.id && (k === 0 || steps[k - 1].ex.id !== s.ex.id)); if (prev >= 0) next(prev) }} disabled={i === 0} className="px-2 py-1 disabled:opacity-40">‹ Precedente</button>
+            <button onClick={() => { const n = steps.findIndex((s, k) => k > i && s.ex.id !== step.ex.id); next(n < 0 ? steps.length : n) }} className="px-2 py-1">Salta ›</button>
+          </div>
+        </div>
+      )}
+      {(phase === 'run' || phase === 'switch') && (
         <div className="flex items-center justify-center gap-6 px-6 pt-2" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)' }}>
-          <button onClick={() => go(Math.max(0, i - 1))} disabled={i <= 0} className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm disabled:opacity-40" aria-label="Indietro">
+          <button onClick={() => { setPaused(false); setPhase('intro'); setLeft(step.seconds) }} className={roundBtn} aria-label="Ricomincia l’esercizio">
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden><path d="M11 2 5 8l6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
           <button onClick={togglePause} className="flex h-16 w-16 items-center justify-center rounded-full text-white shadow-md" style={{ background: C }} aria-label={paused ? 'Riprendi' : 'Pausa'}>
             {paused ? <svg width="18" height="20" viewBox="0 0 14 16" aria-hidden><path d="M1 1.5v13l12-6.5z" fill="currentColor" /></svg>
               : <svg width="18" height="20" viewBox="0 0 18 20" aria-hidden><rect x="2" y="1" width="5" height="18" rx="1.5" fill="currentColor" /><rect x="11" y="1" width="5" height="18" rx="1.5" fill="currentColor" /></svg>}
           </button>
-          <button onClick={() => go(i + 1)} className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm" aria-label="Avanti">
+          <button onClick={() => (phase === 'switch' ? startRun(i) : next(i + 1))} className={roundBtn} aria-label="Avanti">
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden><path d="m5 2 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
         </div>

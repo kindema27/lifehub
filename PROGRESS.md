@@ -194,8 +194,15 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] README: "Pubblicare l'app gratis", "Provarla in produzione" (checklist), verifica sviluppatore Android 2027 (account gratuito a distribuzione limitata, 50 dispositivi)
 - Test: 98/98
 
+## v1.9 — Animazioni degli esercizi e libreria palestra (richiesta del 9/12)
+- [x] Motore di pittogrammi animati (`src/anim/figure.tsx`): omino 2D di lato o di fronte mosso da angoli delle articolazioni tra fotogrammi, con attrezzi (bilanciere, manubri, kettlebell, panche, cavi, sbarre, macchine, tappetino…); rispetta "riduci movimento". Foglio di controllo: `#/dev/anim?set=gym|mob`
+- [x] Mobilità: ogni esercizio parte da una schermata ferma con animazione, spiegazione e durata; il timer parte solo premendo **Start**. Il secondo lato parte da solo dopo 4 s ("Cambia lato"), con l'animazione specchiata. Animazione anche durante il timer; miniature nell'elenco delle routine
+- [x] Palestra: 86 esercizi comuni con gli attrezzi delle palestre pubbliche (`src/gym/guide.ts`: muscolo, attrezzo, 2–3 passaggi, errore da evitare, sinonimi) e un'animazione per ognuno (`src/anim/gym.tsx`). Quelli mancanti vengono aggiunti alla libreria (non ripristina quelli cancellati)
+- [x] Popup "Come si fa" toccando il nome nelle schede, nell'editor della scheda, nella sessione e nel selettore esercizi; la linguetta Esercizi è una libreria con miniature
+- Test: 101/101
+
 ## Punto di ripresa
-Ultimo passo completato: v1.8.1 (workflow Rilascio con APK firmato, controllo aggiornamenti), 98/98 test verdi. Da provare: gesto indietro, notifiche mobilità, accesso con il progetto Supabase reale. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
+Ultimo passo completato: v1.9.0 (animazioni esercizi: mobilità con schermata Start, 86 esercizi palestra con popup), 101/101 test verdi. Da provare: gesto indietro, notifiche mobilità, accesso con il progetto Supabase reale. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5

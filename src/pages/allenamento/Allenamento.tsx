@@ -1,4 +1,5 @@
 import MobilitaTab from './Mobilita'
+import { GuideLink, GuideThumb, showGuide } from './Guide'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -10,7 +11,7 @@ import { dateKey } from '../../lib/calc'
 import { newId } from '../../db'
 import { setSetting, useSetting } from '../../settings'
 import { useHealthToday } from '../../health'
-import { Button, Card, Chip, Empty, Field, Page, Stat, fmtDate, inputCls } from '../../ui'
+import { Button, Card, Empty, Field, Page, Stat, fmtDate, inputCls } from '../../ui'
 import { Tabs } from '../nutrizione/common'
 
 export const GC = 'var(--color-allenamento)'
@@ -237,7 +238,7 @@ function TemplateEditor({ t, exercises, onClose }: { t: WorkoutTemplate; exercis
         {d.exercises.map((te, i) => (
           <div key={te.id} className="rounded-[14px] bg-paper p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold">{exName(te.exerciseId)}</span>
+              <GuideLink name={exName(te.exerciseId)} className="font-semibold" />
               <span className="flex gap-2 text-muted">
                 <button onClick={() => move(i, -1)} aria-label="Su">↑</button>
                 <button onClick={() => move(i, 1)} aria-label="Giù">↓</button>
@@ -308,7 +309,7 @@ function SchedeTab() {
             <ul className="space-y-1 text-[15px]">
               {t.exercises.map((te) => (
                 <li key={te.id} className="flex justify-between gap-2">
-                  <span>{name(te.exerciseId)}</span>
+                  <GuideLink name={name(te.exerciseId)} />
                   <span className="num text-muted">{te.sets}×{te.reps}{te.kg ? ` · ${te.kg} kg` : ''}</span>
                 </li>
               ))}
@@ -387,9 +388,20 @@ function EserciziTab() {
       </Card>
       {groups.map(([m, list]) => (
         <Card key={m} title={m}>
-          <div className="flex flex-wrap gap-2">
-            {list.map((e) => <Chip key={e.id}>{e.name}</Chip>)}
-          </div>
+          <ul className="-mx-1 grid grid-cols-1 gap-1.5">
+            {list.map((e) => (
+              <li key={e.id}>
+                <button onClick={() => showGuide(e.name, e.notes)} className="flex w-full items-center gap-3 rounded-[16px] p-1 text-left active:bg-field">
+                  <GuideThumb name={e.name} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-semibold">{e.name}</span>
+                    <span className="block truncate text-[12.5px] text-muted">{e.equipment ?? (e.kind === 'corpo libero' ? 'Corpo libero' : e.kind === 'cardio' ? 'Cardio' : 'Pesi')}</span>
+                  </span>
+                  <span className="pr-2 text-xl text-muted">›</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </Card>
       ))}
     </>

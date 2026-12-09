@@ -1,4 +1,5 @@
 import { useBackClose } from '../../lib/back'
+import { GuideLink, GuideThumb, showGuide } from './Guide'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -105,7 +106,7 @@ function ExerciseCard({ s, exerciseId, ex, tpl, standard, increment, history }: 
     <section className="surface p-4 transition" style={active ? { boxShadow: `0 0 0 2px ${GHEX}, 0 8px 24px -10px rgba(224,122,18,.5)` } : undefined}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="display text-[18px] font-semibold leading-tight">{ex?.name ?? 'Esercizio'}</h2>
+          <h2 className="display text-[18px] font-semibold leading-tight">{ex ? <GuideLink name={ex.name} /> : 'Esercizio'}</h2>
           <p className="mt-0.5 text-[13px] text-muted">
             {time?.from ? <>Inizio <b className="num text-ink">{hhmm(time.from)}</b>{allDone && time.to ? <> · fine <b className="num text-ink">{hhmm(time.to)}</b> · {time.minutes} min</> : active ? ' · in corso' : ''}</> : 'Non ancora iniziato'}
             {te && <> · scheda {te.sets}×{te.reps}</>}
@@ -208,10 +209,13 @@ function ExercisePicker({ s, onClose }: { s: WorkoutSession; onClose: () => void
             <div className="mb-1 px-1 text-xs font-semibold text-muted">{g}</div>
             <div className="surface divide-y divide-line overflow-hidden">
               {list.filter((e) => e.muscle === g).map((e) => (
-                <button key={e.id} onClick={() => add(e.id)} className="flex w-full items-center justify-between px-4 py-3 text-left active:bg-field">
-                  <span className="text-[15px]">{e.name}</span>
-                  <span className="text-sm" style={{ color: inSession.has(e.id) ? 'var(--color-muted)' : GHEX }}>{inSession.has(e.id) ? 'già presente' : 'Aggiungi'}</span>
-                </button>
+                <div key={e.id} className="flex w-full items-center gap-2 px-2 py-1.5">
+                  <button onClick={() => showGuide(e.name, e.notes)} aria-label={`Come si fa: ${e.name}`} className="rounded-[12px]"><GuideThumb name={e.name} size={44} /></button>
+                  <button onClick={() => add(e.id)} className="flex min-w-0 flex-1 items-center justify-between gap-2 py-1.5 pr-2 text-left active:opacity-70">
+                    <span className="truncate text-[15px]">{e.name}</span>
+                    <span className="shrink-0 text-sm" style={{ color: inSession.has(e.id) ? 'var(--color-muted)' : GHEX }}>{inSession.has(e.id) ? 'già presente' : 'Aggiungi'}</span>
+                  </button>
+                </div>
               ))}
             </div>
           </div>

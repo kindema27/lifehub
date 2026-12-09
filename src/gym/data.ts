@@ -1,3 +1,4 @@
+import { GUIDES, guideFor } from './guide'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { alive, db, newId } from '../db'
@@ -8,21 +9,13 @@ import { getSetting } from '../settings'
 import { DEFAULT_SPORT, SPORTS, isTimed, lastSetsFor, nextSet, repsTarget, restFor, suggestLoad, templateExercisesFrom } from './logic'
 import type { Exercise, SessionExercise, SetLog, WorkoutSession, WorkoutTemplate } from './types'
 
-const DEFAULT_EXERCISES: [string, string, Exercise['kind']][] = [
-  ['Panca piana', 'Petto', 'pesi'], ['Panca inclinata con manubri', 'Petto', 'pesi'], ['Croci ai cavi', 'Petto', 'pesi'], ['Piegamenti', 'Petto', 'corpo libero'],
-  ['Lat machine', 'Dorso', 'pesi'], ['Rematore con bilanciere', 'Dorso', 'pesi'], ['Pulley basso', 'Dorso', 'pesi'], ['Trazioni', 'Dorso', 'corpo libero'],
-  ['Squat', 'Gambe', 'pesi'], ['Leg press', 'Gambe', 'pesi'], ['Affondi', 'Gambe', 'pesi'], ['Leg curl', 'Gambe', 'pesi'], ['Leg extension', 'Gambe', 'pesi'],
-  ['Stacco rumeno', 'Gambe', 'pesi'], ['Hip thrust', 'Glutei', 'pesi'], ['Calf raise', 'Polpacci', 'pesi'],
-  ['Military press', 'Spalle', 'pesi'], ['Alzate laterali', 'Spalle', 'pesi'], ['Face pull', 'Spalle', 'pesi'],
-  ['Curl con bilanciere', 'Bicipiti', 'pesi'], ['Curl con manubri', 'Bicipiti', 'pesi'], ['French press', 'Tricipiti', 'pesi'], ['Pushdown ai cavi', 'Tricipiti', 'pesi'], ['Dip', 'Tricipiti', 'corpo libero'],
-  ['Plank', 'Addome', 'corpo libero'], ['Crunch', 'Addome', 'corpo libero'],
-  ['Tapis roulant', 'Cardio', 'cardio'], ['Cyclette', 'Cardio', 'cardio'], ['Ellittica', 'Cardio', 'cardio'], ['Vogatore', 'Cardio', 'cardio'],
-]
-
+/** Adds the common exercises (guide) missing from the library; deleted ones are not brought back. */
 export async function ensureExercises() {
-  if ((await db.exercises.count()) > 0) return
+  const all = await db.exercises.toArray()
+  const have = new Set(all.map((e) => guideFor(e.name)?.key ?? `name:${e.name.toLowerCase()}`))
   const now = Date.now()
-  await db.exercises.bulkPut(DEFAULT_EXERCISES.map(([name, muscle, kind]) => ({ id: newId(), name, muscle, kind, updatedAt: now })))
+  const missing = GUIDES.filter((g) => !have.has(g.key))
+  if (missing.length) await db.exercises.bulkPut(missing.map((g) => ({ id: newId(), name: g.name, muscle: g.muscle, kind: g.kind, equipment: g.equipment, updatedAt: now, deletedAt: null })))
 }
 
 export const useExercises = () =>
