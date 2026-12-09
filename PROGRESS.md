@@ -201,8 +201,15 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Popup "Come si fa" toccando il nome nelle schede, nell'editor della scheda, nella sessione e nel selettore esercizi; la linguetta Esercizi è una libreria con miniature
 - Test: 101/101
 
+## v1.10 — Disegni veri degli esercizi (richiesta del 9/12)
+- [x] Tolto l'omino animato: ora ogni esercizio usa illustrazioni disegnate a mano con licenza libera (CC BY-SA 4.0) da **Everkinetic** e **Workout Guide** di Bryl Lim. 2–3 posizioni per esercizio che si alternano con dissolvenza (`src/anim/art.tsx`), specchiate per il lato sinistro
+- [x] 103 disegni (86 palestra + 17 mobilità) in `public/exercises/*.webp` (3,3 MB), generati da `scripts/build_exercise_art.py` con la mappa `scripts/exercise_art_map.json` (fonti clonate in `../ext`); ricolorati e ritagliati. Licenza in `public/exercises/LICENSE.md`, crediti in Impostazioni e sotto ogni disegno
+- [x] Mobilità rifatta con esercizi che hanno un disegno: 17 esercizi e 7 routine (nuove: "Da seduto", "Alzati e muoviti", "Forza leggera"; tolta "Polsi e mani" perché senza disegni adatti)
+- [x] Tolto "Box jump" dal catalogo (nessun disegno libero)
+- Test: 101/101
+
 ## Punto di ripresa
-Ultimo passo completato: v1.9.0 (animazioni esercizi: mobilità con schermata Start, 86 esercizi palestra con popup), 101/101 test verdi. Da provare: gesto indietro, notifiche mobilità, accesso con il progetto Supabase reale. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
+Ultimo passo completato: v1.10.0 (disegni veri CC BY-SA al posto dell'omino, mobilità rifatta), 101/101 test verdi. Da provare: gesto indietro, notifiche mobilità, accesso con il progetto Supabase reale. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5

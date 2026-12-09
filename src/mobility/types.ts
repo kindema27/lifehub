@@ -9,7 +9,7 @@ export interface MobilityBreak extends Base {
   completed: boolean
 }
 
-export type Area = 'Collo' | 'Spalle' | 'Schiena' | 'Anche' | 'Gambe' | 'Polsi' | 'Occhi' | 'Circolazione'
+export type Area = 'Collo' | 'Spalle' | 'Petto' | 'Schiena' | 'Braccia' | 'Anche' | 'Gambe' | 'Circolazione'
 
 export interface MobilityExercise {
   id: string

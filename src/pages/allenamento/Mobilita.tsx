@@ -3,9 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { addBreak, deleteBreak, refreshMobilityReminders, routineName, useBreaks } from '../../mobility/data'
 import { isSeated, routineAreas, routineMinutes, sittingFor, slotStates, slotsOfDay, stepsOf, suggestRoutine, windowOf, type SlotState } from '../../mobility/logic'
-import { ROUTINES, ROUTINE_BY_ID } from '../../mobility/routines'
-import { MOBILITY_ANIM } from '../../anim/mobility'
-import { MotionFigure, StillFigure } from '../../anim/figure'
+import { artKey, ROUTINES, ROUTINE_BY_ID } from '../../mobility/routines'
+import { artCredit, ExerciseArt } from '../../anim/art'
 import { ensurePermission } from '../../lib/notify'
 import { buzz, chime } from '../../lib/sound'
 import { dateKey } from '../../lib/calc'
@@ -163,7 +162,7 @@ export default function MobilitaTab() {
                       if (!e) return null
                       return (
                         <li key={id} className="flex gap-2.5 text-[13.5px]">
-                          <span className="shrink-0 overflow-hidden rounded-[12px] bg-white/80">{MOBILITY_ANIM[id] && <StillFigure anim={MOBILITY_ANIM[id]} frame={1} size={60} />}</span>
+                          <span className="shrink-0 overflow-hidden rounded-[12px] bg-white p-0.5"><ExerciseArt k={artKey(id)} size={60} still={0} /></span>
                           <span className="min-w-0">
                             <span className="font-semibold">{e.name}</span> <span className="text-muted">· {e.sides ? `${e.seconds} s per lato` : `${e.seconds} s`}</span>
                             <span className="block text-[12.5px] text-muted">{e.how}</span>
@@ -328,7 +327,7 @@ export function MobilitySession() {
   }
 
   const step = steps[i]
-  const anim = MOBILITY_ANIM[step.ex.id]
+  const art = artKey(step.ex.id)
   const mirror = step.side === 'sinistro'
   const nextStep = steps[i + 1]
   const total = phase === 'switch' ? 4 : step.seconds
@@ -368,8 +367,9 @@ export function MobilitySession() {
         <div className="flex flex-1 flex-col items-center overflow-y-auto px-6 pt-3 text-center">
           <div className="text-[13px] font-semibold" style={{ color: DEEP }}>Esercizio {new Set(steps.slice(0, i + 1).map((s) => s.ex.id)).size} di {new Set(steps.map((s) => s.ex.id)).size} · {step.ex.area}</div>
           <div className="display mt-1 text-[30px] font-bold leading-tight">{step.ex.name}</div>
-          <div className="mt-3 w-full max-w-sm rounded-[28px] bg-white/70 shadow-sm">
-            {anim && <MotionFigure anim={anim} mirror={mirror} size={300} className="mx-auto block w-full max-w-[300px]" label={`Come si fa: ${step.ex.name}`} />}
+          <div className="mt-3 w-full max-w-sm rounded-[28px] bg-white p-3 shadow-sm">
+            <ExerciseArt k={art} mirror={mirror} size="100%" className="mx-auto aspect-square max-w-[300px]" label={`Come si fa: ${step.ex.name}`} />
+            <p className="pb-2 text-[10.5px] text-muted">{artCredit(art)}</p>
           </div>
           <p className="mt-4 max-w-sm text-[16px] leading-snug">{step.ex.how}</p>
           <p className="mt-2 text-[14px] font-semibold" style={{ color: DEEP }}>{duration}{step.side ? ' · inizia dal lato destro' : ''}</p>
@@ -380,8 +380,8 @@ export function MobilitySession() {
             {phase === 'switch' ? 'Cambia lato' : `${step.ex.area}${step.side ? ` · lato ${step.side}` : ''}`}
           </div>
           <div className="display mt-0.5 text-[26px] font-bold leading-tight">{step.ex.name}</div>
-          <div className="mt-3 rounded-[26px] bg-white/70 px-2 shadow-sm">
-            {anim && <MotionFigure anim={anim} mirror={mirror} size={220} playing={!paused} label={`Come si fa: ${step.ex.name}`} />}
+          <div className="mt-3 rounded-[26px] bg-white p-2 shadow-sm">
+            <ExerciseArt k={art} mirror={mirror} size={210} playing={!paused} label={`Come si fa: ${step.ex.name}`} />
           </div>
           <div className="relative mt-4 h-[176px] w-[176px]">
             <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90" aria-hidden>

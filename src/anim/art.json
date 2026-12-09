@@ -1,0 +1,517 @@
+{
+"abductor": {
+"n": 2,
+"ref": "0156",
+"src": "ek"
+},
+"adductor": {
+"n": 2,
+"ref": "0157",
+"src": "ek"
+},
+"affondi": {
+"n": 2,
+"ref": "0115",
+"src": "ek"
+},
+"alzate-frontali": {
+"n": 2,
+"ref": "0033",
+"src": "ek"
+},
+"alzate-laterali": {
+"n": 2,
+"ref": "0018",
+"src": "ek"
+},
+"alzate-laterali-cavi": {
+"n": 3,
+"ref": "cable-lateral-raise",
+"src": "wg"
+},
+"alzate-posteriori": {
+"n": 3,
+"ref": "bent-over-rear-delt-raise",
+"src": "wg"
+},
+"arnold-press": {
+"n": 3,
+"ref": "arnold-press",
+"src": "wg"
+},
+"bulgaro": {
+"n": 3,
+"ref": "bulgarian-split-squat",
+"src": "wg"
+},
+"burpees": {
+"n": 3,
+"ref": "burpee",
+"src": "wg"
+},
+"calf-raise": {
+"n": 2,
+"ref": "0282",
+"src": "ek"
+},
+"chest-press": {
+"n": 2,
+"ref": "0066",
+"src": "ek"
+},
+"corda": {
+"n": 3,
+"ref": "jump-rope",
+"src": "wg"
+},
+"croci-cavi": {
+"n": 2,
+"ref": "0048",
+"src": "ek"
+},
+"croci-manubri": {
+"n": 2,
+"ref": "0056",
+"src": "ek"
+},
+"crunch": {
+"n": 2,
+"ref": "0291",
+"src": "ek"
+},
+"crunch-bicicletta": {
+"n": 2,
+"ref": "0284",
+"src": "ek"
+},
+"crunch-cavi": {
+"n": 2,
+"ref": "0288",
+"src": "ek"
+},
+"crunch-inverso": {
+"n": 2,
+"ref": "0287",
+"src": "ek"
+},
+"curl-bilanciere": {
+"n": 2,
+"ref": "0211",
+"src": "ek"
+},
+"curl-cavi": {
+"n": 2,
+"ref": "0212",
+"src": "ek"
+},
+"curl-concentrato": {
+"n": 2,
+"ref": "0220",
+"src": "ek"
+},
+"curl-manubri": {
+"n": 2,
+"ref": "0224",
+"src": "ek"
+},
+"curl-martello": {
+"n": 2,
+"ref": "0227",
+"src": "ek"
+},
+"curl-scott": {
+"n": 2,
+"ref": "0239",
+"src": "ek"
+},
+"cyclette": {
+"n": 3,
+"ref": "cycling",
+"src": "wg"
+},
+"dead-bug": {
+"n": 3,
+"ref": "dead-bug",
+"src": "wg"
+},
+"dip": {
+"n": 2,
+"ref": "dip",
+"src": "wg"
+},
+"dip-panca": {
+"n": 2,
+"ref": "0162",
+"src": "ek"
+},
+"ellittica": {
+"n": 3,
+"ref": "elliptical",
+"src": "wg"
+},
+"estensioni-sopra-testa": {
+"n": 3,
+"ref": "dumbbell-overhead-tricep-extension",
+"src": "wg"
+},
+"face-pull": {
+"n": 3,
+"ref": "face-pull",
+"src": "wg"
+},
+"french-press": {
+"n": 2,
+"ref": "0183",
+"src": "ek"
+},
+"goblet-squat": {
+"n": 3,
+"ref": "goblet-squat",
+"src": "wg"
+},
+"hip-thrust": {
+"n": 3,
+"ref": "hip-thrust",
+"src": "wg"
+},
+"hyperextension": {
+"n": 2,
+"ref": "0103",
+"src": "ek"
+},
+"jumping-jack": {
+"n": 3,
+"ref": "jumping-jack",
+"src": "wg"
+},
+"kettlebell-swing": {
+"n": 3,
+"ref": "kettlebell-swing",
+"src": "wg"
+},
+"kickback-cavi": {
+"n": 2,
+"ref": "0112",
+"src": "ek"
+},
+"kickback-manubrio": {
+"n": 2,
+"ref": "0204",
+"src": "ek"
+},
+"lat-machine": {
+"n": 3,
+"ref": "wide-grip-lat-pulldown",
+"src": "wg"
+},
+"lat-presa-stretta": {
+"n": 2,
+"ref": "0096",
+"src": "ek"
+},
+"leg-curl": {
+"n": 2,
+"ref": "0117",
+"src": "ek"
+},
+"leg-curl-seduto": {
+"n": 2,
+"ref": "0119",
+"src": "ek"
+},
+"leg-extension": {
+"n": 2,
+"ref": "0142",
+"src": "ek"
+},
+"leg-press": {
+"n": 2,
+"ref": "0127",
+"src": "ek"
+},
+"leg-raise": {
+"n": 3,
+"ref": "lying-leg-raise",
+"src": "wg"
+},
+"leg-raise-sbarra": {
+"n": 3,
+"ref": "hanging-leg-raise",
+"src": "wg"
+},
+"m-affondo": {
+"n": 3,
+"ref": "kneeling-hip-flexor-stretch",
+"src": "wg"
+},
+"m-avanti": {
+"n": 3,
+"ref": "toe-touch",
+"src": "wg"
+},
+"m-braccia-cerchi": {
+"n": 3,
+"ref": "arm-circles",
+"src": "wg"
+},
+"m-braccio": {
+"n": 3,
+"ref": "cross-body-shoulder-stretch",
+"src": "wg"
+},
+"m-caviglie": {
+"n": 2,
+"ref": "0270",
+"src": "ek"
+},
+"m-collo-flex": {
+"n": 2,
+"ref": "0001",
+"src": "ek"
+},
+"m-collo-lat": {
+"n": 2,
+"ref": "0002",
+"src": "ek"
+},
+"m-femorali": {
+"n": 3,
+"ref": "hamstring-stretch",
+"src": "wg"
+},
+"m-ginocchia": {
+"n": 2,
+"ref": "0277",
+"src": "ek"
+},
+"m-marcia": {
+"n": 3,
+"ref": "high-knees",
+"src": "wg"
+},
+"m-muro": {
+"n": 3,
+"ref": "wall-push-up",
+"src": "wg"
+},
+"m-petto": {
+"n": 3,
+"ref": "doorway-chest-stretch",
+"src": "wg"
+},
+"m-polpacci": {
+"n": 3,
+"ref": "wall-calf-stretch",
+"src": "wg"
+},
+"m-quadricipite": {
+"n": 3,
+"ref": "standing-quad-stretch",
+"src": "wg"
+},
+"m-sedia": {
+"n": 3,
+"ref": "chair-dip",
+"src": "wg"
+},
+"m-slanci": {
+"n": 3,
+"ref": "leg-swings-stretch",
+"src": "wg"
+},
+"m-squat": {
+"n": 3,
+"ref": "bodyweight-squat",
+"src": "wg"
+},
+"military-press": {
+"n": 3,
+"ref": "overhead-press",
+"src": "wg"
+},
+"mountain-climber": {
+"n": 3,
+"ref": "mountain-climber",
+"src": "wg"
+},
+"panca-inclinata": {
+"n": 2,
+"ref": "0043",
+"src": "ek"
+},
+"panca-inclinata-manubri": {
+"n": 2,
+"ref": "0061",
+"src": "ek"
+},
+"panca-manubri": {
+"n": 2,
+"ref": "0055",
+"src": "ek"
+},
+"panca-multipower": {
+"n": 2,
+"ref": "0078",
+"src": "ek"
+},
+"panca-piana": {
+"n": 2,
+"ref": "0042",
+"src": "ek"
+},
+"pec-deck": {
+"n": 3,
+"ref": "pec-deck",
+"src": "wg"
+},
+"piegamenti": {
+"n": 2,
+"ref": "0077",
+"src": "ek"
+},
+"piegamenti-stretti": {
+"n": 2,
+"ref": "0188",
+"src": "ek"
+},
+"plank": {
+"n": 3,
+"ref": "plank",
+"src": "wg"
+},
+"plank-laterale": {
+"n": 2,
+"ref": "0113",
+"src": "ek"
+},
+"ponte-glutei": {
+"n": 2,
+"ref": "0109",
+"src": "ek"
+},
+"pulley-basso": {
+"n": 2,
+"ref": "0025",
+"src": "ek"
+},
+"pullover-cavi": {
+"n": 2,
+"ref": "0092",
+"src": "ek"
+},
+"pushdown-cavi": {
+"n": 2,
+"ref": "0205",
+"src": "ek"
+},
+"pushdown-corda": {
+"n": 2,
+"ref": "0206",
+"src": "ek"
+},
+"rematore-bilanciere": {
+"n": 3,
+"ref": "barbell-row",
+"src": "wg"
+},
+"rematore-macchina": {
+"n": 3,
+"ref": "machine-row",
+"src": "wg"
+},
+"rematore-manubrio": {
+"n": 3,
+"ref": "one-arm-dumbbell-row",
+"src": "wg"
+},
+"reverse-pec-deck": {
+"n": 3,
+"ref": "reverse-pec-deck",
+"src": "wg"
+},
+"russian-twist": {
+"n": 3,
+"ref": "russian-twist",
+"src": "wg"
+},
+"scrollate": {
+"n": 2,
+"ref": "0005",
+"src": "ek"
+},
+"shoulder-press-macchina": {
+"n": 3,
+"ref": "machine-shoulder-press",
+"src": "wg"
+},
+"shoulder-press-manubri": {
+"n": 3,
+"ref": "seated-dumbbell-press",
+"src": "wg"
+},
+"squat": {
+"n": 2,
+"ref": "0122",
+"src": "ek"
+},
+"squat-jump": {
+"n": 3,
+"ref": "jump-squat",
+"src": "wg"
+},
+"squat-multipower": {
+"n": 2,
+"ref": "0124",
+"src": "ek"
+},
+"stacco": {
+"n": 2,
+"ref": "0099",
+"src": "ek"
+},
+"stacco-rumeno": {
+"n": 2,
+"ref": "0118",
+"src": "ek"
+},
+"step-up": {
+"n": 2,
+"ref": "0137",
+"src": "ek"
+},
+"stepper": {
+"n": 3,
+"ref": "stair-climber",
+"src": "wg"
+},
+"sumo-squat": {
+"n": 2,
+"ref": "0152",
+"src": "ek"
+},
+"tapis-roulant": {
+"n": 3,
+"ref": "running",
+"src": "wg"
+},
+"tirate-mento": {
+"n": 2,
+"ref": "0014",
+"src": "ek"
+},
+"trazioni": {
+"n": 2,
+"ref": "0087",
+"src": "ek"
+},
+"trazioni-assistite": {
+"n": 3,
+"ref": "assisted-pull-up",
+"src": "wg"
+},
+"vogatore": {
+"n": 3,
+"ref": "rowing",
+"src": "wg"
+}
+}

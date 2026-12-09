@@ -6,7 +6,6 @@ import { closeTopOverlay } from './lib/back'
 import { currentProfile } from './account/profiles'
 import { startAutoSync } from './account/autosync'
 import Welcome from './pages/Welcome'
-import AnimSheet from './pages/dev/AnimSheet'
 import { GuideHost } from './pages/allenamento/Guide'
 import { refreshMobilityReminders } from './mobility/data'
 import { MobilitySession } from './pages/allenamento/Mobilita'
@@ -195,7 +194,6 @@ function MainApp() {
           <Route path="/allenamento" element={<Allenamento />} />
           <Route path="/allenamento/sessione/:id" element={<Allenamento />} />
           <Route path="/allenamento/mobilita/:id" element={<MobilitySession />} />
-          <Route path="/dev/anim" element={<AnimSheet />} />
           <Route path="/allenamento/:tab" element={<Allenamento />} />
           <Route path="/lavoro" element={<Lavoro />} />
           <Route path="/lavoro/:tab" element={<Lavoro />} />

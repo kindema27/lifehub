@@ -1,8 +1,7 @@
 // "Come si fa": popup with the animation and the steps of a gym exercise, openable from anywhere.
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { MotionFigure, StillFigure } from '../../anim/figure'
-import { GYM_ANIM } from '../../anim/gym'
+import { artCredit, ExerciseArt, hasArt } from '../../anim/art'
 import { guideFor } from '../../gym/guide'
 import { useBackClose } from '../../lib/back'
 
@@ -20,10 +19,9 @@ const close = () => { open = null; subs.forEach((f) => f()) }
 /** Small still picture of the exercise (lists). */
 export function GuideThumb({ name, size = 56 }: { name: string; size?: number }) {
   const g = guideFor(name)
-  const anim = g && GYM_ANIM[g.key]
   return (
-    <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-[12px]" style={{ width: size, height: size, background: '#f7f0e8' }}>
-      {anim ? <StillFigure anim={anim} frame={1} size={size + 22} /> : <span className="text-xs text-muted">—</span>}
+    <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-white" style={{ width: size, height: size }}>
+      {g && hasArt(g.key) ? <ExerciseArt k={g.key} size={size - 4} still={0} /> : <span className="text-xs text-muted">—</span>}
     </span>
   )
 }
@@ -48,7 +46,7 @@ export function GuideHost() {
 function GuideSheet({ name, notes }: { name: string; notes?: string }) {
   useBackClose(true, close)
   const g = guideFor(name)
-  const anim = g && GYM_ANIM[g.key]
+  const art = g && hasArt(g.key) ? g.key : null
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/40 sm:items-center" onClick={close} role="dialog" aria-label={`Come si fa: ${name}`}>
       <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-[30px] bg-white sm:rounded-[30px]" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 18px)' }}>
@@ -58,12 +56,13 @@ function GuideSheet({ name, notes }: { name: string; notes?: string }) {
           <div className="pr-12 text-xs font-semibold" style={{ color: DEEP }}>{g ? `${g.muscle} · ${g.equipment}` : 'Esercizio'}</div>
           <h2 className="display pr-12 text-[24px] font-bold leading-tight">{g?.name ?? name}</h2>
         </div>
-        {anim ? (
-          <div className="mx-5 mt-3 flex justify-center rounded-[24px]" style={{ background: 'linear-gradient(180deg, #fbf4ec, #f6ece0)' }}>
-            <MotionFigure anim={anim} size={280} label={`Animazione: ${g!.name}`} />
+        {art ? (
+          <div className="mx-5 mt-3 rounded-[24px] bg-white p-3 ring-1 ring-line">
+            <ExerciseArt k={art} size="100%" className="mx-auto aspect-square max-w-[300px]" label={`Come si fa: ${g!.name}`} />
+            <p className="mt-1 text-center text-[10.5px] text-muted">{artCredit(art)}</p>
           </div>
         ) : (
-          <p className="mx-5 mt-3 rounded-[18px] bg-field p-4 text-[14px] text-muted">Per questo esercizio non c’è ancora un’animazione.</p>
+          <p className="mx-5 mt-3 rounded-[18px] bg-field p-4 text-[14px] text-muted">Per questo esercizio non c’è un disegno: è uno dei tuoi.</p>
         )}
         {g && (
           <div className="px-5 pt-4">

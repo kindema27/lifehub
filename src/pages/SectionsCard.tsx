@@ -1,4 +1,5 @@
 // Settings: hide sections you don't need for a while, choose photos or illustrations as backgrounds.
+import { ART_CREDITS } from '../anim/art'
 import { refreshMobilityReminders } from '../mobility/data'
 import { AREAS, Icon } from '../areas'
 import { PHOTO_CREDITS } from '../art/photos'
@@ -59,6 +60,10 @@ export function PhotoCredits() {
     <p className="px-2 text-center text-[11.5px] leading-relaxed text-muted">
       Foto di sfondo da Unsplash (licenza Unsplash, uso libero):{' '}
       {PHOTO_CREDITS.map((c, i) => <span key={c.area}>{i ? ', ' : ''}{c.author} ({c.label})</span>)}.
+      <br />
+      Disegni degli esercizi:{' '}
+      {ART_CREDITS.map((c, i) => <span key={c.url}>{i ? ' e ' : ''}<a href={c.url} target="_blank" rel="noreferrer" className="underline">{c.name}</a></span>)}, licenza{' '}
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noreferrer" className="underline">CC BY-SA 4.0</a>; ricolorati e ritagliati, e con la stessa licenza.
     </p>
   )
 }

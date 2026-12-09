@@ -35,7 +35,7 @@ describe('mobilità', () => {
   it('suggests the routine not done for longest and tells how long you sit', () => {
     const r = suggestRoutine([{ routineId: 'collo-spalle', at: 2 }, { routineId: 'schiena', at: 1 }])
     expect(r.id).toBe('anche-gambe')
-    expect(['polsi', 'scrivania']).toContain(suggestRoutine([], { seated: true }).id)
+    expect(suggestRoutine([], { seated: true }).id).toBe('scrivania')
     const w = windowOf(DEFAULT_MOBILITY, WORK)
     expect(sittingFor(11 * 60, w, 1, null)).toBe(120)
     expect(sittingFor(15 * 60, w, 1, null)).toBe(60) // since the end of lunch

@@ -1,5 +1,5 @@
 // Common gym exercises with the basic equipment of public gyms (free weights, benches, cables,
-// selectorized machines): how to do them, with an animation key (src/anim/gym.tsx).
+// selectorized machines): how to do them; `key` is also the illustration (src/anim/art.json).
 import type { ExerciseKind } from './types'
 
 export interface Guide {
@@ -117,7 +117,6 @@ export const GUIDES: Guide[] = [
   g('corda', 'Salto con la corda', 'Cardio', 'Corda', ['Gomiti vicini ai fianchi, la corda gira con i polsi.', 'Piccoli saltelli sugli avampiedi.', 'Respira con ritmo.'], 'Salti bassi: bastano pochi centimetri.', ['salto della corda', 'jump rope'], 'cardio'),
   g('jumping-jack', 'Jumping jack', 'Cardio', 'Corpo libero', ['In piedi, gambe unite e braccia lungo i fianchi.', 'Salta aprendo gambe e braccia sopra la testa.', 'Salta di nuovo chiudendo.'], 'Atterra morbido sugli avampiedi.', ['jumping jacks', 'salti a stella'], 'cardio'),
   g('burpees', 'Burpees', 'Cardio', 'Corpo libero', ['Da in piedi scendi con le mani a terra.', 'Porta i piedi indietro in plank, poi di nuovo avanti.', 'Rialzati con un salto e le braccia in alto.'], 'Se serve, togli il salto o il piegamento.', ['burpee'], 'cardio'),
-  g('box-jump', 'Box jump', 'Gambe', 'Box', ['Davanti al box, piedi alla larghezza delle anche.', 'Piegati e salta atterrando morbido sul box.', 'Scendi a piedi, non saltando.'], 'Inizia con un box basso.', ['salto sul box'], 'corpo libero'),
   g('squat-jump', 'Squat jump', 'Gambe', 'Corpo libero', ['Scendi in squat.', 'Salta in alto spingendo con tutto il piede.', 'Atterra morbido e riparti.'], 'Atterra con le ginocchia morbide.', ['salto in squat', 'jump squat'], 'corpo libero'),
 ]
 
