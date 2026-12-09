@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { addManualItem, clearChecked, generateAndSaveWeek, refreshShopping, removeItem, setFoodAisle, thisMonday, toggleItem, useActivePlan, useShopping, useWeekMenu } from '../../nutrition/data'
+import { addManualItem, todayKey, clearChecked, generateAndSaveWeek, refreshShopping, removeItem, setFoodAisle, thisMonday, toggleItem, useActivePlan, useShopping, useWeekMenu } from '../../nutrition/data'
 import type { ShopRange } from '../../nutrition/types'
 import { AISLES } from '../../nutrition/catalog'
-import { formatQty } from '../../nutrition/shopping'
+import { formatQty, shoppingToText } from '../../nutrition/shopping'
+import { saveTextFile, shareText } from '../../lib/files'
 import { addDays } from '../../nutrition/variety'
 import { Button, Card, Chip, Empty, fmtDate, inputCls } from '../../ui'
 import { NC, NHEX } from './common'
@@ -13,6 +14,7 @@ export default function SpesaTab() {
   const menu = useWeekMenu(week)
   const [text, setText] = useState('')
   const [edit, setEdit] = useState(false)
+  const [note, setNote] = useState('')
   const isCurrent = week === thisMonday()
 
   // every visit: rebuild from the menu, dropping meals already eaten (date and time)
@@ -32,6 +34,20 @@ export default function SpesaTab() {
   }
 
   const items = list?.items ?? []
+  const long = (d: string) => fmtDate(d + 'T12:00', { weekday: 'long', day: 'numeric', month: 'long' })
+  const from = isCurrent ? todayKey() : week
+  const period = () =>
+    range === 'oggi' ? `oggi, ${long(from)}` : `da ${long(from)} a ${long(addDays(week, range === '2settimane' ? 13 : 6))}`
+  const listText = () => shoppingToText(items, `Lista della spesa – ${period()}`)
+  const send = async () => {
+    try {
+      const r = await shareText('Lista della spesa', listText())
+      setNote(r === 'copied' ? 'Lista copiata: incollala dove vuoi.' : '')
+    } catch {
+      setNote('Non sono riuscito a condividere la lista.')
+    }
+  }
+  const download = () => saveTextFile(`spesa-${range === 'oggi' ? from : week}${range === '2settimane' ? '-2-settimane' : ''}.txt`, listText())
   const done = items.filter((i) => i.checked).length
   const groups = items.reduce<Record<string, typeof items>>((acc, i) => ((acc[i.aisle] ??= []).push(i), acc), {})
 
@@ -110,6 +126,17 @@ export default function SpesaTab() {
             </ul>
           </section>
         ))
+      )}
+
+      {items.some((i) => !i.checked) && (
+        <Card>
+          <div className="text-sm text-muted">Manda a qualcuno quello che resta da prendere ({range === 'oggi' ? 'solo oggi' : range === '2settimane' ? '2 settimane' : 'settimana'}).</div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button color={NC} onClick={send}>Condividi la lista</Button>
+            <Button variant="soft" color={NC} onClick={() => void download()}>Scarica .txt</Button>
+          </div>
+          {note && <p className="mt-2 text-xs text-muted" role="status">{note}</p>}
+        </Card>
       )}
 
       {items.length > 0 && (

@@ -92,3 +92,22 @@ export function formatQty(qty: number | null, unit: string): string {
   if (unit === 'ml' && qty >= 1000) return `${(qty / 1000).toLocaleString('it-IT', { maximumFractionDigits: 2 })} l`
   return `${qty.toLocaleString('it-IT', { maximumFractionDigits: 1 })} ${unit}`
 }
+
+/** The list as plain text to send to someone (WhatsApp, mail…): what is still to buy, by aisle. */
+export function shoppingToText(items: { name: string; qty: number | null; unit: string; aisle: string; checked: boolean }[], title: string): string {
+  const todo = items.filter((i) => !i.checked)
+  const groups = new Map<string, typeof todo>()
+  for (const i of todo) groups.set(i.aisle, [...(groups.get(i.aisle) ?? []), i])
+  const out = [title, '']
+  for (const [aisle, rows] of groups) {
+    out.push(aisle.toUpperCase())
+    for (const i of rows) {
+      const q = formatQty(i.qty, i.unit)
+      out.push(`• ${i.name}${q ? ` – ${q}` : ''}`)
+    }
+    out.push('')
+  }
+  const taken = items.length - todo.length
+  out.push(`${todo.length} ${todo.length === 1 ? 'voce' : 'voci'}${taken ? ` (${taken} già ${taken === 1 ? 'presa' : 'prese'}, non in lista)` : ''}`)
+  return out.join('\n')
+}

@@ -3,7 +3,7 @@ import { guessAisle, proteinGroup } from './catalog'
 import { dayHeading, parseChoice, parseFrequency, parseLine, parsePlanText } from './parse'
 import { SAMPLE_PLAN_TEXT } from './sample'
 import { PLAN_TEMPLATE, planToText } from './planText'
-import { buildShopping, formatQty, mergeShopping } from './shopping'
+import { buildShopping, formatQty, mergeShopping, shoppingToText } from './shopping'
 import { addDays, generateWeek, mondayOf, type VarietySettings } from './variety'
 import type { Plan } from './types'
 
@@ -229,5 +229,17 @@ describe('shopping', () => {
     expect(formatQty(1400, 'g')).toBe('1,4 kg')
     expect(formatQty(200, 'ml')).toBe('200 ml')
     expect(formatQty(null, 'q.b.')).toBe('q.b.')
+  })
+})
+
+describe('shopping list as text', () => {
+  it('lists what is left to buy, by aisle', () => {
+    const t = shoppingToText([
+      { name: 'Frutta fresca', qty: 2400, unit: 'g', aisle: 'Frutta e verdura', checked: false },
+      { name: 'Verdure fresche', qty: null, unit: '', aisle: 'Frutta e verdura', checked: false },
+      { name: 'Yogurt greco', qty: 650, unit: 'g', aisle: 'Latticini e uova', checked: true },
+      { name: 'Olio', qty: null, unit: 'q.b.', aisle: 'Dispensa', checked: false },
+    ], 'Lista della spesa – oggi')
+    expect(t).toBe(['Lista della spesa – oggi', '', 'FRUTTA E VERDURA', '• Frutta fresca – 2,4 kg', '• Verdure fresche', '', 'DISPENSA', '• Olio – q.b.', '', '3 voci (1 già presa, non in lista)'].join('\n'))
   })
 })
