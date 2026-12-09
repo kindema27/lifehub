@@ -1,517 +1,1332 @@
 {
 "abductor": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0156",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "adductor": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0157",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "affondi": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0115",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "alzate-frontali": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0033",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "alzate-laterali": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0018",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "alzate-laterali-cavi": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "cable-lateral-raise",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "alzate-posteriori": {
+"keys": [
+0,
+1,
+2
+],
 "n": 3,
 "ref": "bent-over-rear-delt-raise",
+"smooth": [
+false,
+false
+],
 "src": "wg"
 },
 "arnold-press": {
-"n": 3,
+"keys": [
+0,
+1,
+7
+],
+"n": 8,
 "ref": "arnold-press",
+"smooth": [
+false,
+true
+],
 "src": "wg"
 },
 "bulgaro": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "bulgarian-split-squat",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "burpees": {
+"keys": [
+0,
+1,
+2
+],
 "n": 3,
 "ref": "burpee",
+"smooth": [
+false,
+false
+],
 "src": "wg"
 },
 "calf-raise": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0282",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "chest-press": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0066",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "corda": {
-"n": 3,
+"keys": [
+0,
+6,
+7
+],
+"n": 8,
 "ref": "jump-rope",
+"smooth": [
+true,
+false
+],
 "src": "wg"
 },
 "croci-cavi": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0048",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "croci-manubri": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0056",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "crunch": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0291",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "crunch-bicicletta": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0284",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "crunch-cavi": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0288",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "crunch-inverso": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0287",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "curl-bilanciere": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0211",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "curl-cavi": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0212",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "curl-concentrato": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0220",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "curl-manubri": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0224",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "curl-martello": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0227",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "curl-scott": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0239",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "cyclette": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "cycling",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "dead-bug": {
-"n": 3,
+"keys": [
+0,
+1,
+7
+],
+"n": 8,
 "ref": "dead-bug",
+"smooth": [
+false,
+true
+],
 "src": "wg"
 },
 "dip": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "dip",
+"smooth": [
+true
+],
 "src": "wg"
 },
 "dip-panca": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0162",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "ellittica": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "elliptical",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "estensioni-sopra-testa": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "dumbbell-overhead-tricep-extension",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "face-pull": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "face-pull",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "french-press": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0183",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "goblet-squat": {
-"n": 3,
+"keys": [
+0,
+6,
+7
+],
+"n": 8,
 "ref": "goblet-squat",
+"smooth": [
+true,
+false
+],
 "src": "wg"
 },
 "hip-thrust": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "hip-thrust",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "hyperextension": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0103",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "jumping-jack": {
+"keys": [
+0,
+1,
+2
+],
 "n": 3,
 "ref": "jumping-jack",
+"smooth": [
+false,
+false
+],
 "src": "wg"
 },
 "kettlebell-swing": {
-"n": 3,
+"keys": [
+0,
+6,
+7
+],
+"n": 8,
 "ref": "kettlebell-swing",
+"smooth": [
+true,
+false
+],
 "src": "wg"
 },
 "kickback-cavi": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0112",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "kickback-manubrio": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0204",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "lat-machine": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "wide-grip-lat-pulldown",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "lat-presa-stretta": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0096",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "leg-curl": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0117",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "leg-curl-seduto": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0119",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "leg-extension": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0142",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "leg-press": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0127",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "leg-raise": {
+"keys": [
+0,
+1,
+2
+],
 "n": 3,
 "ref": "lying-leg-raise",
+"smooth": [
+false,
+false
+],
 "src": "wg"
 },
 "leg-raise-sbarra": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "hanging-leg-raise",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "m-affondo": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "kneeling-hip-flexor-stretch",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "m-avanti": {
+"keys": [
+0,
+1,
+2
+],
 "n": 3,
 "ref": "toe-touch",
+"smooth": [
+false,
+false
+],
 "src": "wg"
 },
 "m-braccia-cerchi": {
+"keys": [
+0,
+1,
+2
+],
 "n": 3,
 "ref": "arm-circles",
+"smooth": [
+false,
+false
+],
 "src": "wg"
 },
 "m-braccio": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "cross-body-shoulder-stretch",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "m-caviglie": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0270",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "m-collo-flex": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0001",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "m-collo-lat": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0002",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "m-femorali": {
+"keys": [
+0,
+1,
+2
+],
 "n": 3,
 "ref": "hamstring-stretch",
+"smooth": [
+false,
+false
+],
 "src": "wg"
 },
 "m-ginocchia": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0277",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "m-marcia": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "high-knees",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "m-muro": {
+"keys": [
+0,
+1,
+2
+],
 "n": 3,
 "ref": "wall-push-up",
+"smooth": [
+false,
+false
+],
 "src": "wg"
 },
 "m-petto": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "doorway-chest-stretch",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "m-polpacci": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "wall-calf-stretch",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "m-quadricipite": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "standing-quad-stretch",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "m-sedia": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "chair-dip",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "m-slanci": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "leg-swings-stretch",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "m-squat": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "bodyweight-squat",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "military-press": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "overhead-press",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "mountain-climber": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "mountain-climber",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "panca-inclinata": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0043",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "panca-inclinata-manubri": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0061",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "panca-manubri": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0055",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "panca-multipower": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0078",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "panca-piana": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0042",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "pec-deck": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "pec-deck",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "piegamenti": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0077",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "piegamenti-stretti": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0188",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "plank": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "plank",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "plank-laterale": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0113",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "ponte-glutei": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0109",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "pulley-basso": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0025",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "pullover-cavi": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0092",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "pushdown-cavi": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0205",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "pushdown-corda": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0206",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "rematore-bilanciere": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "barbell-row",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "rematore-macchina": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "machine-row",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "rematore-manubrio": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "one-arm-dumbbell-row",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "reverse-pec-deck": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "reverse-pec-deck",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "russian-twist": {
+"keys": [
+0,
+1,
+2
+],
 "n": 3,
 "ref": "russian-twist",
+"smooth": [
+false,
+false
+],
 "src": "wg"
 },
 "scrollate": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0005",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "shoulder-press-macchina": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "machine-shoulder-press",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "shoulder-press-manubri": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "seated-dumbbell-press",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "squat": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0122",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "squat-jump": {
+"keys": [
+0,
+1,
+2
+],
 "n": 3,
 "ref": "jump-squat",
+"smooth": [
+false,
+false
+],
 "src": "wg"
 },
 "squat-multipower": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0124",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "stacco": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0099",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "stacco-rumeno": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0118",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "step-up": {
-"n": 2,
+"keys": [
+0,
+6
+],
+"n": 7,
 "ref": "0137",
+"smooth": [
+true
+],
 "src": "ek"
 },
 "stepper": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "stair-climber",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "sumo-squat": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0152",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "tapis-roulant": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "running",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "tirate-mento": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0014",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "trazioni": {
+"keys": [
+0,
+1
+],
 "n": 2,
 "ref": "0087",
+"smooth": [
+false
+],
 "src": "ek"
 },
 "trazioni-assistite": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "assisted-pull-up",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 },
 "vogatore": {
-"n": 3,
+"keys": [
+0,
+6,
+12
+],
+"n": 13,
 "ref": "rowing",
+"smooth": [
+true,
+true
+],
 "src": "wg"
 }
 }

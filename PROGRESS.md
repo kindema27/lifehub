@@ -208,8 +208,16 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Tolto "Box jump" dal catalogo (nessun disegno libero)
 - Test: 101/101
 
+## v1.11 — animazioni più fluide e nitide
+- [x] Ogni fotogramma ridisegnato con una linea di spessore identico (scheletro + tratto uniforme): niente più bordi che si ingrossano o si sfocano tra una posa e l'altra.
+- [x] Pose allineate tra loro (phase correlation + ECC): le parti ferme restano ferme.
+- [x] Fotogrammi intermedi generati con il flusso ottico (DIS), ognuno da un solo disegno deformato, mai due sovrapposti: 76 esercizi su 103 si muovono in modo continuo.
+- [x] Gli altri 27 passano da una posa all'altra con una dissolvenza breve (160 ms) tra disegni allineati.
+- [x] Nuovo player a timeline (avanti e indietro, pausa sulle pose, intermedi a 65 ms); con "riduci movimento" mostra solo le pose.
+- [x] Test sulla timeline (103/103 test verdi).
+
 ## Punto di ripresa
-Ultimo passo completato: v1.10.0 (disegni veri CC BY-SA al posto dell'omino, mobilità rifatta), 101/101 test verdi. Da provare: gesto indietro, notifiche mobilità, accesso con il progetto Supabase reale. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
+Ultimo passo completato: v1.11.0 (animazioni fluide con fotogrammi intermedi, linea uniforme e nitida), 103/103 test verdi. Da provare: gesto indietro, notifiche mobilità, accesso con il progetto Supabase reale. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5

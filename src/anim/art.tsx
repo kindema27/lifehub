@@ -1,10 +1,11 @@
-// Exercise illustrations: 2–3 drawn positions shown one after the other with a soft crossfade.
-// Drawings from Everkinetic and Workout Guide (Bryl Lim), CC BY-SA 4.0 — recoloured and cropped
-// (scripts/build_exercise_art.py). Credits in Impostazioni.
-import { useEffect, useState } from 'react'
+// Exercise illustrations. Every exercise has 2–3 drawn positions; where the motion could be followed,
+// in-between frames were generated so the figure moves (scripts/build_exercise_art.py). Lines have the
+// same thickness in every frame. Drawings from Everkinetic and Workout Guide (Bryl Lim), CC BY-SA 4.0 —
+// aligned, redrawn with a uniform line and cropped. Credits in Impostazioni.
+import { useEffect, useRef, useState } from 'react'
 import ART from './art.json'
 
-type Art = { n: number; src: 'ek' | 'wg'; ref: string }
+type Art = { n: number; keys: number[]; smooth: boolean[]; src: 'ek' | 'wg'; ref: string }
 const ARTS = ART as Record<string, Art>
 
 export const hasArt = (key: string | undefined) => !!key && key in ARTS
@@ -20,45 +21,64 @@ export const ART_CREDITS = [
 
 const url = (key: string) => `./exercises/${key}.webp`
 
-/** Frame order: forth and back for three frames (1 2 3 2), alternating for two. */
-const sequence = (n: number) => (n <= 2 ? Array.from({ length: n }, (_, i) => i) : [...Array.from({ length: n }, (_, i) => i), ...Array.from({ length: n - 2 }, (_, i) => n - 2 - i)])
+interface Step { frame: number; ms: number; fade: number }
 
-function Frame({ k, i, n, on, fade }: { k: string; i: number; n: number; on: boolean; fade: number }) {
-  return (
-    <div
-      aria-hidden
-      className="absolute inset-0"
-      style={{
-        backgroundImage: `url(${url(k)})`,
-        backgroundSize: `${n * 100}% 100%`,
-        backgroundPosition: n > 1 ? `${(i / (n - 1)) * 100}% 0` : '0 0',
-        backgroundRepeat: 'no-repeat',
-        opacity: on ? 1 : 0,
-        transition: `opacity ${fade}ms ease-in-out`,
-      }}
-    />
-  )
+/** Forth and back through the frames: a pause on each position, in-betweens at film speed, a short
+ *  crossfade where two positions follow each other without in-betweens. */
+export function timeline(a: Art): Step[] {
+  const forward = Array.from({ length: a.n }, (_, i) => i)
+  const order = [...forward, ...forward.slice(1, -1).reverse()]
+  const isKey = new Set(a.keys)
+  const ends = new Set([a.keys[0], a.keys[a.keys.length - 1]])
+  return order.map((frame, i) => {
+    const prev = order[(i - 1 + order.length) % order.length]
+    const fromKeyToKey = isKey.has(frame) && isKey.has(prev)
+    const ms = isKey.has(frame) ? (ends.has(frame) ? 700 : 380) : 65
+    return { frame, ms: fromKeyToKey ? ms + 160 : ms, fade: fromKeyToKey ? 160 : 0 }
+  })
 }
 
-/** Illustration that shows the movement. `still` shows one position (lists). `mirror` for the other side. */
+/** Illustration that shows the movement. `still` shows one frame (lists). `mirror` for the other side. */
 export function ExerciseArt({ k, size = 260, mirror = false, playing = true, still, className = '', label }: {
   k: string; size?: number | string; mirror?: boolean; playing?: boolean; still?: number; className?: string; label?: string
 }) {
   const a = ARTS[k]
-  const seq = a ? sequence(a.n) : [0]
-  const [step, setStep] = useState(0)
+  const [i, setI] = useState(0)
+  const steps = useRef<Step[]>([])
+  steps.current = a ? timeline(a) : []
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  useEffect(() => { setI(0) }, [k])
   useEffect(() => {
     if (!a || still != null || !playing || a.n < 2) return
-    const t = window.setInterval(() => setStep((s) => (s + 1) % seq.length), reduce ? 2200 : 1300)
-    return () => clearInterval(t)
-  }, [k, playing, still, a?.n]) // eslint-disable-line react-hooks/exhaustive-deps
+    const s = steps.current
+    const cur = s[i % s.length]
+    // reduced motion: only the drawn positions, slowly
+    const wait = reduce ? (a.keys.includes(cur.frame) ? 1800 : 0) : cur.ms
+    const t = window.setTimeout(() => setI((x) => (x + 1) % s.length), wait)
+    return () => clearTimeout(t)
+  }, [i, k, playing, still, reduce]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!a) return null
-  const cur = still != null ? Math.min(still, a.n - 1) : seq[step % seq.length]
+  const step = steps.current[i % steps.current.length]
+  const cur = still != null ? a.keys[Math.min(still, a.keys.length - 1)] : step.frame
+  const fade = still != null || reduce ? 0 : step.fade
   const dim = typeof size === 'number' ? `${size}px` : size
   return (
     <div role="img" aria-label={label ?? 'Illustrazione dell’esercizio'} className={`relative ${className}`} style={{ width: dim, height: typeof size === 'number' ? dim : undefined, aspectRatio: '1 / 1', transform: mirror ? 'scaleX(-1)' : undefined }}>
-      {Array.from({ length: a.n }, (_, i) => <Frame key={i} k={k} i={i} n={a.n} on={i === cur} fade={reduce ? 0 : 480} />)}
+      {Array.from({ length: a.n }, (_, f) => (
+        <div
+          key={f}
+          aria-hidden
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `url(${url(k)})`,
+            backgroundSize: `${a.n * 100}% 100%`,
+            backgroundPosition: a.n > 1 ? `${(f / (a.n - 1)) * 100}% 0` : '0 0',
+            backgroundRepeat: 'no-repeat',
+            opacity: f === cur ? 1 : 0,
+            transition: fade ? `opacity ${fade}ms ease-in-out` : 'none',
+          }}
+        />
+      ))}
     </div>
   )
 }

@@ -109,7 +109,7 @@ Usa o il collegamento o l'import da file per lo stesso conto: i due metodi ricon
 La funzione è scritta seguendo la documentazione di Enable Banking ma non è stata provata con un conto reale: al primo collegamento controlla che i movimenti arrivino corretti.
 
 ## Disegni degli esercizi
-Le illustrazioni in `public/exercises/` vengono da [Everkinetic](https://github.com/everkinetic/data) e [Workout Guide](https://github.com/bryllim/workout-guide) di Bryl Lim, licenza CC BY-SA 4.0 (ricolorate e ritagliate; restano CC BY-SA 4.0, vedi `public/exercises/LICENSE.md`). Per rigenerarle: clona i due repository in `../ext` e lancia `python3 scripts/build_exercise_art.py ../ext`; la scelta del disegno per ogni esercizio è in `scripts/exercise_art_map.json`.
+Le illustrazioni in `public/exercises/` vengono da [Everkinetic](https://github.com/everkinetic/data) e [Workout Guide](https://github.com/bryllim/workout-guide) di Bryl Lim, licenza CC BY-SA 4.0 (allineate, ridisegnate con una linea uniforme, con fotogrammi intermedi generati dal flusso ottico dove il movimento è riconoscibile, ricolorate e ritagliate; restano CC BY-SA 4.0, vedi `public/exercises/LICENSE.md`). Per rigenerarle: clona i due repository in `../ext` e lancia `python3 scripts/build_exercise_art.py ../ext` (serve `pip install opencv-python-headless scikit-image`); la scelta del disegno per ogni esercizio è in `scripts/exercise_art_map.json`.
 
 ## Widget e pulsanti nelle notifiche (Android)
 
