@@ -1,3 +1,4 @@
+import { saveTextFile } from './files'
 import { db, SYNCED_TABLES, type Base } from '../db'
 import type { Table } from 'dexie'
 
@@ -15,15 +16,7 @@ export async function exportAll(): Promise<BackupFile> {
 }
 
 export function downloadJson(data: unknown, filename: string) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  return saveTextFile(filename, JSON.stringify(data, null, 2), 'application/json')
 }
 
 /** Merge a backup into the local DB: for each record the newest updatedAt wins. Returns rows written. */

@@ -79,19 +79,24 @@ export interface ParsedPlan {
 const WEEKDAY_WORD = /(?<![a-zà-ù])(luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica)(?![a-zà-ù])/i
 const DAY_NUM = /\b(\d{1,2})\s*[°ºo^]?\s*giorno\b|\bgiorno\s*(\d{1,2})\b/i
 
-/** A line that is only a day heading: "1° GIORNO", "Giorno 2", "Martedì", "Martedì - 1° giorno". */
-export function dayHeading(line: string): { label: string; weekday: number | null } | null {
-  const wd = line.match(WEEKDAY_WORD)
+const unaccent = (w: string) => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+
+/** A line that is only a day heading: "1° GIORNO", "Giorno 2", "Martedì", "Martedì - 1° giorno",
+ *  "Lunedì, Giovedì - 2° giorno" (same day on more weekdays), "1° giorno (Giorno tipo)" (own name). */
+export function dayHeading(line: string): { label: string; weekday: number | null; weekdays: number[] } | null {
+  let custom: string | null = null
+  const named = line.match(/^(.*?)\s*\(([^()]+)\)\s*$/)
+  if (named && DAY_NUM.test(named[1])) { custom = named[2].trim(); line = named[1] }
+  const all = new RegExp(WEEKDAY_WORD.source, 'gi')
+  const wds = [...line.matchAll(all)].map((m) => m[1])
   const num = line.match(DAY_NUM)
-  if (!wd && !num) return null
-  const rest = line.replace(WEEKDAY_WORD, '').replace(DAY_NUM, '').replace(/[\s\-–—:.,()°º|/]+/g, '')
+  if (!wds.length && !num) return null
+  const rest = line.replace(all, '').replace(DAY_NUM, '').replace(/(?<![a-z])e(?![a-z])/gi, '').replace(/[\s\-–—:.,()°º|/]+/g, '')
   if (rest) return null
-  if (wd) {
-    const w = wd[1].toLowerCase()
-    const weekday = WEEKDAYS.indexOf(w.normalize('NFD').replace(/[̀-ͯ]/g, ''))
-    return { label: w.charAt(0).toUpperCase() + w.slice(1), weekday }
-  }
-  return { label: `Giorno ${num![1] ?? num![2]}`, weekday: null }
+  const weekdays = wds.map((w) => WEEKDAYS.indexOf(unaccent(w))).filter((i) => i >= 0)
+  const first = wds[0]?.toLowerCase()
+  const label = custom ?? (wds.length === 1 ? first.charAt(0).toUpperCase() + first.slice(1) : `Giorno ${num ? (num[1] ?? num[2]) : 1}`)
+  return { label, weekday: weekdays.length === 1 ? weekdays[0] : null, weekdays }
 }
 
 const FREQ_HEAD = /^\s*(frequenz[ae]|sostituzioni|secondi\s+piatti)\b/i
@@ -107,7 +112,7 @@ export function parseFrequency(line: string): [string, number] | null {
     proteinGroup(line)
   const m = n.match(/(\d+)(?:\s*-\s*(\d+))?\s*(?:volt|x)/)
   if (!group || !m) return null
-  return [group, Math.max(1, Number(m[2] ?? m[1]))]
+  return [group, Number(m[2] ?? m[1])]
 }
 
 export function parsePlanText(text: string): ParsedPlan {
@@ -136,7 +141,7 @@ export function parsePlanText(text: string): ParsedPlan {
   }
 
   for (const raw of lines) {
-    if (!raw) continue
+    if (!raw || raw.startsWith('#') || raw.startsWith('//')) continue // comments (template instructions)
     let line = raw
     if (FREQ_HEAD.test(line)) { section = 'freq'; continue }
     if (NOTES_HEAD.test(line)) { section = 'notes'; continue }
@@ -145,7 +150,7 @@ export function parsePlanText(text: string): ParsedPlan {
       section = 'plan'
       day = { id: uid('d'), label: h.label, slots: [] }
       days.push(day)
-      if (h.weekday != null && h.weekday >= 0) weekMap[h.weekday] = day.id
+      for (const wd of h.weekdays) weekMap[wd] = day.id
       slot = null
       option = null
       continue
@@ -213,6 +218,7 @@ export function parsePlanText(text: string): ParsedPlan {
       .filter((s) => s.options.length)
   }
   const kept = days.filter((dd) => dd.slots.length)
+  for (let i = 0; i < 7; i++) if (weekMap[i] && !kept.some((dd) => dd.id === weekMap[i])) weekMap[i] = null
   // "Giorno N" headings with no weekday: map in order Mon..Sun
   if (kept.length && !weekMap.some((w) => w !== null)) kept.forEach((dd, i) => { if (i < 7) weekMap[i] = dd.id })
   return { days: kept, weekMap, skipped, targets, notes: notes.join('\n') }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { guessAisle, proteinGroup } from './catalog'
 import { dayHeading, parseChoice, parseFrequency, parseLine, parsePlanText } from './parse'
 import { SAMPLE_PLAN_TEXT } from './sample'
+import { PLAN_TEMPLATE, planToText } from './planText'
 import { buildShopping, formatQty, mergeShopping } from './shopping'
 import { addDays, generateWeek, mondayOf, type VarietySettings } from './variety'
 import type { Plan } from './types'
@@ -86,13 +87,56 @@ Impegnati a…
     expect(p.skipped).toEqual([])
   })
   it('day headings and frequencies', () => {
-    expect(dayHeading('MERCOLEDÌ')).toEqual({ label: 'Mercoledì', weekday: 2 })
-    expect(dayHeading('3° GIORNO')).toEqual({ label: 'Giorno 3', weekday: null })
+    expect(dayHeading('MERCOLEDÌ')).toEqual({ label: 'Mercoledì', weekday: 2, weekdays: [2] })
+    expect(dayHeading('3° GIORNO')).toEqual({ label: 'Giorno 3', weekday: null, weekdays: [] })
+    expect(dayHeading('Lunedì, Mercoledì e Venerdì - 1° giorno (Allenamento)')).toEqual({ label: 'Allenamento', weekday: null, weekdays: [0, 2, 4] })
+    expect(dayHeading('Lunedì e pesce')).toBeNull()
     expect(dayHeading('Lunedì: pasta 80 g')).toBeNull()
     expect(parseFrequency('SALUMI (Bresaola, prosciutto crudo e cotto) <1 volta')).toEqual(['salumi', 1])
     expect(parseFrequency('Legumi freschi o in scatola 3-4 volte')).toEqual(['legumi', 4])
     expect(proteinGroup('Pesci di mare')).toBe('pesce')
     expect(proteinGroup('Formaggi freschi')).toBe('formaggi')
+  })
+})
+
+const shape = (p: { days: Plan['days'] }) =>
+  p.days.map((d) => [d.label, d.slots.map((s) => [s.meal, s.options.map((o) => o.items.map((i) => i.choices.map((c) => `${c.food}|${c.qty}|${c.unit}`)))])])
+
+describe('plan as text', () => {
+  it('the template parses into one example day and empty goals', () => {
+    const p = parsePlanText(PLAN_TEMPLATE)
+    expect(p.skipped).toEqual([])
+    expect(p.days.map((d) => d.label)).toEqual(['Lunedì'])
+    expect(p.weekMap).toEqual([p.days[0].id, null, null, null, null, null, null])
+    const [col, , pra] = p.days[0].slots
+    expect(col.options).toHaveLength(2)
+    expect(col.options[0].items[0].choices[0]).toEqual({ food: 'Latte parzialmente scremato', qty: 200, unit: 'ml' })
+    expect(pra.options[0].items[0].choices.map((c) => c.food)).toEqual(['Pasta di semola', 'Riso', 'Farro'])
+    expect(Object.values(p.targets)).toEqual([0, 0, 0, 0, 0, 0, 0])
+    expect(p.notes).toBe('')
+  })
+  it('export and re-import give back the same plan', () => {
+    for (const text of [SAMPLE_PLAN_TEXT, PLAN_TEMPLATE]) {
+      const a = parsePlanText(text)
+      const plan: Plan = { id: 'x', name: 'Prova', active: true, days: a.days, weekMap: a.weekMap, notes: 'Bere 2 L di acqua\nNiente fritture', updatedAt: 0 }
+      const b = parsePlanText(planToText(plan, { pesce: 4, 'carne bianca': 3, uova: 0 }))
+      expect(shape(b)).toEqual(shape(a))
+      expect(b.weekMap.map((id) => b.days.findIndex((d) => d.id === id))).toEqual(a.weekMap.map((id) => a.days.findIndex((d) => d.id === id)))
+      expect(b.targets).toEqual({ pesce: 4, 'carne bianca': 3 })
+      expect(b.notes).toBe('Bere 2 L di acqua\nNiente fritture')
+      expect(b.skipped).toEqual([])
+    }
+  })
+  it('keeps own day names and a day used on more weekdays', () => {
+    const a = parsePlanText(SAMPLE_PLAN_TEXT)
+    const A = { ...a.days[0], id: 'A', label: 'Allenamento' }
+    const B = { ...a.days[0], id: 'B', label: 'Riposo' }
+    const plan: Plan = { id: 'x', name: 'Due giorni', active: true, days: [A, B], weekMap: ['A', 'B', 'A', 'B', 'A', 'B', 'B'], updatedAt: 0 }
+    const text = planToText(plan)
+    expect(text).toContain('Lunedì, Mercoledì, Venerdì - 1° giorno (Allenamento)')
+    const b = parsePlanText(text)
+    expect(b.days.map((d) => d.label)).toEqual(['Allenamento', 'Riposo'])
+    expect(b.weekMap.map((id) => b.days.findIndex((d) => d.id === id))).toEqual([0, 1, 0, 1, 0, 1, 1])
   })
 })
 

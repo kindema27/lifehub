@@ -7,7 +7,13 @@ import { setSetting, useSetting } from '../../settings'
 import { Button, Card, Chip, Field, inputCls } from '../../ui'
 import { NC, NHEX } from './common'
 import { ImportPanel } from './Import'
+import { saveTextFile } from '../../lib/files'
+import { planToText } from '../../nutrition/planText'
 
+const fileName = (name: string) => {
+  const slug = name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lifehub'
+  return `${slug.startsWith('piano') ? slug : `piano-${slug}`}.txt`
+}
 const WEEKDAYS = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom']
 const UNITS = ['g', 'ml', 'pz', 'q.b.', 'cucchiai', 'cucchiaini', 'fette']
 
@@ -158,6 +164,7 @@ function VarietyCard() {
 
 export default function PianoTab({ plan }: { plan: Plan }) {
   const plans = usePlans()
+  const nutrition = useSetting('nutrition')
   const [draft, setDraft] = useState<Plan>(() => clone(plan))
   const [dayIdx, setDayIdx] = useState(0)
   const [saved, setSaved] = useState(true)
@@ -249,6 +256,7 @@ export default function PianoTab({ plan }: { plan: Plan }) {
               <span>{p.name}{p.active && <span className="ml-2 text-xs" style={{ color: NHEX }}>attivo</span>}</span>
               <span className="flex gap-3">
                 {!p.active && <button className="underline" onClick={() => savePlan({ ...p, active: true })}>Attiva</button>}
+                <button className="underline" onClick={() => void saveTextFile(fileName(p.name), planToText(p, p.active ? nutrition.targets : {}))}>Esporta</button>
                 <button className="text-muted underline" onClick={() => deletePlan(p.id)}>Elimina</button>
               </span>
             </li>

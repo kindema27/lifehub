@@ -224,8 +224,15 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Catalogo: "pesci" e "formaggi" riconosciuti come fonti proteiche e reparti.
 - [x] Trascritto il piano di Ema (7 giorni, frequenze, 12 regole) in piano-dott-ettori.txt fuori dal repo; verificato l'import end-to-end (menu, macro, spesa). 105/105 test verdi.
 
+## v1.13 — modello di piano da scaricare, esporta e reimporta
+- [x] "Scarica il modello" nell'import: modello-piano-lifehub.txt con istruzioni (righe # ignorate), un giorno d'esempio, i 7 giorni da compilare, frequenze a 0 e regole.
+- [x] "Esporta" per ogni piano (Altri piani): stesso formato del modello e di piano-dott-ettori.txt, reimportabile senza perdite (test di andata e ritorno, verificato anche sul piano di Ema).
+- [x] Formato: commenti #, "Lunedì, Mercoledì e Venerdì - 1° giorno" (stesso giorno su più giorni della settimana), nome proprio "1° giorno (Allenamento)", "0 volte" = nessun obiettivo.
+- [x] Salvataggio file nell'app Android: @capacitor/filesystem + @capacitor/share (foglio di condivisione: Drive, File, WhatsApp…); sul web resta il download. Vale anche per il backup in Impostazioni, che sul telefono prima non scaricava.
+- [x] 108/108 test verdi.
+
 ## Punto di ripresa
-Ultimo passo completato: v1.12.0 (import del piano del nutrizionista con alternative, frequenze e regole), 105/105 test verdi. Da provare: gesto indietro, notifiche mobilità, accesso con il progetto Supabase reale. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
+Ultimo passo completato: v1.13.0 (modello di piano scaricabile, esporta/reimporta, file condivisi dal telefono), 108/108 test verdi. Da provare sul telefono: foglio di condivisione per modello, esporta piano e backup. Da provare: gesto indietro, notifiche mobilità, accesso con il progetto Supabase reale. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5

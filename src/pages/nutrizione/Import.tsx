@@ -4,6 +4,8 @@ import { textFromImage, textFromPdf } from '../../nutrition/extract'
 import { parsePlanText, type ParsedPlan } from '../../nutrition/parse'
 import { mealLabel } from '../../nutrition/types'
 import { getSetting, setSetting } from '../../settings'
+import { saveTextFile } from '../../lib/files'
+import { PLAN_TEMPLATE } from '../../nutrition/planText'
 import { Button, Card } from '../../ui'
 import { NC } from './common'
 import { useNavigate } from 'react-router-dom'
@@ -63,14 +65,26 @@ export function ImportPanel({ onDone }: { onDone?: () => void }) {
 
   return (
     <Card title="Importa il piano">
-      <p className="mb-3 text-sm text-muted">
-        Carica il PDF, una foto o un file di testo del piano, oppure incolla il testo. Riconosco giorni ("Martedì", "1° giorno"), pasti,
-        opzioni ("Opzione 1"), alternative ("Oppure: riso basmati (90g), riso integrale (100g)") e grammature. Se il testo ha una sezione
-        "Frequenze" (es. "Pesce: 3-4 volte") o "Regole", le salvo con il piano. Poi controlli tutto nell'editor.
+      <p className="mb-2 text-sm text-muted">
+        Carica il piano (PDF, foto o file di testo) o incolla il testo. Il modo più sicuro è il modello: scaricalo, compilalo e caricalo qui.
+        Puoi mandarlo anche ad altri, e con "Esporta" riottieni un piano nello stesso formato.
       </p>
+      <details className="mb-3 text-sm text-muted">
+        <summary className="cursor-pointer">Come scrivere il testo</summary>
+        <ul className="mt-1 list-disc space-y-0.5 pl-5">
+          <li>Giorno: "Martedì - 1° giorno" (o solo "1° giorno" per un giorno tipo)</li>
+          <li>Pasti: Colazione, Spuntino, Pranzo, Merenda, Cena</li>
+          <li>Un alimento per riga: "Pasta di semola: 80g"</li>
+          <li>Alternative: "Oppure: Riso (80g), Farro (80g)"</li>
+          <li>Pasti diversi a scelta: "Opzione 1", "Opzione 2"</li>
+          <li>In fondo: "Frequenze settimanali" (es. "Pesce: 3-4 volte") e "Regole"</li>
+          <li>Le righe che iniziano con # vengono ignorate</li>
+        </ul>
+      </details>
       <div className="flex flex-wrap gap-2">
-        <Button variant="soft" color={NC} onClick={() => fileRef.current?.click()}>PDF o foto</Button>
-        <input ref={fileRef} type="file" accept="application/pdf,image/*,.txt" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void readFile(f); e.target.value = '' }} />
+        <Button variant="soft" color={NC} onClick={() => fileRef.current?.click()}>PDF, foto o testo</Button>
+        <Button variant="ghost" onClick={() => void saveTextFile('modello-piano-lifehub.txt', PLAN_TEMPLATE)}>Scarica il modello</Button>
+        <input ref={fileRef} type="file" accept="application/pdf,image/*,text/plain,.txt" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void readFile(f); e.target.value = '' }} />
       </div>
       <textarea
         className="mt-3 h-44 w-full rounded-xl border border-line p-3 text-sm outline-none focus:border-ink"
