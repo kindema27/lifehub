@@ -216,8 +216,16 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Nuovo player a timeline (avanti e indietro, pausa sulle pose, intermedi a 65 ms); con "riduci movimento" mostra solo le pose.
 - [x] Test sulla timeline (103/103 test verdi).
 
+## v1.12 — import del piano del nutrizionista (formato a colonne per giorno)
+- [x] Parser: titoli giorno "1° GIORNO", "Giorno 3", "Martedì - 1° giorno" (giorno della settimana → abbinamento automatico); "Spuntino Matt." / "Spuntino Pom."; righe "Oppure: A (90g), B (100g)" come alternative dell'alimento sopra; formato "Alimento: 100g".
+- [x] Sezione "Frequenze"/"Sostituzioni" ("Pesce: 3-4 volte", "<1 volta") → obiettivi settimanali per fonte proteica nelle regole di varietà.
+- [x] Sezione "Regole"/"Note"/"Impegnati a"/"Ricorda che" → note del piano, mostrate nel tab Piano.
+- [x] PDF scansionato (senza testo): messaggio chiaro invece di un import vuoto.
+- [x] Catalogo: "pesci" e "formaggi" riconosciuti come fonti proteiche e reparti.
+- [x] Trascritto il piano di Ema (7 giorni, frequenze, 12 regole) in piano-dott-ettori.txt fuori dal repo; verificato l'import end-to-end (menu, macro, spesa). 105/105 test verdi.
+
 ## Punto di ripresa
-Ultimo passo completato: v1.11.0 (animazioni fluide con fotogrammi intermedi, linea uniforme e nitida), 103/103 test verdi. Da provare: gesto indietro, notifiche mobilità, accesso con il progetto Supabase reale. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
+Ultimo passo completato: v1.12.0 (import del piano del nutrizionista con alternative, frequenze e regole), 105/105 test verdi. Da provare: gesto indietro, notifiche mobilità, accesso con il progetto Supabase reale. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5

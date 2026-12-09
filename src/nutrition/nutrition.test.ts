@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { guessAisle, proteinGroup } from './catalog'
-import { parseChoice, parseLine, parsePlanText } from './parse'
+import { dayHeading, parseChoice, parseFrequency, parseLine, parsePlanText } from './parse'
 import { SAMPLE_PLAN_TEXT } from './sample'
 import { buildShopping, formatQty, mergeShopping } from './shopping'
 import { addDays, generateWeek, mondayOf, type VarietySettings } from './variety'
@@ -37,6 +37,62 @@ describe('catalog', () => {
     expect(proteinGroup('Bresaola')).toBe('salumi')
     expect(proteinGroup('Pesche')).toBeNull()
     expect(proteinGroup('Fagiolini')).toBeNull()
+  })
+})
+
+describe('parser: nutritionist format with day columns', () => {
+  const TEXT = `Martedì - 1° giorno
+Colazione
+Tè in tazza
+Biscotti integrali: 50g
+Oppure: Fette biscottate integrali (50g), Cornflakes (50g)
+Spuntino Matt.
+Frutta fresca: 200g
+Pranzo
+Riso: 100g
+Oppure: Riso basmati (90g), Riso integrale (100g)
+Pesci di mare: 160g
+Oppure Tonno sott'olio sgocciolato: 80g
+Verdure fresche
+
+2° GIORNO
+Cena
+Pizza
+
+Frequenze settimanali
+ALIMENTO  FREQUENZA SETTIMANALE
+Carne bianca: 2-3 volte
+Carne rossa <1 volta
+Pesce fresco o surgelato: 3-4 volte
+Pesce in scatola sgocciolato: 1 volta
+
+Impegnati a…
+• Bere almeno 2 L di acqua al giorno
+• Evitare le fritture`
+  it('reads days, alternatives, frequencies and rules', () => {
+    const p = parsePlanText(TEXT)
+    expect(p.days.map((d) => d.label)).toEqual(['Martedì', 'Giorno 2'])
+    expect(p.weekMap[1]).toBe(p.days[0].id)
+    const [col, spu, pra] = p.days[0].slots
+    expect(spu.meal).toBe('spuntino')
+    expect(spu.options[0].items).toHaveLength(1)
+    expect(col.options[0].items[1].choices.map((c) => c.food)).toEqual(['Biscotti integrali', 'Fette biscottate integrali', 'Cornflakes'])
+    const items = pra.options[0].items
+    expect(items[0].choices[1]).toEqual({ food: 'Riso basmati', qty: 90, unit: 'g' })
+    expect(items[1].choices[1]).toEqual({ food: "Tonno sott'olio sgocciolato", qty: 80, unit: 'g' })
+    expect(items[2].choices[0]).toEqual({ food: 'Verdure fresche', qty: null, unit: '' })
+    expect(p.targets).toEqual({ 'carne bianca': 3, 'carne rossa': 1, pesce: 5 })
+    expect(p.notes.split('\n')).toEqual(['Bere almeno 2 L di acqua al giorno', 'Evitare le fritture'])
+    expect(p.skipped).toEqual([])
+  })
+  it('day headings and frequencies', () => {
+    expect(dayHeading('MERCOLEDÌ')).toEqual({ label: 'Mercoledì', weekday: 2 })
+    expect(dayHeading('3° GIORNO')).toEqual({ label: 'Giorno 3', weekday: null })
+    expect(dayHeading('Lunedì: pasta 80 g')).toBeNull()
+    expect(parseFrequency('SALUMI (Bresaola, prosciutto crudo e cotto) <1 volta')).toEqual(['salumi', 1])
+    expect(parseFrequency('Legumi freschi o in scatola 3-4 volte')).toEqual(['legumi', 4])
+    expect(proteinGroup('Pesci di mare')).toBe('pesce')
+    expect(proteinGroup('Formaggi freschi')).toBe('formaggi')
   })
 })
 

@@ -179,7 +179,12 @@ export default function PianoTab({ plan }: { plan: Plan }) {
     <>
       <Card title="Piano attivo">
         <input className={inputCls + ' font-semibold'} value={draft.name} onChange={(e) => change({ ...draft, name: e.target.value })} />
-        {draft.notes && <p className="mt-2 text-xs text-muted">{draft.notes}</p>}
+        {draft.notes && (
+          <details className="mt-2 text-sm text-muted">
+            <summary className="cursor-pointer">Note e regole del piano</summary>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">{draft.notes.split('\n').filter(Boolean).map((n, i) => <li key={i}>{n}</li>)}</ul>
+          </details>
+        )}
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {draft.days.map((d, i) => (

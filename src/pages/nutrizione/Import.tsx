@@ -3,6 +3,7 @@ import { loadSamplePlan, newPlan, savePlan } from '../../nutrition/data'
 import { textFromImage, textFromPdf } from '../../nutrition/extract'
 import { parsePlanText, type ParsedPlan } from '../../nutrition/parse'
 import { mealLabel } from '../../nutrition/types'
+import { getSetting, setSetting } from '../../settings'
 import { Button, Card } from '../../ui'
 import { NC } from './common'
 import { useNavigate } from 'react-router-dom'
@@ -19,7 +20,12 @@ export function ImportPanel({ onDone }: { onDone?: () => void }) {
     try {
       if (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')) {
         setStatus('Leggo il PDF…')
-        setText(await textFromPdf(f))
+        const t = await textFromPdf(f)
+        if (!t.trim()) {
+          setStatus('Questo PDF è una scansione (un\'immagine, senza testo). Fai una foto di un giorno alla volta, oppure incolla o carica il piano come testo (.txt).')
+          return
+        }
+        setText(t)
         setStatus('Testo estratto dal PDF: controllalo e premi "Analizza".')
       } else if (f.type.startsWith('image/')) {
         setStatus('Riconosco il testo della foto… (la prima volta scarica il modello italiano, serve internet)')
@@ -42,7 +48,13 @@ export function ImportPanel({ onDone }: { onDone?: () => void }) {
 
   const create = async () => {
     if (!draft) return
-    await savePlan(newPlan(name.trim() || 'Piano', draft.days, draft.weekMap))
+    const plan = newPlan(name.trim() || 'Piano', draft.days, draft.weekMap)
+    if (draft.notes) plan.notes = draft.notes
+    await savePlan(plan)
+    if (Object.keys(draft.targets).length) {
+      const cur = await getSetting('nutrition')
+      await setSetting('nutrition', { targets: { ...cur.targets, ...draft.targets } })
+    }
     setDraft(null)
     setText('')
     onDone?.()
@@ -52,8 +64,9 @@ export function ImportPanel({ onDone }: { onDone?: () => void }) {
   return (
     <Card title="Importa il piano">
       <p className="mb-3 text-sm text-muted">
-        Carica il PDF o una foto del piano, oppure incolla il testo. Riconosco giorni, pasti (colazione, spuntino, pranzo, merenda, cena),
-        opzioni ("Opzione 1", "oppure") e grammature. Poi controlli tutto nell'editor.
+        Carica il PDF, una foto o un file di testo del piano, oppure incolla il testo. Riconosco giorni ("Martedì", "1° giorno"), pasti,
+        opzioni ("Opzione 1"), alternative ("Oppure: riso basmati (90g), riso integrale (100g)") e grammature. Se il testo ha una sezione
+        "Frequenze" (es. "Pesce: 3-4 volte") o "Regole", le salvo con il piano. Poi controlli tutto nell'editor.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button variant="soft" color={NC} onClick={() => fileRef.current?.click()}>PDF o foto</Button>
@@ -81,6 +94,12 @@ export function ImportPanel({ onDone }: { onDone?: () => void }) {
               </div>
             </div>
           ))}
+          {Object.keys(draft.targets).length > 0 && (
+            <p className="mb-2 text-sm text-muted">
+              Volte a settimana: {Object.entries(draft.targets).map(([g, n]) => `${g} ${n}`).join(', ')}. Le uso come obiettivi per la varietà.
+            </p>
+          )}
+          {draft.notes && <p className="mb-2 text-sm text-muted">{draft.notes.split('\n').length} note e regole: le trovi sotto il nome del piano.</p>}
           {draft.skipped.length > 0 && (
             <details className="mb-2 text-xs text-muted">
               <summary>{draft.skipped.length} righe ignorate</summary>

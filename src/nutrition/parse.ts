@@ -1,5 +1,6 @@
 // Turn the text of a nutrition plan (typed, pasted, from a PDF or OCR) into a draft plan (NUT-12).
 // Heuristic: the result is always reviewed by the user in the editor before saving.
+import { normalize, PROTEIN_GROUPS, proteinGroup } from './catalog'
 import type { Choice, Meal, PlanDay, PlanItem, PlanOption, PlanSlot } from './types'
 
 let seq = 0
@@ -7,7 +8,7 @@ const uid = (p: string) => `${p}-${Date.now().toString(36)}-${(seq++).toString(3
 
 const DAY_RE = /^\s*(luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica|giorno\s*(?:tipo|\d+))(?=$|[\s:.,-])[\s:.-]*/i
 const WEEKDAYS = ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica']
-const MEAL_RE = /^\s*(prima\s+colazione|colazione|spuntino(?:\s+di\s+met[aà]\s+mattina|\s+mattutino|\s+pomeridiano)?|merenda|pranzo|cena)(?=$|[\s:.,-])[\s:.-]*/i
+const MEAL_RE = /^\s*(prima\s+colazione|colazione|spuntino(?:\s+di\s+met[aà]\s+mattina|\s+mattutino|\s+pomeridiano|\s+matt(?:ina)?\.?|\s+pom\.?)?|merenda|pranzo|cena)(?=$|[\s:.,-])[\s:.-]*/i
 const OPTION_RE = /^\s*(?:opzione|alternativa|variante|scelta)\s*\d*\s*[:.)-]?\s*|^\s*oppure\s*[:]?\s*$/i
 const QTY_RE = /(\d+(?:[.,]\d+)?)\s*(kg|gr|grammi|g|ml|cl|lt|l|pz|pezzi|pezzo|cucchiai(?:ni|no|o)?|fette|fetta|vasett[oi]|bicchier[ei]|tazz[ae])\b\.?/i
 const LEADING_COUNT_RE = /^(\d+)\s+(?!g\b|gr\b|ml\b)/i
@@ -15,7 +16,7 @@ const LEADING_COUNT_RE = /^(\d+)\s+(?!g\b|gr\b|ml\b)/i
 function mealOf(word: string): Meal {
   const w = word.toLowerCase()
   if (w.includes('colazione')) return 'colazione'
-  if (w.includes('pomeridian') || w.includes('merenda')) return 'merenda'
+  if (w.includes('pom') || w.includes('merenda')) return 'merenda'
   if (w.includes('spuntino')) return 'spuntino'
   if (w.includes('pranzo')) return 'pranzo'
   return 'cena'
@@ -46,7 +47,7 @@ export function parseChoice(raw: string): Choice | null {
       s = s.slice(0, t.index)
     }
   }
-  const food = s.replace(/^(di|d')\s*/i, '').replace(/\s*[(:,;.-]+\s*$/, '').replace(/\s+/g, ' ').trim()
+  const food = s.replace(/\(\s*\)/g, ' ').replace(/^(di|d')\s*/i, '').replace(/\s*[(:,;.-]+\s*$/, '').replace(/\s+/g, ' ').trim()
   if (!food) return null
   return { food: food.charAt(0).toUpperCase() + food.slice(1), qty, unit: unit || (qty != null ? 'g' : '') }
 }
@@ -69,6 +70,44 @@ export interface ParsedPlan {
   days: PlanDay[]
   weekMap: (string | null)[]
   skipped: string[]
+  /** times per week for each protein source, from a "Frequenze"/"Sostituzioni" section */
+  targets: Record<string, number>
+  /** rules from a "Regole"/"Note"/"Impegnati a"/"Ricorda" section */
+  notes: string
+}
+
+const WEEKDAY_WORD = /(?<![a-zà-ù])(luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica)(?![a-zà-ù])/i
+const DAY_NUM = /\b(\d{1,2})\s*[°ºo^]?\s*giorno\b|\bgiorno\s*(\d{1,2})\b/i
+
+/** A line that is only a day heading: "1° GIORNO", "Giorno 2", "Martedì", "Martedì - 1° giorno". */
+export function dayHeading(line: string): { label: string; weekday: number | null } | null {
+  const wd = line.match(WEEKDAY_WORD)
+  const num = line.match(DAY_NUM)
+  if (!wd && !num) return null
+  const rest = line.replace(WEEKDAY_WORD, '').replace(DAY_NUM, '').replace(/[\s\-–—:.,()°º|/]+/g, '')
+  if (rest) return null
+  if (wd) {
+    const w = wd[1].toLowerCase()
+    const weekday = WEEKDAYS.indexOf(w.normalize('NFD').replace(/[̀-ͯ]/g, ''))
+    return { label: w.charAt(0).toUpperCase() + w.slice(1), weekday }
+  }
+  return { label: `Giorno ${num![1] ?? num![2]}`, weekday: null }
+}
+
+const FREQ_HEAD = /^\s*(frequenz[ae]|sostituzioni|secondi\s+piatti)\b/i
+const NOTES_HEAD = /^\s*(regole|note|indicazioni|consigli|impegnati\s+a|ricorda(?:\s+che)?)\b[\s:.…]*$/i
+
+/** "Carne bianca: 2-3 volte" → ['carne bianca', 3]; "<1 volta" counts as 1. */
+export function parseFrequency(line: string): [string, number] | null {
+  const n = normalize(line)
+  const group = PROTEIN_GROUPS.find((g) => n.includes(g)) ??
+    (n.includes('carne') && n.includes('bianc') ? 'carne bianca' : null) ??
+    (n.includes('carne') && n.includes('ross') ? 'carne rossa' : null) ??
+    (n.includes('formagg') ? 'formaggi' : null) ??
+    proteinGroup(line)
+  const m = n.match(/(\d+)(?:\s*-\s*(\d+))?\s*(?:volt|x)/)
+  if (!group || !m) return null
+  return [group, Math.max(1, Number(m[2] ?? m[1]))]
 }
 
 export function parsePlanText(text: string): ParsedPlan {
@@ -76,6 +115,9 @@ export function parsePlanText(text: string): ParsedPlan {
   const days: PlanDay[] = []
   const weekMap: (string | null)[] = [null, null, null, null, null, null, null]
   const skipped: string[] = []
+  const targets: Record<string, number> = {}
+  const notes: string[] = []
+  let section: 'plan' | 'freq' | 'notes' = 'plan'
   let day: PlanDay | null = null
   let slot: PlanSlot | null = null
   let option: PlanOption | null = null
@@ -96,6 +138,36 @@ export function parsePlanText(text: string): ParsedPlan {
   for (const raw of lines) {
     if (!raw) continue
     let line = raw
+    if (FREQ_HEAD.test(line)) { section = 'freq'; continue }
+    if (NOTES_HEAD.test(line)) { section = 'notes'; continue }
+    const h = dayHeading(line)
+    if (h) {
+      section = 'plan'
+      day = { id: uid('d'), label: h.label, slots: [] }
+      days.push(day)
+      if (h.weekday != null && h.weekday >= 0) weekMap[h.weekday] = day.id
+      slot = null
+      option = null
+      continue
+    }
+    if (section === 'freq' && !MEAL_RE.test(line)) {
+      const f = parseFrequency(line)
+      if (f) targets[f[0]] = (targets[f[0]] ?? 0) + f[1]
+      else if (!/alimento|frequenza/i.test(line)) skipped.push(raw)
+      continue
+    }
+    if (section === 'notes' && !MEAL_RE.test(line)) {
+      notes.push(line.replace(/^[\s•·*\-–—>]+/, ''))
+      continue
+    }
+    section = 'plan'
+    const alt = line.match(/^\s*oppure\b[\s:]*(\S.*)$/i)
+    if (alt && option && (option as PlanOption).items.length) {
+      // "Oppure: riso basmati (90g), riso integrale (100g)" = more equivalents of the item above
+      const items = (option as PlanOption).items
+      const extra = alt[1].split(/\s*[;,]\s*/).map(parseChoice).filter(Boolean) as Choice[]
+      if (extra.length) { items[items.length - 1].choices.push(...extra); continue }
+    }
     const d = line.match(DAY_RE)
     if (d) {
       const label = d[1].charAt(0).toUpperCase() + d[1].slice(1).toLowerCase()
@@ -143,5 +215,5 @@ export function parsePlanText(text: string): ParsedPlan {
   const kept = days.filter((dd) => dd.slots.length)
   // "Giorno N" headings with no weekday: map in order Mon..Sun
   if (kept.length && !weekMap.some((w) => w !== null)) kept.forEach((dd, i) => { if (i < 7) weekMap[i] = dd.id })
-  return { days: kept, weekMap, skipped }
+  return { days: kept, weekMap, skipped, targets, notes: notes.join('\n') }
 }

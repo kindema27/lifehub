@@ -28,9 +28,9 @@ const AISLE_WORDS: [string, string[]][] = [
   ['Frutta e verdura', ['fagiolini', 'piselli freschi', 'fave fresche']],
   ['Surgelati', ['surgelat', 'gelato']],
   ['Salumi', ['prosciutto', 'bresaola', 'speck', 'salame', 'mortadella', 'fesa di tacchino a fette']],
-  ['Pesce', ['salmone', 'merluzzo', 'orata', 'branzino', 'spigola', 'sgombro', 'alici', 'acciughe', 'gamberi', 'pesce', 'platessa', 'sogliola', 'sardine', 'polpo', 'calamari', 'seppie', 'cozze', 'vongole', 'trota', 'nasello', 'tonno fresco']],
+  ['Pesce', ['salmone', 'merluzzo', 'orata', 'branzino', 'spigola', 'sgombro', 'alici', 'acciughe', 'gamberi', 'pesce', 'pesci', 'platessa', 'sogliola', 'sardine', 'polpo', 'calamari', 'seppie', 'cozze', 'vongole', 'trota', 'nasello', 'tonno fresco']],
   ['Carne', ['pollo', 'tacchino', 'coniglio', 'manzo', 'vitello', 'maiale', 'agnello', 'macinato', 'hamburger', 'bistecca', 'fesa', 'petto', 'carne']],
-  ['Latticini e uova', ['latte', 'yogurt', 'mozzarella', 'ricotta', 'parmigiano', 'grana', 'formaggio', 'stracchino', 'feta', 'fiocchi di latte', 'scamorza', 'emmental', 'burro', 'uova', 'uovo', 'albume', 'kefir', 'skyr', 'philadelphia', 'quark']],
+  ['Latticini e uova', ['latte', 'yogurt', 'mozzarella', 'ricotta', 'parmigiano', 'grana', 'formaggio', 'formaggi', 'stracchino', 'feta', 'fiocchi di latte', 'scamorza', 'emmental', 'burro', 'uova', 'uovo', 'albume', 'kefir', 'skyr', 'philadelphia', 'quark']],
   ['Legumi e conserve', ['lenticchie', 'ceci', 'fagioli', 'piselli secchi', 'cicerchie', 'fave', 'tonno', 'passata', 'pelati', 'polpa di pomodoro', 'legumi', 'edamame', 'tofu', 'hummus']],
   ['Pane e cereali', ['pasta', 'riso', 'pane', 'farro', 'orzo', 'avena', 'fiocchi', 'fette biscottate', 'gallette', 'cracker', 'grissini', 'cous cous', 'couscous', 'quinoa', 'piadina', 'patate', 'gnocchi', 'muesli', 'cereali', 'farina', 'biscotti', 'polenta', 'bulgur', 'grano saraceno']],
   ['Bevande', ['acqua', 'succo', 'spremuta', 'bevanda', 'caffe', ' te ', 'tisana']],
@@ -50,11 +50,11 @@ export type ProteinGroup = (typeof PROTEIN_GROUPS)[number]
 const PROTEIN_WORDS: [ProteinGroup, string[]][] = [
   ['salumi', ['prosciutto', 'bresaola', 'speck', 'salame', 'mortadella']],
   ['legumi', ['lenticchie', 'ceci', 'fagioli', 'cicerchie', 'fave', 'legumi', 'edamame', 'tofu', 'hummus', 'piselli secchi']],
-  ['pesce', ['salmone', 'merluzzo', 'orata', 'branzino', 'spigola', 'sgombro', 'alici', 'acciughe', 'gamberi', 'pesce', 'platessa', 'sogliola', 'sardine', 'polpo', 'calamari', 'seppie', 'cozze', 'vongole', 'trota', 'nasello', 'tonno']],
+  ['pesce', ['salmone', 'merluzzo', 'orata', 'branzino', 'spigola', 'sgombro', 'alici', 'acciughe', 'gamberi', 'pesce', 'pesci', 'platessa', 'sogliola', 'sardine', 'polpo', 'calamari', 'seppie', 'cozze', 'vongole', 'trota', 'nasello', 'tonno']],
   ['carne bianca', ['pollo', 'tacchino', 'coniglio']],
   ['carne rossa', ['manzo', 'vitello', 'maiale', 'agnello', 'macinato', 'hamburger', 'bistecca']],
   ['uova', ['uova', 'uovo', 'albume', 'frittata']],
-  ['formaggi', ['mozzarella', 'ricotta', 'parmigiano', 'grana', 'formaggio', 'stracchino', 'feta', 'fiocchi di latte', 'scamorza', 'emmental', 'philadelphia']],
+  ['formaggi', ['mozzarella', 'ricotta', 'parmigiano', 'grana', 'formaggio', 'formaggi', 'stracchino', 'feta', 'fiocchi di latte', 'scamorza', 'emmental', 'philadelphia']],
 ]
 
 export function proteinGroup(food: string): ProteinGroup | null {
