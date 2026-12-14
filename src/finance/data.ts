@@ -117,6 +117,16 @@ export async function importBankFile(file: File, accountId: string, dir: FileDir
   return { added: fresh.length, duplicates: hashed.length - fresh.length, categorized }
 }
 
+/** Removes movements (kept as deleted, so the cancellation reaches the online copy and the other phones).
+ *  'importati' = from files and from the bank; 'tutti' = also cash and those typed by hand.
+ *  Categories, rules and budgets stay. The same files can be imported again afterwards. */
+export async function deleteTxns(which: 'importati' | 'tutti'): Promise<number> {
+  const rows = alive(await db.txns.toArray()).filter((t) => which === 'tutti' || t.source !== 'manuale')
+  const now = Date.now()
+  await db.txns.bulkPut(rows.map((t) => ({ ...t, deletedAt: now, updatedAt: now })))
+  return rows.length
+}
+
 export async function addManualTxn(p: { date: string; amount: number; description: string; categoryId: string | null }) {
   const acc = await ensureAccount('Contanti', 'contanti', 'manuale')
   await db.txns.put({ id: newId(), accountId: acc.id, ...p, categorizedBy: p.categoryId ? 'manuale' : null, source: 'manuale', hash: `m-${newId()}`, updatedAt: Date.now() })

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   addManualTxn, connectBank, deleteRule, ensureAccount, ensureFinanceSeed, importBankFile, setBudget, setCategory, syncBank,
-  useAccounts, useBudgets, useCategories, useRules, useTxns,
+  deleteTxns, useAccounts, useBudgets, useCategories, useRules, useTxns,
 } from '../finance/data'
 import { fileAccept } from '../lib/files'
 import { budgetStatus, detectRecurring, merchantKey, monthOf, monthReport, prevMonth, type FileDirection } from '../finance/logic'
@@ -234,6 +234,40 @@ function AbbonamentiTab() {
   )
 }
 
+function DeleteTxnsCard({ onDone }: { onDone: (m: string) => void }) {
+  const txns = useTxns()
+  const [which, setWhich] = useState<'importati' | 'tutti'>('importati')
+  const [sure, setSure] = useState(false)
+  const n = txns.filter((t) => which === 'tutti' || t.source !== 'manuale').length
+  if (!txns.length) return null
+  return (
+    <Card title="Cancella i movimenti">
+      <p className="mb-3 text-sm text-muted">
+        Per ricominciare da capo, per esempio prima di reimportare l'anno intero. Categorie, regole e budget restano; i movimenti si possono
+        reimportare dagli stessi file.
+      </p>
+      <div className="mb-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Quali movimenti">
+        {([['importati', 'Importati (file e banca)'], ['tutti', 'Tutti, anche contanti e a mano']] as const).map(([k, label]) => (
+          <button key={k} role="radio" aria-checked={which === k} onClick={() => { setWhich(k); setSure(false) }}
+            className="rounded-full px-3.5 py-1.5 text-sm font-medium ring-1 ring-black/10"
+            style={which === k ? { background: FHEX, color: 'white' } : undefined}>{label}</button>
+        ))}
+      </div>
+      {sure ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button color="#d0425f" disabled={!n} onClick={async () => { const k = await deleteTxns(which); setSure(false); onDone(`${k} movimenti cancellati.`) }}>
+            Cancella {n} movimenti
+          </Button>
+          <Button variant="ghost" onClick={() => setSure(false)}>Annulla</Button>
+        </div>
+      ) : (
+        <Button variant="soft" color="#d0425f" disabled={!n} onClick={() => setSure(true)}>Cancella i movimenti…</Button>
+      )}
+      {sure && <p className="mt-2 text-xs text-muted">Non si annulla: se hai l'account, la cancellazione arriva anche online e sugli altri telefoni.</p>}
+    </Card>
+  )
+}
+
 function ContiTab() {
   const accounts = useAccounts()
   const rules = useRules()
@@ -310,6 +344,8 @@ function ContiTab() {
         {accounts.length > 0 && <p className="mt-3 text-xs text-muted">Conti: {accounts.map((a) => a.name).join(', ')}</p>}
       </Card>
       {msg && <Card><p className="text-sm">{msg}</p></Card>}
+
+      <DeleteTxnsCard onDone={setMsg} />
 
       <Card title="Regole di categoria">
         <p className="mb-2 text-sm text-muted">Se la descrizione contiene il testo, il movimento va nella categoria. Le crei anche dalla scheda di un movimento.</p>
