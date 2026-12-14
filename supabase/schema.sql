@@ -16,6 +16,12 @@ create index if not exists records_user_updated on public.records (user_id, upda
 
 alter table public.records enable row level security;
 
+-- Supabase projects created from 2026 no longer give the app's roles access to new tables:
+-- without this grant the app gets "permission denied for table records". Only signed-in users
+-- (authenticated), and the rules below still limit each one to their own rows.
+grant select, insert, update, delete on table public.records to authenticated;
+revoke all on table public.records from anon;
+
 drop policy if exists "own rows select" on public.records;
 drop policy if exists "own rows insert" on public.records;
 drop policy if exists "own rows update" on public.records;
