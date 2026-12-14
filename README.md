@@ -98,19 +98,18 @@ Per attivare gli account (una volta sola):
 La chiave `anon` è pubblica per natura: la protezione dei dati è data dalle regole RLS dello schema. Il backup JSON (Impostazioni → Backup) funziona anche senza account.
 
 ## Collegamento con la banca (Enable Banking, facoltativo)
-Il modo più semplice resta importare l'estratto conto: Finanze → Banca e import → "Scegli il file" (Excel .xlsx o CSV esportato da Intesa Sanpaolo).
-Per l'aggiornamento automatico:
-1. Registrati su enablebanking.com → Control Panel → crea un'applicazione **Production**; come redirect URL metti
-   `https://<PROJECT_REF>.supabase.co/functions/v1/bank/callback`. Scarica la chiave privata (.pem).
-2. Collega il tuo conto Intesa con "Activate by linking accounts": l'app diventa attiva in modalità ristretta (gratuita, solo i tuoi conti).
-3. Nel progetto Supabase: esegui di nuovo `supabase/schema.sql` (aggiunge le tabelle `bank_auth` e `bank_sessions`).
-4. Con la Supabase CLI:
-   ```bash
-   supabase secrets set ENABLEBANKING_APP_ID=<id-app> ENABLEBANKING_PRIVATE_KEY="$(cat chiave.pem)"
-   supabase functions deploy bank --no-verify-jwt
-   ```
-5. Nell'app (con la sincronizzazione attiva): Finanze → Banca e import → "Collega la banca", accedi a Intesa e torna nell'app → "Aggiorna".
-6. Facoltativo: aggiornamento giornaliero automatico con il blocco `cron.schedule` commentato in fondo a `schema.sql`.
+Il modo più semplice resta importare l'estratto conto: Spese → Banca e import → "Scegli il file" (Excel .xlsx o CSV esportato da Intesa Sanpaolo).
+Il collegamento automatico usa Enable Banking in **modalità ristretta** (gratuita): legge solo i conti collegati a mano nel loro pannello, quindi vale per i conti di chi gestisce il progetto, non per gli amici.
+
+1. enablebanking.com → registrati → Control Panel → **API applications** → nuova applicazione **Production**.
+   Redirect URL: `https://<PROJECT_REF>.supabase.co/functions/v1/bank/callback`. Scarica la chiave privata `.pem` e annota l'**Application ID**.
+2. Sull'applicazione: **Activate by linking accounts** → Italia → Intesa Sanpaolo → login della banca. L'app diventa attiva in modalità ristretta.
+3. Supabase → SQL Editor: esegui di nuovo tutto `supabase/schema.sql` (tabelle `bank_auth`, `bank_sessions` e i permessi della funzione).
+4. Supabase → Account → **Access Tokens** → nuovo token.
+5. GitHub → Settings → Secrets → Actions, nuovi segreti: `SUPABASE_ACCESS_TOKEN` (il token), `ENABLEBANKING_APP_ID`, `ENABLEBANKING_PRIVATE_KEY` (tutto il contenuto del `.pem`).
+6. Actions → **Funzione banca** → Run workflow: installa la funzione `bank` e le passa le chiavi.
+7. Nell'app, con l'account online: Spese → Banca e import → "Collega la banca", login Intesa, torna nell'app → "Aggiorna".
+8. Facoltativo: aggiornamento giornaliero automatico con il blocco `cron.schedule` commentato in fondo a `schema.sql` (al posto della service_role key va la secret key `sb_secret_...`).
 
 L'accesso dura fino a 180 giorni (dipende dalla banca); l'app avvisa quando sta per scadere.
 Usa o il collegamento o l'import da file per lo stesso conto: i due metodi riconoscono i doppioni in modo diverso.

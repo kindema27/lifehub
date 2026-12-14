@@ -55,6 +55,10 @@ create table if not exists public.bank_sessions (
 alter table public.bank_auth enable row level security;
 alter table public.bank_sessions enable row level security;
 
+-- The Edge Function works as service_role: projects created from 2026 need these grants too.
+grant select, insert, update, delete on table public.records, public.bank_auth, public.bank_sessions to service_role;
+revoke all on table public.bank_auth, public.bank_sessions from anon, authenticated;
+
 -- Optional: daily bank sync at 06:30 UTC (needs the pg_cron and pg_net extensions enabled).
 -- Replace <PROJECT_REF> and <SERVICE_ROLE_KEY>.
 -- select cron.schedule('lifehub-bank-sync', '30 6 * * *', $$

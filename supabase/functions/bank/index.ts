@@ -7,7 +7,7 @@
 //   POST /bank/sync      (service role key, body {"all":true}) -> syncs every user (for the daily cron)
 //
 // Secrets (supabase secrets set ...): ENABLEBANKING_APP_ID, ENABLEBANKING_PRIVATE_KEY (PEM, PKCS#8)
-// Deploy: supabase functions deploy bank --no-verify-jwt   (the callback comes from the browser without a JWT;
+// Deploy: GitHub Actions → "Funzione banca", or supabase functions deploy bank --no-verify-jwt   (the callback comes from the browser without a JWT;
 // start/sync verify the user token themselves)
 //
 // NOTE: written against the Enable Banking API docs (https://enablebanking.com/docs/api/reference/);
@@ -18,7 +18,14 @@ import { SignJWT, importPKCS8 } from 'npm:jose@5'
 
 const API = 'https://api.enablebanking.com'
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
-const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+// New projects: secret keys (sb_secret_...) in SUPABASE_SECRET_KEYS; older ones: the legacy service_role key.
+const SERVICE_KEY = (() => {
+  try {
+    const k = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}')?.default
+    if (k) return k as string
+  } catch { /* not set */ }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+})()
 const APP_ID = Deno.env.get('ENABLEBANKING_APP_ID')!
 const PRIVATE_KEY = Deno.env.get('ENABLEBANKING_PRIVATE_KEY')!
 
