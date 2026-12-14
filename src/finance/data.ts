@@ -47,14 +47,44 @@ export async function ensureAccount(name = 'Intesa Sanpaolo', kind: Account['kin
   return a
 }
 
+/** Bank "Excel" files are often an HTML page or an Excel 2003 XML (SpreadsheetML) with an .xls name. */
+export function tableFromMarkup(text: string): unknown[][] | null {
+  const head = text.slice(0, 4000).toLowerCase()
+  if (typeof DOMParser === 'undefined') return null
+  if (head.includes('<workbook') || head.includes('urn:schemas-microsoft-com:office:spreadsheet')) {
+    const doc = new DOMParser().parseFromString(text, 'application/xml')
+    const rows = [...doc.getElementsByTagNameNS('*', 'Row')].map((r) =>
+      [...r.getElementsByTagNameNS('*', 'Cell')].map((c) => (c.textContent ?? '').trim()))
+    return rows.length ? rows : null
+  }
+  if (head.includes('<table')) {
+    const doc = new DOMParser().parseFromString(text, 'text/html')
+    const rows = [...doc.querySelectorAll('tr')].map((tr) => [...tr.querySelectorAll('th,td')].map((c) => (c.textContent ?? '').replace(/\s+/g, ' ').trim()))
+    return rows.length ? rows : null
+  }
+  return null
+}
+
 async function readTable(file: File): Promise<unknown[][]> {
   const name = file.name.toLowerCase()
   if (name.endsWith('.xlsx') || file.type.includes('spreadsheetml')) {
     const { readSheet } = await import('read-excel-file/browser')
     return (await readSheet(file)) as unknown[][]
   }
-  if (name.endsWith('.xls')) throw new Error('Il formato .xls vecchio non è supportato: esporta in Excel (.xlsx) o CSV.')
-  return parseCsv(await file.text())
+  const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer())
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
+    // a ZIP: an .xlsx with another name or type
+    const { readSheet } = await import('read-excel-file/browser')
+    return (await readSheet(file)) as unknown[][]
+  }
+  if (bytes[0] === 0xd0 && bytes[1] === 0xcf) {
+    throw new Error(`${file.name}: è un Excel vecchio (.xls). Aprilo e salvalo come .xlsx o CSV, poi caricalo di nuovo.`)
+  }
+  const text = await file.text()
+  const table = tableFromMarkup(text)
+  if (table) return table
+  if (/\.(pdf|png|jpe?g|docx?)$/i.test(name)) throw new Error(`${file.name}: serve l'estratto conto in Excel o CSV, non ${name.split('.').pop()?.toUpperCase()}.`)
+  return parseCsv(text)
 }
 
 export interface ImportResult {

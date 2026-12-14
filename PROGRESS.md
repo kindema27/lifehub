@@ -253,8 +253,13 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Testo: Intesa "Scarica PDF / Excel", filtro Periodo fino a 13 mesi indietro.
 - [x] 112/112 test verdi; provato con due .xlsx (Uscite_2026, Entrate_2026) importati insieme.
 
+## v1.16.1 — l'app Android sceglie anche i file Excel
+- [x] Nell'app Android il selettore di file filtrava per il primo tipo (si vedevano solo file di testo): nell'APK nessun filtro (`fileAccept` in lib/files.ts), il controllo lo fa il codice. Vale per l'estratto conto e per l'import del piano.
+- [x] Estratti conto ".xls" delle banche: pagina HTML o Excel 2003 XML (SpreadsheetML) letti come tabella; .xlsx con un altro nome riconosciuto dal contenuto; .xls binario vero → messaggio "salvalo come .xlsx o CSV".
+- [x] Provato con tre file insieme (HTML .xls, XML .xls, .xlsx rinominato): 5 movimenti importati. 112/112 test verdi.
+
 ## Punto di ripresa
-Ultimo passo completato: v1.16.0 (import di più file, entrate/uscite separate), 112/112 test verdi. Banca: workflow "Funzione banca" pronto, da provare con un conto reale. Repository: github.com/kindema27/lifehub (push da qui: git push origin master:main). Web: https://kindema27.github.io/lifehub/ (serve Settings → Pages → Source: GitHub Actions).
+Ultimo passo completato: v1.16.1 (selettore file Android senza filtro, .xls HTML/XML), 112/112 test verdi. Banca: workflow "Funzione banca" pronto, da provare con un conto reale. Repository: github.com/kindema27/lifehub (push da qui: git push origin master:main). Web: https://kindema27.github.io/lifehub/ (serve Settings → Pages → Source: GitHub Actions).
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5

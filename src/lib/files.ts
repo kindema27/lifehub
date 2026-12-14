@@ -40,3 +40,7 @@ export async function shareText(title: string, text: string): Promise<'shared' |
   await navigator.clipboard.writeText(text)
   return 'copied'
 }
+
+/** The `accept` of a file input. In the Android app the system picker often filters by the first type only
+ *  (only text files showed up for bank exports), so there every file can be chosen and the code checks it. */
+export const fileAccept = (types: string) => (Capacitor.isNativePlatform() ? '' : types)

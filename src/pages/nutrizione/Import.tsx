@@ -4,7 +4,7 @@ import { textFromImage, textFromPdf } from '../../nutrition/extract'
 import { parsePlanText, type ParsedPlan } from '../../nutrition/parse'
 import { mealLabel } from '../../nutrition/types'
 import { getSetting, setSetting } from '../../settings'
-import { saveTextFile } from '../../lib/files'
+import { fileAccept, saveTextFile } from '../../lib/files'
 import { PLAN_TEMPLATE } from '../../nutrition/planText'
 import { Button, Card } from '../../ui'
 import { NC } from './common'
@@ -84,7 +84,7 @@ export function ImportPanel({ onDone }: { onDone?: () => void }) {
       <div className="flex flex-wrap gap-2">
         <Button variant="soft" color={NC} onClick={() => fileRef.current?.click()}>PDF, foto o testo</Button>
         <Button variant="ghost" onClick={() => void saveTextFile('modello-piano-lifehub.txt', PLAN_TEMPLATE)}>Scarica il modello</Button>
-        <input ref={fileRef} type="file" accept="application/pdf,image/*,text/plain,.txt" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void readFile(f); e.target.value = '' }} />
+        <input ref={fileRef} type="file" accept={fileAccept('application/pdf,image/*,text/plain,.txt')} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void readFile(f); e.target.value = '' }} />
       </div>
       <textarea
         className="mt-3 h-44 w-full rounded-xl border border-line p-3 text-sm outline-none focus:border-ink"

@@ -4,6 +4,7 @@ import {
   addManualTxn, connectBank, deleteRule, ensureAccount, ensureFinanceSeed, importBankFile, setBudget, setCategory, syncBank,
   useAccounts, useBudgets, useCategories, useRules, useTxns,
 } from '../finance/data'
+import { fileAccept } from '../lib/files'
 import { budgetStatus, detectRecurring, merchantKey, monthOf, monthReport, prevMonth, type FileDirection } from '../finance/logic'
 import type { Category, Txn } from '../finance/types'
 import { dateKey } from '../lib/calc'
@@ -270,7 +271,7 @@ function ContiTab() {
 
       <Card title="Importa l'estratto conto">
         <p className="mb-3 text-sm text-muted">
-          Dall'app o dal sito Intesa Sanpaolo esporta la lista movimenti in Excel o CSV (Scarica PDF / Excel; con il filtro Periodo arrivi fino a 13 mesi
+          Dall'app o dal sito Intesa Sanpaolo esporta la lista movimenti in Excel (.xlsx o .xls) o CSV (Scarica PDF / Excel; con il filtro Periodo arrivi fino a 13 mesi
           indietro) e caricala qui. Puoi scegliere più file insieme: i movimenti già presenti vengono saltati.
         </p>
         <div className="mb-3">
@@ -285,7 +286,7 @@ function ContiTab() {
           {dir !== 'auto' && <p className="mt-1.5 text-xs text-muted">Gli importi di questo file diventano tutti {dir === 'entrate' ? 'entrate (+)' : 'uscite (−)'}, con o senza segno.</p>}
         </div>
         <Button color={FC} disabled={busy} onClick={() => fileRef.current?.click()}>Scegli i file</Button>
-        <input ref={fileRef} type="file" multiple accept=".csv,.xlsx,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden"
+        <input ref={fileRef} type="file" multiple accept={fileAccept('.csv,.xlsx,.xls,.txt,text/csv,text/plain,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')} className="hidden"
           onChange={(e) => {
             const files = [...(e.target.files ?? [])]
             e.target.value = ''
