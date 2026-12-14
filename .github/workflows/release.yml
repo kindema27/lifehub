@@ -26,6 +26,37 @@ jobs:
             exit 1
           fi
 
+      - name: Controlla i segreti di Supabase
+        env:
+          URL: ${{ secrets.VITE_SUPABASE_URL }}
+          KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$URL" ] && [ -z "$KEY" ]; then
+            echo "::warning::Senza VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY l'app salva i dati solo sul telefono."
+            exit 0
+          fi
+          if [ -z "$URL" ]; then echo "::error::Manca il segreto VITE_SUPABASE_URL."; exit 1; fi
+          if [ -z "$KEY" ]; then echo "::error::Manca il segreto VITE_SUPABASE_ANON_KEY."; exit 1; fi
+          U=$(printf '%s' "$URL" | tr -d '[:space:]"')
+          case "$U" in
+            eyJ*|sb_*) echo "::error::In VITE_SUPABASE_URL c'è una chiave: lì va l'indirizzo del progetto, https://<progetto>.supabase.co (Supabase → Connect)."; exit 1;;
+            *supabase.co*|*supabase.in*|*://*) ;;
+            *) echo "::error::VITE_SUPABASE_URL non sembra un indirizzo Supabase (${#U} caratteri). Deve essere https://<progetto>.supabase.co."; exit 1;;
+          esac
+          K=$(printf '%s' "$KEY" | tr -d '[:space:]"')
+          case "$K" in
+            sb_secret_*) echo "::error::VITE_SUPABASE_ANON_KEY è la chiave segreta: usa la publishable (sb_publishable_...) o la anon."; exit 1;;
+            sb_publishable_*) ;;
+            eyJ*)
+              P=$(printf '%s' "$K" | cut -d. -f2 | tr '_-' '/+')
+              while [ $(( ${#P} % 4 )) -ne 0 ]; do P="$P="; done
+              ROLE=$(printf '%s' "$P" | base64 -d 2>/dev/null | grep -o '"role": *"[a-z_]*"' || true)
+              if printf '%s' "$ROLE" | grep -q service_role; then echo "::error::VITE_SUPABASE_ANON_KEY è la chiave service_role: usa la anon (o la publishable)."; exit 1; fi;;
+            http*) echo "::error::In VITE_SUPABASE_ANON_KEY c'è un indirizzo: lì va la chiave (sb_publishable_... o anon)."; exit 1;;
+            *) echo "::error::VITE_SUPABASE_ANON_KEY non sembra una chiave Supabase: deve iniziare con sb_publishable_ o eyJ."; exit 1;;
+          esac
+          echo "Segreti di Supabase presenti e nel formato giusto."
+
       - uses: actions/setup-node@v6
         with:
           node-version: 22

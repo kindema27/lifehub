@@ -47,3 +47,17 @@ describe('profili sul telefono', () => {
     expect(P.getServer()).toBeNull()
   })
 })
+
+describe('server address as people paste it', () => {
+  it('normalizes the URL', async () => {
+    const { normalizeServerUrl, normalizeServerKey } = await import('./profiles')
+    expect(normalizeServerUrl('https://abcdefghijklmnopqrst.supabase.co')).toBe('https://abcdefghijklmnopqrst.supabase.co')
+    expect(normalizeServerUrl(' "abcdefghijklmnopqrst.supabase.co/" ')).toBe('https://abcdefghijklmnopqrst.supabase.co')
+    expect(normalizeServerUrl('https://abcdefghijklmnopqrst.supabase.co/rest/v1/')).toBe('https://abcdefghijklmnopqrst.supabase.co')
+    expect(normalizeServerUrl('https://supabase.com/dashboard/project/abcdefghijklmnopqrst/settings/api')).toBe('https://abcdefghijklmnopqrst.supabase.co')
+    expect(normalizeServerUrl('abcdefghijklmnopqrst')).toBe('https://abcdefghijklmnopqrst.supabase.co')
+    expect(normalizeServerUrl('eyJhbGciOiJIUzI1NiJ9')).toBe('')
+    expect(normalizeServerUrl('')).toBe('')
+    expect(normalizeServerKey(' Bearer sb_publishable_abc\n123 ')).toBe('sb_publishable_abc123')
+  })
+})

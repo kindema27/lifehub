@@ -236,8 +236,13 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Testo per reparto con quantità, solo le voci ancora da prendere, titolo con il periodo ("da mercoledì 9 dicembre a domenica 20 dicembre").
 - [x] 109/109 test verdi.
 
+## v1.14.1 — indirizzo del server più tollerante e controllo dei segreti
+- [x] Fix "Invalid supabaseUrl": l'app accetta l'indirizzo Supabase come viene incollato (senza https://, con / o /rest/v1 in fondo, tra virgolette, link della dashboard, solo il codice del progetto) e la chiave senza spazi, a capo o "Bearer". URL e chiave scambiati vengono rimessi a posto. Un indirizzo non valido non blocca più la registrazione: l'app chiede di collegare il server.
+- [x] Workflow Rilascio: passo "Controlla i segreti di Supabase" che ferma la release con un messaggio chiaro se URL e chiave mancano a metà, sono scambiati, l'URL non è di Supabase, o la chiave è quella segreta/service_role. Non stampa i valori.
+- [x] Codice su GitHub (kindema27/lifehub); CI con setup-android v4 e azioni Node 24. 110/110 test verdi.
+
 ## Punto di ripresa
-Ultimo passo completato: v1.14.0 (lista della spesa da condividere o scaricare), 109/109 test verdi. Da provare sul telefono: foglio di condivisione per lista spesa, modello, esporta piano e backup. Da provare: gesto indietro, notifiche mobilità, accesso con il progetto Supabase reale. Da provare sul telefono: widget, pulsanti notifiche, vibrazione a fine recupero, fluidità del vetro.
+Ultimo passo completato: v1.14.1 (fix indirizzo Supabase + controllo segreti nel workflow), 110/110 test verdi. Repository: github.com/kindema27/lifehub (push da qui: git push origin master:main). Da fare da Ema: correggere il segreto VITE_SUPABASE_URL e lanciare Rilascio.
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5

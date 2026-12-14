@@ -71,10 +71,40 @@ export const legacyClaimed = () => listProfiles().some((p) => p.dbName === LEGAC
 
 export interface Server { url: string; key: string }
 
+const unquote = (v: string) => v.trim().replace(/^["'<`\s]+|["'>`\s]+$/g, '')
+
+/** Accepts what people actually paste: "https://abc.supabase.co", "abc.supabase.co", ".../rest/v1/",
+ *  the dashboard link ".../dashboard/project/abc" or the bare project ref "abc". '' when it is not a URL. */
+export function normalizeServerUrl(raw: string): string {
+  let v = unquote(raw)
+  if (!v) return ''
+  const dash = v.match(/supabase\.com\/dashboard\/project\/([a-z0-9]{10,40})/i)
+  if (dash) return `https://${dash[1].toLowerCase()}.supabase.co`
+  if (/^[a-z0-9]{15,40}$/.test(v)) return `https://${v}.supabase.co`
+  if (!/^https?:\/\//i.test(v)) {
+    if (!v.includes('.') && !v.startsWith('localhost')) return ''
+    v = `https://${v}`
+  }
+  try {
+    const u = new URL(v)
+    return u.hostname ? u.origin : ''
+  } catch {
+    return ''
+  }
+}
+
+/** The public key, without quotes, "Bearer " or line breaks picked up while copying. */
+export const normalizeServerKey = (raw: string) => unquote(raw).replace(/^bearer\s+/i, '').replace(/\s+/g, '')
+
+const looksLikeKey = (v: string) => /^(eyJ|sb_publishable_|sb_secret_)/.test(unquote(v))
+
 export function getServer(): Server | null {
   const s = read<Server | null>(SERVER, null)
-  const url = s?.url || import.meta.env.VITE_SUPABASE_URL || ''
-  const key = s?.key || import.meta.env.VITE_SUPABASE_ANON_KEY || ''
+  let url = s?.url || import.meta.env.VITE_SUPABASE_URL || ''
+  let key = s?.key || import.meta.env.VITE_SUPABASE_ANON_KEY || ''
+  if (looksLikeKey(url) && !looksLikeKey(key)) [url, key] = [key, url] // pasted the other way round
+  url = normalizeServerUrl(url)
+  key = normalizeServerKey(key)
   return url && key ? { url, key } : null
 }
 export const setServer = (s: Server | null) => write(SERVER, s && s.url && s.key ? s : null)
