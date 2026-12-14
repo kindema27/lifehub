@@ -158,6 +158,24 @@ export function tableToRows(table: unknown[][]): { rows: ImportedRow[]; columns:
   return { rows, columns: header }
 }
 
+/** What a bank file holds: both directions (signed amounts), or only income / only expenses. */
+export type FileDirection = 'auto' | 'entrate' | 'uscite'
+
+/** Gives the right sign to files exported separately for income and expenses, whose amounts are often all
+ *  positive. 'auto' only acts when every amount has the same sign and the file name says which list it is. */
+export function applyDirection<T extends ImportedRow>(rows: T[], dir: FileDirection, fileName = ''): T[] {
+  let d = dir
+  if (d === 'auto') {
+    const n = normText(fileName)
+    const allPos = rows.every((r) => r.amount > 0)
+    const allNeg = rows.every((r) => r.amount < 0)
+    if (allPos && /uscit|addebit|spes|pagament/.test(n)) d = 'uscite'
+    else if (allNeg && /entrat|accredit|incass/.test(n)) d = 'entrate'
+    else return rows
+  }
+  return rows.map((r) => ({ ...r, amount: d === 'entrate' ? Math.abs(r.amount) : -Math.abs(r.amount) }))
+}
+
 /** Stable dedup key; the occurrence index separates identical movements on the same day. */
 export function txnHash(r: { date: string; amount: number; description: string }, occurrence = 0): string {
   return `${r.date}|${r.amount.toFixed(2)}|${normText(r.description).slice(0, 60)}|${occurrence}`

@@ -4,7 +4,7 @@ import {
   addManualTxn, connectBank, deleteRule, ensureAccount, ensureFinanceSeed, importBankFile, setBudget, setCategory, syncBank,
   useAccounts, useBudgets, useCategories, useRules, useTxns,
 } from '../finance/data'
-import { budgetStatus, detectRecurring, merchantKey, monthOf, monthReport, prevMonth } from '../finance/logic'
+import { budgetStatus, detectRecurring, merchantKey, monthOf, monthReport, prevMonth, type FileDirection } from '../finance/logic'
 import type { Category, Txn } from '../finance/types'
 import { dateKey } from '../lib/calc'
 import { useSetting } from '../settings'
@@ -241,6 +241,7 @@ function ContiTab() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  const [dir, setDir] = useState<FileDirection>('auto')
   const run = async (fn: () => Promise<string>) => {
     setBusy(true); setMsg('')
     try { setMsg(await fn()) } catch (e) { setMsg((e as Error).message) } finally { setBusy(false) }
@@ -268,16 +269,41 @@ function ContiTab() {
       </Card>
 
       <Card title="Importa l'estratto conto">
-        <p className="mb-3 text-sm text-muted">Dall'app o dal sito Intesa Sanpaolo esporta la lista movimenti in Excel o CSV e caricala qui. I movimenti già presenti vengono saltati.</p>
-        <Button color={FC} disabled={busy} onClick={() => fileRef.current?.click()}>Scegli il file</Button>
-        <input ref={fileRef} type="file" accept=".csv,.xlsx,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden"
+        <p className="mb-3 text-sm text-muted">
+          Dall'app o dal sito Intesa Sanpaolo esporta la lista movimenti in Excel o CSV (Scarica PDF / Excel; con il filtro Periodo arrivi fino a 13 mesi
+          indietro) e caricala qui. Puoi scegliere più file insieme: i movimenti già presenti vengono saltati.
+        </p>
+        <div className="mb-3">
+          <div className="mb-1.5 text-sm text-muted">Il file contiene</div>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Il file contiene">
+            {([['auto', 'Entrate e uscite'], ['entrate', 'Solo entrate'], ['uscite', 'Solo uscite']] as const).map(([k, label]) => (
+              <button key={k} role="radio" aria-checked={dir === k} onClick={() => setDir(k)}
+                className="rounded-full px-3.5 py-1.5 text-sm font-medium ring-1 ring-black/10"
+                style={dir === k ? { background: FHEX, color: 'white' } : undefined}>{label}</button>
+            ))}
+          </div>
+          {dir !== 'auto' && <p className="mt-1.5 text-xs text-muted">Gli importi di questo file diventano tutti {dir === 'entrate' ? 'entrate (+)' : 'uscite (−)'}, con o senza segno.</p>}
+        </div>
+        <Button color={FC} disabled={busy} onClick={() => fileRef.current?.click()}>Scegli i file</Button>
+        <input ref={fileRef} type="file" multiple accept=".csv,.xlsx,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="hidden"
           onChange={(e) => {
-            const f = e.target.files?.[0]
+            const files = [...(e.target.files ?? [])]
             e.target.value = ''
-            if (f) void run(async () => {
+            if (files.length) void run(async () => {
               const acc = await ensureAccount(bank.bankName)
-              const r = await importBankFile(f, acc.id)
-              return `${r.added} movimenti importati (${r.categorized} già categorizzati), ${r.duplicates} doppi saltati.`
+              const out: string[] = []
+              let added = 0, dup = 0, cat = 0
+              for (const f of files) {
+                try {
+                  const r = await importBankFile(f, acc.id, dir)
+                  added += r.added; dup += r.duplicates; cat += r.categorized
+                  if (files.length > 1) out.push(`${f.name}: ${r.added} ${r.added === 1 ? "nuovo" : "nuovi"}`)
+                } catch (err) {
+                  out.push(`${f.name}: ${(err as Error).message}`)
+                }
+              }
+              const total = `${added} movimenti importati (${cat} già categorizzati), ${dup} doppi saltati.`
+              return out.length ? `${total} ${out.join(' · ')}` : total
             })
           }} />
         {accounts.length > 0 && <p className="mt-3 text-xs text-muted">Conti: {accounts.map((a) => a.name).join(', ')}</p>}

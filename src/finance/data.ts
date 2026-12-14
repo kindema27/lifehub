@@ -7,7 +7,7 @@ import { dateKey } from '../lib/calc'
 import { isNative } from '../lib/notify'
 import { LifeHub } from '../native/plugin'
 import { getClient, syncNow } from '../lib/sync'
-import { CATEGORY_COLORS, DEFAULT_CATEGORIES, DEFAULT_RULES, categorize, completeDeadline, merchantKey, parseCsv, tableToRows, withHashes } from './logic'
+import { CATEGORY_COLORS, DEFAULT_CATEGORIES, DEFAULT_RULES, categorize, completeDeadline, merchantKey, applyDirection, parseCsv, tableToRows, withHashes, type FileDirection } from './logic'
 import type { Account, Category, Deadline, Rule, Txn } from './types'
 
 // ---------- seed ----------
@@ -63,9 +63,9 @@ export interface ImportResult {
   categorized: number
 }
 
-export async function importBankFile(file: File, accountId: string): Promise<ImportResult> {
+export async function importBankFile(file: File, accountId: string, dir: FileDirection = 'auto'): Promise<ImportResult> {
   const table = await readTable(file)
-  const { rows } = tableToRows(table)
+  const rows = applyDirection(tableToRows(table).rows, dir, file.name)
   if (!rows.length) throw new Error('Nessun movimento trovato nel file.')
   const hashed = withHashes(rows)
   const rules = alive(await db.rules.toArray())

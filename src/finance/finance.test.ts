@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   addMonths, budgetStatus, categorize, completeDeadline, deadlineState, detectRecurring, merchantKey, monthReport,
-  parseAmount, parseCsv, parseDate, tableToRows, withHashes,
+  parseAmount, parseCsv, parseDate, tableToRows, withHashes, applyDirection,
 } from './logic'
 import { carryOver, sortTasks, workWeek } from '../work/logic'
 import type { Category, Txn } from './types'
@@ -111,5 +111,22 @@ describe('work', () => {
   it('sorts and builds the work week', () => {
     expect(sortTasks([t('x', null, true, 1), t('y', null, false, 3), t('z', null, false, 1)]).map((x) => x.id)).toEqual(['z', 'y', 'x'])
     expect(workWeek('2026-11-19')).toEqual(['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20'])
+  })
+})
+
+describe('separate files for income and expenses', () => {
+  const rows = [
+    { date: '2026-03-01', amount: 50, description: 'Supermercato' },
+    { date: '2026-03-02', amount: 12.5, description: 'Bar' },
+  ]
+  it('forces the sign when the user says what the file holds', () => {
+    expect(applyDirection(rows, 'uscite').map((r) => r.amount)).toEqual([-50, -12.5])
+    expect(applyDirection(rows.map((r) => ({ ...r, amount: -r.amount })), 'entrate').map((r) => r.amount)).toEqual([50, 12.5])
+  })
+  it('in auto, trusts the file name only when every amount has the same sign', () => {
+    expect(applyDirection(rows, 'auto', 'Uscite_2026.xlsx').map((r) => r.amount)).toEqual([-50, -12.5])
+    expect(applyDirection(rows, 'auto', 'movimenti.xlsx').map((r) => r.amount)).toEqual([50, 12.5])
+    const mixed = [...rows, { date: '2026-03-03', amount: -9, description: 'X' }]
+    expect(applyDirection(mixed, 'auto', 'uscite.xlsx').map((r) => r.amount)).toEqual([50, 12.5, -9])
   })
 })

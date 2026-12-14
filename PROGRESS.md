@@ -247,8 +247,14 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Su iPhone in Safari la schermata iniziale spiega "Aggiungi alla schermata Home". Widget e Health Connect nascosti nelle Impostazioni fuori dall'app Android.
 - [x] Verificato in locale con profilo iPhone sotto /lifehub/: caricamento, disegni degli esercizi, service worker, ricarica offline. 110/110 test verdi.
 
+## v1.16 — import di più file, entrate e uscite separate
+- [x] Spese → Banca e import: "Scegli i file" accetta più file insieme (riepilogo per file, un file che non si legge non ferma gli altri).
+- [x] "Il file contiene": Entrate e uscite (importi con segno) / Solo entrate / Solo uscite (segno forzato, anche se gli importi sono tutti positivi). In automatico, se tutti gli importi hanno lo stesso segno, il nome del file (uscite/addebiti/spese, entrate/accrediti) decide.
+- [x] Testo: Intesa "Scarica PDF / Excel", filtro Periodo fino a 13 mesi indietro.
+- [x] 112/112 test verdi; provato con due .xlsx (Uscite_2026, Entrate_2026) importati insieme.
+
 ## Punto di ripresa
-Ultimo passo completato: v1.15.0 (versione web su GitHub Pages per iPhone), 110/110 test verdi. Repository: github.com/kindema27/lifehub (push da qui: git push origin master:main). Web: https://kindema27.github.io/lifehub/ (serve Settings → Pages → Source: GitHub Actions).
+Ultimo passo completato: v1.16.0 (import di più file, entrate/uscite separate), 112/112 test verdi. Banca: workflow "Funzione banca" pronto, da provare con un conto reale. Repository: github.com/kindema27/lifehub (push da qui: git push origin master:main). Web: https://kindema27.github.io/lifehub/ (serve Settings → Pages → Source: GitHub Actions).
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5
