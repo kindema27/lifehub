@@ -32,6 +32,14 @@ Al primo avvio concedi il permesso per le notifiche: servono per i promemoria de
 Se i promemoria arrivano in ritardo, in Impostazioni Android → App → Life Hub consenti
 "Sveglie e promemoria" e togli l'ottimizzazione della batteria.
 
+## Versione web (iPhone e browser)
+
+Il workflow **Versione web** (`.github/workflows/pages.yml`) pubblica l'app su GitHub Pages a ogni push su `main`: `https://<utente>.github.io/<repository>/`. Usa gli stessi segreti `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`, quindi account e dati sono gli stessi dell'app Android.
+
+- Una volta sola: **Settings → Pages → Source: GitHub Actions**, poi **Actions → Versione web → Run workflow**.
+- Su iPhone: aprire il link in Safari → Condividi → **Aggiungi alla schermata Home**. Si apre a tutto schermo e funziona anche offline (service worker `public/sw.js`, attivo solo con `VITE_WEB_PWA=1`).
+- Non disponibili sul web: promemoria a orario con l'app chiusa, widget, Health Connect, vibrazione su iPhone.
+
 ## Pubblicare l'app gratis (APK su GitHub Releases)
 Gli amici scaricano l'APK da un link, senza Play Store e senza account GitHub. Gli aggiornamenti si installano sopra la versione precedente e i dati restano; l'app avvisa da sola quando esce una versione nuova (home e Impostazioni → Aggiornamenti).
 

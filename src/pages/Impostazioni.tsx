@@ -284,8 +284,8 @@ export default function Impostazioni() {
       </Card>
       <SectionsCard />
       {shown('acqua') && <WaterSettingsCard />}
-      <WidgetCard />
-      <HealthCard />
+      {isNative() && <WidgetCard />}
+      {isNative() && <HealthCard />}
       <BackupCard />
       <Card title="Dati di esempio">
         <p className="mb-3 text-sm text-muted">Riempie le aree vuote con dati finti per provare l'app. Non tocca i dati che hai già inserito.</p>

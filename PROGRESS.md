@@ -241,8 +241,14 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Workflow Rilascio: passo "Controlla i segreti di Supabase" che ferma la release con un messaggio chiaro se URL e chiave mancano a metà, sono scambiati, l'URL non è di Supabase, o la chiave è quella segreta/service_role. Non stampa i valori.
 - [x] Codice su GitHub (kindema27/lifehub); CI con setup-android v4 e azioni Node 24. 110/110 test verdi.
 
+## v1.15 — versione web per iPhone (GitHub Pages)
+- [x] Workflow "Versione web" (pages.yml): build con i segreti Supabase e VITE_WEB_PWA=1, pubblicazione su GitHub Pages a ogni push su main.
+- [x] PWA: manifest, icone 192/512 e apple-touch-icon, meta per la schermata Home di iOS, service worker (pagina network-first, file con hash/disegni/foto cache-first): si apre anche offline. Il service worker si registra solo nella versione web, non nell'APK né nel prototipo.
+- [x] Su iPhone in Safari la schermata iniziale spiega "Aggiungi alla schermata Home". Widget e Health Connect nascosti nelle Impostazioni fuori dall'app Android.
+- [x] Verificato in locale con profilo iPhone sotto /lifehub/: caricamento, disegni degli esercizi, service worker, ricarica offline. 110/110 test verdi.
+
 ## Punto di ripresa
-Ultimo passo completato: v1.14.1 (fix indirizzo Supabase + controllo segreti nel workflow), 110/110 test verdi. Repository: github.com/kindema27/lifehub (push da qui: git push origin master:main). Da fare da Ema: correggere il segreto VITE_SUPABASE_URL e lanciare Rilascio.
+Ultimo passo completato: v1.15.0 (versione web su GitHub Pages per iPhone), 110/110 test verdi. Repository: github.com/kindema27/lifehub (push da qui: git push origin master:main). Web: https://kindema27.github.io/lifehub/ (serve Settings → Pages → Source: GitHub Actions).
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5

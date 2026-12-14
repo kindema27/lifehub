@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { createLocal, initials, signIn, signUp } from '../account/auth'
 import { getServer, listProfiles, serverFromBuild, setServer, switchProfile, type DeviceProfile } from '../account/profiles'
 import { photoUrl } from '../art/photos'
+import { isNative } from '../lib/notify'
 
 const INK = '#1f2440'
 const ACC = '#5b4fd1'
@@ -22,6 +23,14 @@ const field = 'h-12 w-full rounded-[14px] bg-white/80 px-4 text-[16px] outline-n
 
 function Panel({ children }: { children: ReactNode }) {
   return <div className="rounded-[26px] border border-white/70 bg-white/70 p-5 shadow-[0_18px_40px_-24px_rgba(30,30,70,.45)] backdrop-blur-xl">{children}</div>
+}
+
+/** iPhone/iPad in Safari, not yet opened from the home screen. */
+export function needsHomeScreenHint(): boolean {
+  if (isNative() || typeof navigator === 'undefined') return false
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true || window.matchMedia?.('(display-mode: standalone)').matches
+  return ios && !standalone
 }
 
 export default function Welcome() {
@@ -124,6 +133,16 @@ export default function Welcome() {
                 {server && mode !== 'locale' && <button onClick={() => { setMode('locale'); setMsg(null) }} className="py-1" style={{ color: ACC }}>Prova senza account</button>}
                 {server && mode === 'locale' && <button onClick={() => { setMode('accedi'); setMsg(null) }} className="py-1" style={{ color: ACC }}>Accedi con un account</button>}
               </div>
+            </Panel>
+          )}
+
+          {needsHomeScreenHint() && (
+            <Panel>
+              <p className="text-[15px] font-semibold" style={{ color: INK }}>Mettila nella schermata Home</p>
+              <p className="mt-1 text-[14px] text-muted">
+                In Safari tocca Condividi (il quadrato con la freccia), poi "Aggiungi alla schermata Home". Si apre a tutto schermo come un'app
+                e i dati restano anche se chiudi Safari.
+              </p>
             </Panel>
           )}
 
