@@ -7,7 +7,7 @@ import { dateKey } from '../lib/calc'
 import { isNative } from '../lib/notify'
 import { LifeHub } from '../native/plugin'
 import { getClient, syncNow } from '../lib/sync'
-import { CATEGORY_COLORS, DEFAULT_CATEGORIES, DEFAULT_RULES, categorize, completeDeadline, merchantKey, applyDirection, parseCsv, tableToRows, withHashes, type FileDirection } from './logic'
+import { CATEGORY_COLORS, OLD_CATEGORY_COLORS, DEFAULT_CATEGORIES, DEFAULT_RULES, categorize, completeDeadline, merchantKey, applyDirection, parseCsv, tableToRows, withHashes, type FileDirection } from './logic'
 import type { Account, Category, Deadline, Rule, Txn } from './types'
 
 // ---------- seed ----------
@@ -21,6 +21,15 @@ export async function ensureFinanceSeed() {
       subs.forEach((s, j) => rows.push({ id: `${id}/${s}`, name: s, parentId: id, type, color: CATEGORY_COLORS[id], order: j, updatedAt: now }))
     })
     await db.categories.bulkPut(rows)
+  }
+  // v1.18: new chart palette for the areas the user did not recolor
+  const stale = (await db.categories.toArray()).filter((c) => {
+    const macro = c.parentId ?? c.id
+    return OLD_CATEGORY_COLORS[macro] && c.color === OLD_CATEGORY_COLORS[macro] && CATEGORY_COLORS[macro] !== c.color
+  })
+  if (stale.length) {
+    const now = Date.now()
+    await db.categories.bulkPut(stale.map((c) => ({ ...c, color: CATEGORY_COLORS[c.parentId ?? c.id], updatedAt: now })))
   }
   if ((await db.rules.count()) === 0) {
     const now = Date.now()

@@ -262,8 +262,15 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Spese → Banca e import → "Cancella i movimenti": solo importati (file e banca) oppure tutti (anche contanti e a mano), con conferma che mostra quanti. Cancellazione "soft" (deletedAt) così arriva online e sugli altri telefoni; categorie, regole e budget restano; gli stessi file si possono reimportare (provato: import 5 → cancella 5 → reimport 2).
 - [x] 112/112 test verdi.
 
+## v1.18 — serie nell'ordine giusto, notifica fissa della palestra, grafici delle spese
+- [x] Palestra: `nextSet` resta sull'esercizio in corso (serie in corso o ultima finita) anche se non è il primo della lista; finito quello passa ai successivi e poi torna in cima. Test.
+- [x] Notifica fissa durante la sessione (Android, Workout.java + WorkoutReceiver): cronometro nativo della serie, conto alla rovescia del recupero o tempo totale; pulsanti "Fine serie", "Inizia serie", "+15 s" che funzionano ad app chiusa (seguono il piano delle serie calcolato dall'app e mettono in coda le azioni: src/native/workout.ts le applica con l'orario giusto). Allarme di fine recupero nativo con "Inizia serie". Canale "Allenamento in corso" a importanza bassa. Il vecchio recupero con LocalNotifications non viene più programmato.
+- [x] Spese → Mese: "Speso finora" con il ritmo del mese contro il mese prima e la linea del budget (tocca/trascina per i valori); calendario "Giorni di spesa" (tocca un giorno per i movimenti); "Entrate e uscite" 12 mesi con saldo (tocca per aprire il mese, tabella "Vedi i numeri"); "Dove vanno i soldi" 6 mesi per area. SVG fatti a mano (src/pages/finanze/Charts.tsx, dati in src/finance/charts.ts con test).
+- [x] Colori delle aree: palette categoriale validata (daltonismo, ordine = ordine di impilamento); migrazione per le categorie con il colore vecchio.
+- [x] 118/118 test verdi. Da provare sul telefono: la notifica della palestra (il codice Java lo compila solo la CI).
+
 ## Punto di ripresa
-Ultimo passo completato: v1.17.0 (cancellare i movimenti), 112/112 test verdi. Banca: workflow "Funzione banca" pronto, da provare con un conto reale. Repository: github.com/kindema27/lifehub (push da qui: git push origin master:main). Web: https://kindema27.github.io/lifehub/ (serve Settings → Pages → Source: GitHub Actions).
+Ultimo passo completato: v1.18.0 (serie dopo l'esercizio scelto, notifica fissa palestra, grafici spese), 118/118 test verdi. Banca: workflow "Funzione banca" pronto, da provare con un conto reale. Repository: github.com/kindema27/lifehub (push da qui: git push origin master:main). Web: https://kindema27.github.io/lifehub/ (serve Settings → Pages → Source: GitHub Actions).
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
   1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
   2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5

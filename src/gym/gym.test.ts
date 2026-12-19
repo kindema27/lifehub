@@ -103,6 +103,20 @@ describe('sessione guidata', () => {
     expect(setPosition(s, '3')).toEqual({ n: 2, of: 2 })
     expect(nextSet({ sets: [set('1', 'panca', { done: true })] })).toBeNull()
   })
+  it('stays on the exercise you started, even if it is not the first', () => {
+    const plan = [set('p1', 'panca'), set('p2', 'panca'), set('l1', 'lat'), set('l2', 'lat'), set('s1', 'squat')]
+    expect(nextSet({ sets: plan })?.id).toBe('p1')
+    // started lat first: after its first set, the second set of lat
+    const afterLat = plan.map((x) => (x.id === 'l1' ? { ...x, done: true, at: '2026-12-19T10:00:00Z' } : x))
+    expect(nextSet({ sets: afterLat })?.id).toBe('l2')
+    // while a lat set is running, the next one is still lat
+    expect(nextSet({ sets: plan.map((x) => (x.id === 'l1' ? { ...x, startAt: 'x' } : x)) })?.id).toBe('l2')
+    // lat finished: the exercise after it (squat), then back to panca
+    const latDone = afterLat.map((x) => (x.id === 'l2' ? { ...x, done: true, at: '2026-12-19T10:05:00Z' } : x))
+    expect(nextSet({ sets: latDone })?.id).toBe('s1')
+    const squatDone = latDone.map((x) => (x.id === 's1' ? { ...x, done: true, at: '2026-12-19T10:10:00Z' } : x))
+    expect(nextSet({ sets: squatDone })?.id).toBe('p1')
+  })
   it('rest: session override, then card, then standard', () => {
     expect(restFor({ ex: [{ exerciseId: 'panca', restSec: 150 }] }, 'panca', tpl, 90)).toBe(150)
     expect(restFor({}, 'panca', tpl, 90)).toBe(120)

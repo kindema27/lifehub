@@ -11,6 +11,7 @@ import { dateKey } from '../lib/calc'
 import { useSetting } from '../settings'
 import { Button, Card, Chip, Empty, HeaderButton, Page, fmtDate, inputCls } from '../ui'
 import { Tabs } from './nutrizione/common'
+import { AreasChart, CalendarChart, FlowChart, PaceChart } from './finanze/Charts'
 
 export const FC = 'var(--color-finanze)'
 const FHEX = '#0e8f86'
@@ -92,6 +93,7 @@ function MeseTab({ month, setMonth }: { month: string; setMonth: (m: string) => 
           ))}
         </Card>
       )}
+      {txns.length > 0 && <PaceChart txns={txns} cats={cats} month={month} budget={budgets.reduce((t, b) => t + b.monthly, 0)} />}
       <Card title="Spese per area" right={<span className="text-xs text-muted">barra chiara = mese prima</span>}>
         {rep.byMacro.length === 0 ? (
           <Empty>Nessun movimento in questo mese. Importa l'estratto conto in "Conti".</Empty>
@@ -120,6 +122,13 @@ function MeseTab({ month, setMonth }: { month: string; setMonth: (m: string) => 
           </button>
         )}
       </Card>
+      {txns.length > 0 && (
+        <>
+          <CalendarChart txns={txns} cats={cats} month={month} />
+          <FlowChart txns={txns} cats={cats} month={month} onPick={setMonth} />
+          <AreasChart txns={txns} cats={cats} month={month} onPick={setMonth} />
+        </>
+      )}
     </>
   )
 }

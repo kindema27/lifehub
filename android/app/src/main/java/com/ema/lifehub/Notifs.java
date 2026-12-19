@@ -75,6 +75,12 @@ final class Notifs {
             b.setColor(0xFFE07A12);
             b.addAction(action(c, "Fatto", quick(c, "mobility", id, it, id * 10 + 1)));
             b.addAction(action(c, "Tra 15 min", quick(c, "snooze", id, it, id * 10 + 2)));
+        } else if ("restEnd".equals(type)) {
+            b.setColor(0xFFE07A12).setSmallIcon(R.drawable.ic_stat_gym).setTimeoutAfter(5 * 60_000L);
+            Intent go = new Intent(c, WorkoutReceiver.class);
+            go.setAction(Workout.ACTION + ".start.alert");
+            go.putExtra("op", "start");
+            b.addAction(action(c, "Inizia serie", PendingIntent.getBroadcast(c, ("workout:start:alert").hashCode(), go, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)));
         } else if ("deadline".equals(type)) {
             b.setColor(0xFFB0508C);
             b.addAction(action(c, "Fatto", quick(c, "deadline", id, it, id * 10 + 1)));

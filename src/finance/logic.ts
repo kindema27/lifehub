@@ -19,10 +19,20 @@ export const DEFAULT_CATEGORIES: [string, string, Category['type'], string[]][] 
   ['trasferimenti', 'Trasferimenti', 'trasferimento', ['Giroconti']],
 ]
 
+/** Colors of the macro categories: a validated categorical palette (colorblind-safe in this order,
+ *  which is also the stacking order of the charts, see CHART_ORDER). */
 export const CATEGORY_COLORS: Record<string, string> = {
+  casa: '#257de0', ristoranti: '#f47230', trasporti: '#00b894', finanza: '#f2a600',
+  shopping: '#ee7fac', alimentari: '#008a17', svago: '#6a4ce2', salute: '#ec4647',
+  entrate: '#0e8f86', trasferimenti: '#8a96a5',
+}
+/** Colors used before v1.18, to update categories nobody recolored. */
+export const OLD_CATEGORY_COLORS: Record<string, string> = {
   casa: '#5b4fd1', alimentari: '#2f8f5b', ristoranti: '#e07a12', trasporti: '#2b7fd4', salute: '#d0425f',
   shopping: '#b0508c', svago: '#0e8f86', finanza: '#646c78', entrate: '#2f9e44', trasferimenti: '#8a96a5',
 }
+/** Stacking order of spending areas in the charts (the palette's slot order). */
+export const CHART_ORDER = ['casa', 'ristoranti', 'trasporti', 'finanza', 'shopping', 'alimentari', 'svago', 'salute']
 
 /** Starter rules for common Italian merchants and bank wording. */
 export const DEFAULT_RULES: [string, string][] = [

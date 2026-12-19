@@ -70,6 +70,9 @@ export async function applyQuickActions(actions: QuickAction[]) {
     } else if (a.kind === 'mobility') {
       const { addBreak } = await import('../mobility/data')
       await addBreak('', 0, true, at)
+    } else if (a.kind === 'workout') {
+      const { applyWorkoutAction } = await import('./workout')
+      await applyWorkoutAction(a)
     } else if (a.kind === 'deadline' && a.ref) {
       const d = await db.deadlines.get(a.ref)
       if (d && !d.deletedAt && !d.done) await doneDeadline(d)

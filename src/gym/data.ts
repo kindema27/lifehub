@@ -146,36 +146,31 @@ export async function setSessionTimes(id: string, patch: { start?: string; end?:
 // ---------- rest timer ----------
 
 const REST_ID = 2000
-export async function scheduleRest(seconds: number) {
-  if (!isNative()) return
-  await LocalNotifications.cancel({ notifications: [{ id: REST_ID }] })
-  await LocalNotifications.schedule({
-    notifications: [{ id: REST_ID, title: 'Recupero finito', body: 'Prossima serie!', schedule: { at: new Date(Date.now() + seconds * 1000), allowWhileIdle: true }, channelId: 'promemoria' }],
-  })
-}
+/** The end-of-rest alert is armed by the fixed workout notification (src/native/workout.ts), which
+ *  follows the session; this only clears an alert left by older versions. */
 export async function cancelRest() {
-  if (isNative()) await LocalNotifications.cancel({ notifications: [{ id: REST_ID }] })
+  if (isNative()) await LocalNotifications.cancel({ notifications: [{ id: REST_ID }] }).catch(() => undefined)
 }
 
 // ---------- guided session: start / end a set, rest ----------
 
 /** Start a set: its own stopwatch starts, any rest in progress stops. */
-export async function startSet(id: string, setId: string) {
+export async function startSet(id: string, setId: string, at = new Date()) {
   await cancelRest()
   await patchSession(id, (s) => ({
     ...s,
     restUntil: null,
-    sets: s.sets.map((x) => (x.id === setId ? { ...x, startAt: new Date().toISOString() } : x.startAt && !x.done ? { ...x, startAt: null } : x)),
+    sets: s.sets.map((x) => (x.id === setId ? { ...x, startAt: at.toISOString() } : x.startAt && !x.done ? { ...x, startAt: null } : x)),
   }))
 }
 
 /** Finish a set: save its time, mark it done and start the rest (if something is left to do). Returns the rest in seconds. */
-export async function endSet(id: string, setId: string): Promise<number> {
+export async function endSet(id: string, setId: string, at = new Date()): Promise<number> {
   const s = await db.sessions.get(id)
   if (!s) return 0
   const gym = await getSetting('gym')
   const tpl = s.templateId ? await db.templates.get(s.templateId) : null
-  const now = new Date()
+  const now = at
   const sets = s.sets.map((x) => {
     if (x.id !== setId) return x
     const start = x.startAt ? Date.parse(x.startAt) : null
@@ -185,8 +180,8 @@ export async function endSet(id: string, setId: string): Promise<number> {
   const set = sets.find((x) => x.id === setId)!
   const more = nextSet({ sets }) != null
   const rest = more ? restFor(s, set.exerciseId, tpl, gym.defaultRestSec) : 0
-  await db.sessions.put({ ...s, sets, restUntil: rest ? now.getTime() + rest * 1000 : null, restLen: rest || null, updatedAt: Date.now() })
-  if (rest) await scheduleRest(rest)
+  const until = rest ? now.getTime() + rest * 1000 : null
+  await db.sessions.put({ ...s, sets, restUntil: until && until > Date.now() ? until : null, restLen: rest || null, updatedAt: Date.now() })
   return rest
 }
 
@@ -195,7 +190,6 @@ export async function addRest(id: string, sec: number) {
   if (!s?.restUntil) return
   const until = s.restUntil + sec * 1000
   await db.sessions.put({ ...s, restUntil: until, restLen: (s.restLen ?? 0) + sec, updatedAt: Date.now() })
-  await scheduleRest(Math.max(1, Math.round((until - Date.now()) / 1000)))
 }
 
 export async function stopRest(id: string) {

@@ -54,6 +54,14 @@ public class LifeHubPlugin extends Plugin {
         call.resolve();
     }
 
+    /** Fixed notification of the gym session: { state } (see Workout), or { state: null } to remove it. */
+    @PluginMethod
+    public void setWorkout(PluginCall call) {
+        JSObject st = call.getObject("state", null);
+        Workout.set(getContext(), st == null || !st.has("sessionId") ? null : st);
+        call.resolve();
+    }
+
     /** Vibration pattern { pattern: [on, off, on, …] } in ms (the WebView ignores navigator.vibrate). */
     @PluginMethod
     public void vibrate(PluginCall call) {

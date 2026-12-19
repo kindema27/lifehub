@@ -35,6 +35,7 @@ import { syncHealthIfConnected } from './health'
 import { refreshWaterReminders } from './data'
 import { createChannels, isNative } from './lib/notify'
 import { drainQuickActions, openDeepLink, startWidgetSync } from './native/widget'
+import { startWorkoutSync } from './native/workout'
 
 type NavEntry = { to: string; label: string; icon: IconName; color: string }
 const HOME: NavEntry = { to: '/', label: 'Oggi', icon: 'oggi', color: '#3c3e7c' }
@@ -154,6 +155,7 @@ function MainApp() {
     // reschedule when the app comes back to the foreground (new day, new pace)
     if (isNative()) {
       const stopWidget = startWidgetSync()
+      const stopWorkout = startWorkoutSync()
       void CapApp.getLaunchUrl().then((r) => r?.url && openDeepLink(r.url)).catch(() => undefined)
       const url = CapApp.addListener('appUrlOpen', ({ url }) => openDeepLink(url))
       const sub = CapApp.addListener('resume', () => {
@@ -170,6 +172,7 @@ function MainApp() {
       return () => {
         stopSync()
         stopWidget()
+        stopWorkout()
         void url.then((s) => s.remove())
         void sub.then((s) => s.remove())
         void back.then((s) => s.remove())

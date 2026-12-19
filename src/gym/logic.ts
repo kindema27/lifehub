@@ -188,10 +188,17 @@ export function exerciseOrder(s: Pick<WorkoutSession, 'sets'>): string[] {
 /** The set being performed right now (started, not finished). */
 export const runningSet = (s: Pick<WorkoutSession, 'sets'>) => s.sets.find((x) => x.startAt && !x.done) ?? null
 
-/** Next set to do: first not done, following the exercise order. */
+/** Next set to do. It stays on the exercise you are doing (the running set, else the last one finished),
+ *  even if it is not the first in the list; when that exercise is over it goes to the following ones,
+ *  then back to the top. Before any set: the first exercise in the list. */
 export function nextSet(s: Pick<WorkoutSession, 'sets'>): SetLog | null {
-  for (const id of exerciseOrder(s)) {
-    const x = s.sets.find((y) => y.exerciseId === id && !y.done && !y.startAt)
+  const order = exerciseOrder(s)
+  const pending = (id: string) => s.sets.find((y) => y.exerciseId === id && !y.done && !y.startAt) ?? null
+  const done = s.sets.filter((x) => x.done)
+  const current = runningSet(s) ?? done.reduce<SetLog | null>((a, x) => (!a || (x.at ?? '') >= (a.at ?? '') ? x : a), null)
+  const from = current ? Math.max(0, order.indexOf(current.exerciseId)) : 0
+  for (const id of [...order.slice(from), ...order.slice(0, from)]) {
+    const x = pending(id)
     if (x) return x
   }
   return null
