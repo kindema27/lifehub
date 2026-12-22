@@ -276,6 +276,13 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Tema scuro: src/lib/theme.ts (auto/chiaro/scuro per telefono, `<html data-theme>`, segue il sistema anche mentre l'app è aperta), scelta in Impostazioni → Aspetto. Token in index.css (`--color-page/card/ink/muted/faint/line/paper/field/solid/on-solid`), sfondi delle sezioni scuriti con `.page-bg`, pannelli a tutto schermo con `.sheet-bg`. Grafici delle spese con i propri passi scuri validati sulla superficie #1f2236 (palette categoriale 8/8 PASS, TEAL/CORAL PASS): `darkTone()` in finance/logic.ts, `useChartTheme()` in Charts.tsx.
 - [x] "i" in alto in ogni sezione (src/help.tsx) con un piccolo tutorial a passi; sostituisce la prima configurazione guidata.
 
+## v1.20 — home e grafica (blocco 2)
+- [x] Anelli del giorno: fino a 4 tra Acqua, Passi (Health Connect), Calorie (se c'è l'obiettivo kcal), Sport, Relax; si riempiono con un'animazione all'apertura (Rings in ui.tsx).
+- [x] Home personalizzabile: "Personalizza la home" in fondo a Oggi → scegli gli anelli, accendi/spegni e riordina le schede (impostazione `home` sincronizzata: order, hidden, rings; `homeOrder()` aggiunge in coda le schede nuove).
+- [x] Festeggiamenti (src/lib/celebrate.tsx, CelebrationWatcher in App): coriandoli e scheda per obiettivo acqua, passi, relax del giorno e settimana di sport; una volta per giorno/settimana (localStorage `lifehub-party-*`), vibrazione e suono breve; niente coriandoli con "riduci animazioni".
+- [x] Foto di testata con la luce vera (src/art/light.ts, test): alba, giorno, tramonto, notte secondo l'ora e il mese (orari indicativi del nord Italia) + tono della stagione; neve leggera sulla home in inverno.
+- [x] Colore preferito per utente (Impostazioni → Aspetto): avatar, fascia della home e "Oggi" nella barra; salvato nel profilo sul telefono (`DeviceProfile.color`).
+
 ## Da implementare (scelte di Ema del 22/12) — ordine di lavoro
 Blocco 1 — usabilità
 - [x] Nomi coerenti tra barra e pagine (es. "Spese"/"Finanze", "Sport"/"Allenamento")
@@ -284,11 +291,11 @@ Blocco 1 — usabilità
 - [x] Tema scuro automatico (segue il sistema), grafici validati sullo scuro
 - [x] "i" toccabile in ogni sezione con un piccolo tutorial
 Blocco 2 — home e grafica
-- [ ] Anelli del giorno in home (acqua, passi, pasti seguiti, allenamento) con animazione
-- [ ] Home personalizzabile (ordine/visibilità schede, azioni rapide)
-- [ ] Festeggiamenti (record, obiettivo acqua, settimana di allenamenti)
-- [ ] Foto di testata che cambiano con ora e stagione
-- [ ] Colore preferito per utente
+- [x] Anelli del giorno in home (acqua, passi, pasti seguiti, allenamento) con animazione
+- [x] Home personalizzabile (ordine/visibilità schede, azioni rapide)
+- [x] Festeggiamenti (record, obiettivo acqua, settimana di allenamenti)
+- [x] Foto di testata che cambiano con ora e stagione
+- [x] Colore preferito per utente
 Blocco 3 — palestra
 - [ ] Costruzione scheda tutta in una schermata, ricerca esercizi dal + (scheda e sessione), esercizi nuovi al volo
 - [ ] Bip/voce negli ultimi 10 s del recupero; serie di riscaldamento proposte; condividere una scheda
@@ -308,8 +315,8 @@ Blocco 6 — grandi
 - [ ] Widget più ricchi (più formati)
 
 ## Punto di ripresa
-Ultimo passo completato: v1.19.0 (blocco 1 usabilità: nomi coerenti, stato salvataggio, Annulla, tema scuro, "i" tutorial). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
-Prossimo passo: Blocco 2 della lista "Da implementare" (anelli del giorno in home, home personalizzabile, festeggiamenti, foto per ora/stagione, colore per utente), poi blocchi 3–6 in ordine.
+Ultimo passo completato: v1.20.0 (blocco 2: anelli, home personalizzabile, festeggiamenti, luce delle foto, colore per utente). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
+Prossimo passo: Blocco 3 (palestra: scheda in una schermata con ricerca dal +, bip/voce ultimi 10 s, riscaldamento, condividere scheda), poi blocchi 4–6.
 
 ## Note tecniche
 - Ogni tabella ha id (UUID), updatedAt, deletedAt (soft delete): obbligatorio per backup e sync.

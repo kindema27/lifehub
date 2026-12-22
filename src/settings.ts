@@ -99,6 +99,8 @@ export const DEFAULTS = {
   recipes: { favorites: [] as string[] },
   relax: { dailyGoalMin: 10, sound: true, haptics: true, pathDay: 0, hueLevel: 0 },
   sections: { hidden: [] as string[] },
+  /** home: order and visibility of the cards, which rings in the band */
+  home: { order: [] as string[], hidden: [] as string[], rings: ['acqua', 'passi', 'cibo', 'allenamento', 'relax'] as string[] },
   mobility: DEFAULT_MOBILITY as MobilitySettings,
 }
 

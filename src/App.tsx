@@ -37,6 +37,8 @@ import { createChannels, isNative } from './lib/notify'
 import { drainQuickActions, openDeepLink, startWidgetSync } from './native/widget'
 import { startWorkoutSync } from './native/workout'
 import { ToastHost } from './lib/toast'
+import { useMyColor } from './lib/theme'
+import { CelebrationWatcher } from './lib/celebrate'
 
 type NavEntry = { to: string; label: string; icon: IconName; color: string }
 const HOME: NavEntry = { to: '/', label: 'Oggi', icon: 'oggi', color: '#3c3e7c' }
@@ -46,11 +48,12 @@ const MORE: NavEntry = { to: '/aree', label: 'Altro', icon: 'aree', color: 'var(
 /** Bottom bar entries: Oggi, 4 visible sections, Altro. */
 function useNav(): NavEntry[] {
   const hidden = useSetting('sections').hidden
+  const mine = useMyColor()
   const mid = navSections(hidden).map((k) => {
     const a = AREAS.find((x) => x.key === k)!
     return { to: a.route, label: a.label, icon: a.icon, color: a.color }
   })
-  return [HOME, ...mid, MORE]
+  return [mine ? { ...HOME, color: mine } : HOME, ...mid, MORE]
 }
 
 /** A hidden section opened from an old link or the widget: say so, and offer to show it again. */
@@ -220,6 +223,7 @@ function MainApp() {
       </main>
       <BottomNav />
       <ToastHost />
+      <CelebrationWatcher />
     </HashRouter>
   )
 }

@@ -9,11 +9,13 @@ import { isNative } from '../lib/notify'
 const INK = '#1f2440'
 const ACC = '#5b4fd1'
 const AVATAR = ['#e07a12', '#2f8f5b', '#2b7fd4', '#b0508c', '#5b4fd1', '#c0392b']
+/** Colours a person can choose as their own. */
+export const USER_COLORS = ['#e07a12', '#d0425f', '#b0508c', '#5b4fd1', '#2b7fd4', '#0e8f86', '#2f8f5b', '#a37a06']
 export const avatarColor = (id: string) => AVATAR[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR.length]
 
-export function Avatar({ p, size = 44 }: { p: Pick<DeviceProfile, 'id' | 'name'>; size?: number }) {
+export function Avatar({ p, size = 44 }: { p: Pick<DeviceProfile, 'id' | 'name' | 'color'>; size?: number }) {
   return (
-    <span className="flex shrink-0 items-center justify-center rounded-full font-semibold text-white" style={{ width: size, height: size, background: avatarColor(p.id), fontSize: size * 0.38 }}>
+    <span className="flex shrink-0 items-center justify-center rounded-full font-semibold text-white" style={{ width: size, height: size, background: p.color ?? avatarColor(p.id), fontSize: size * 0.38 }}>
       {initials(p.name)}
     </span>
   )

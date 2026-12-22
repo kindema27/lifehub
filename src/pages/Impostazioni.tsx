@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { refreshWaterReminders } from '../data'
 import { downloadJson, exportAll, importBackup } from '../lib/backup'
 import { ensurePermission, isNative, testNotification } from '../lib/notify'
-import { currentProfile, getServer, serverFromBuild, setServer, switchProfile } from '../account/profiles'
+import { currentProfile, getServer, setMyColor, serverFromBuild, setServer, switchProfile } from '../account/profiles'
 import { forgetProfile, linkAccount } from '../account/auth'
 import { runSync, useSyncState } from '../account/autosync'
-import { Avatar } from './Welcome'
+import { Avatar, USER_COLORS } from './Welcome'
 import { APP_VERSION, canCheckUpdates, checkUpdate, openDownload, useUpdate, type Update } from '../lib/update'
 import { setSetting, useSetting } from '../settings'
 import { Button, Card, Field, Page, inputCls } from '../ui'
@@ -15,7 +15,7 @@ import { connectHealth, healthAvailable, syncHealth } from '../health'
 import WidgetCard from './WidgetCard'
 import { PhotoCredits, SectionsCard } from './SectionsCard'
 import { useShown } from '../sections'
-import { setThemeChoice, useThemeChoice, type ThemeChoice } from '../lib/theme'
+import { setThemeChoice, useMyColor, useThemeChoice, type ThemeChoice } from '../lib/theme'
 
 function NumberField({ label, value, onSave, hint }: { label: string; value: number; onSave: (n: number) => void; hint?: string }) {
   return (
@@ -277,6 +277,7 @@ function AccountCard() {
 
 function ThemeCard() {
   const c = useThemeChoice()
+  const mine = useMyColor()
   const opts: [ThemeChoice, string][] = [['auto', 'Come il telefono'], ['light', 'Chiaro'], ['dark', 'Scuro']]
   return (
     <Card title="Aspetto">
@@ -290,6 +291,15 @@ function ThemeCard() {
         ))}
       </div>
       <p className="mt-2 text-xs text-muted">"Come il telefono" passa da solo al tema scuro quando lo fa il telefono, per esempio la sera.</p>
+      <div className="mt-4 text-sm font-semibold">Il tuo colore</div>
+      <p className="text-xs text-muted">Per l'avatar e per la home. Ogni utente del telefono ha il suo.</p>
+      <div className="mt-2 flex flex-wrap gap-2.5" role="radiogroup" aria-label="Il tuo colore">
+        {USER_COLORS.map((c) => (
+          <button key={c} role="radio" aria-checked={mine === c} aria-label={`Colore ${c}`} onClick={() => setMyColor(mine === c ? undefined : c)}
+            className="h-9 w-9 rounded-full transition active:scale-90"
+            style={{ background: c, boxShadow: mine === c ? `0 0 0 3px var(--color-card), 0 0 0 5px ${c}` : undefined }} />
+        ))}
+      </div>
     </Card>
   )
 }

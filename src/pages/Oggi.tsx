@@ -8,10 +8,12 @@ import { Link } from 'react-router-dom'
 import { useTodos } from '../todo/data'
 import { useShown } from '../sections'
 import { AddTodo, TodoRow } from './Todo'
-import { useMemo, type ReactNode } from 'react'
+import { Fragment, useMemo, useState, type ReactNode } from 'react'
 import { toPoints, useWaterToday, useWeights } from '../data'
 import { bmi, bmiClass, change, dateKey, maAt } from '../lib/calc'
-import { useSetting } from '../settings'
+import { setSetting, useSetting } from '../settings'
+import { useHealthToday } from '../health'
+import { useBackClose } from '../lib/back'
 import { Icon } from '../areas'
 import { Card, Page, Rings, fmtDate, fmtKg, fmtL, fmtSigned } from '../ui'
 import { useRelaxLogs } from '../relax/data'
@@ -189,6 +191,91 @@ function MoneyAndDeadlines({ showMoney, showDeadlines }: { showMoney: boolean; s
   )
 }
 
+/** Cards of the home, in their default order. `area`: hidden with that section. */
+const HOME_CARDS: { key: string; label: string; area?: string; areas?: string[] }[] = [
+  { key: 'pasti', label: 'Pasti di oggi', area: 'nutrizione' },
+  { key: 'acqua', label: 'Acqua', area: 'acqua' },
+  { key: 'todo', label: 'Da fare oggi', area: 'todo' },
+  { key: 'sport', label: 'Sport', area: 'allenamento' },
+  { key: 'lavoro', label: 'Lavoro oggi', area: 'lavoro' },
+  { key: 'peso', label: 'Peso', area: 'corpo' },
+  { key: 'soldi', label: 'Spese e scadenze', areas: ['finanze', 'vita'] },
+]
+const RING_INFO: Record<string, { label: string; area: string }> = {
+  acqua: { label: 'Acqua', area: 'acqua' },
+  passi: { label: 'Passi', area: 'corpo' },
+  cibo: { label: 'Calorie', area: 'nutrizione' },
+  allenamento: { label: 'Sport', area: 'allenamento' },
+  relax: { label: 'Relax', area: 'relax' },
+}
+
+export function homeOrder(saved: string[]): string[] {
+  const known = HOME_CARDS.map((c) => c.key)
+  return [...saved.filter((k) => known.includes(k)), ...known.filter((k) => !saved.includes(k))]
+}
+
+function HomeEditor({ onClose }: { onClose: () => void }) {
+  const home = useSetting('home')
+  const shown = useShown()
+  useBackClose(true, onClose)
+  const order = homeOrder(home.order)
+  const usable = (c: (typeof HOME_CARDS)[number]) => (c.area ? shown(c.area) : (c.areas ?? []).some((a) => shown(a)))
+  const move = (k: string, d: number) => {
+    const o = [...order]; const i = o.indexOf(k); const j = i + d
+    if (j < 0 || j >= o.length) return
+    ;[o[i], o[j]] = [o[j], o[i]]
+    void setSetting('home', { order: o })
+  }
+  const toggle = (list: 'hidden' | 'rings', k: string) => {
+    const cur = home[list]
+    void setSetting('home', { [list]: cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k] })
+  }
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0b0c18]/45 sm:items-center" onClick={onClose} role="dialog" aria-label="Personalizza la home">
+      <div className="sheet-up max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-t-[28px] bg-card px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-5 sm:rounded-[28px]" onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-line" />
+        <h2 className="display text-[24px] font-semibold">Personalizza la home</h2>
+        <h3 className="mt-4 text-sm font-semibold text-muted">Anelli in alto (fino a 4)</h3>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {Object.entries(RING_INFO).filter(([, r]) => shown(r.area)).map(([k, r]) => {
+            const on = home.rings.includes(k)
+            const full = !on && home.rings.filter((x) => shown(RING_INFO[x]?.area ?? '')).length >= 4
+            return (
+              <button key={k} disabled={full} onClick={() => toggle('rings', k)} aria-pressed={on}
+                className="rounded-full px-3.5 py-1.5 text-sm font-semibold disabled:opacity-40"
+                style={on ? { background: 'var(--color-solid)', color: 'var(--color-on-solid)' } : { background: 'var(--color-field)' }}>
+                {on ? '✓ ' : ''}{r.label}
+              </button>
+            )
+          })}
+        </div>
+        <p className="mt-1.5 text-xs text-muted">Passi: servono lo smartwatch o Health Connect. Calorie: serve un obiettivo in Cibo → Oggi.</p>
+        <h3 className="mt-5 text-sm font-semibold text-muted">Schede, nell'ordine</h3>
+        <ul className="mt-2 divide-y divide-line">
+          {order.map((k, i) => {
+            const c = HOME_CARDS.find((x) => x.key === k)!
+            if (!usable(c)) return null
+            const on = !home.hidden.includes(k)
+            return (
+              <li key={k} className="flex items-center gap-2 py-2.5">
+                <button onClick={() => toggle('hidden', k)} role="switch" aria-checked={on} aria-label={`Mostra ${c.label}`}
+                  className="relative h-[26px] w-[44px] shrink-0 rounded-full transition-colors" style={{ background: on ? 'var(--color-solid)' : 'var(--color-line)' }}>
+                  <span className="absolute top-[3px] h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: on ? 21 : 3 }} />
+                </button>
+                <span className={`flex-1 font-medium ${on ? '' : 'text-muted'}`}>{c.label}</span>
+                <button className="h-9 w-9 rounded-full bg-field text-lg disabled:opacity-30" disabled={i === 0} onClick={() => move(k, -1)} aria-label={`Sposta su ${c.label}`}>↑</button>
+                <button className="h-9 w-9 rounded-full bg-field text-lg disabled:opacity-30" disabled={i === order.length - 1} onClick={() => move(k, 1)} aria-label={`Sposta giù ${c.label}`}>↓</button>
+              </li>
+            )
+          })}
+        </ul>
+        <p className="mt-2 text-xs text-muted">Le sezioni spente in Impostazioni → Sezioni non compaiono qui.</p>
+        <button className="mt-4 w-full rounded-full bg-paper py-3 font-semibold" onClick={onClose}>Fatto</button>
+      </div>
+    </div>
+  )
+}
+
 export default function Oggi() {
   const profile = useSetting('profile')
   const weights = useWeights()
@@ -205,25 +292,69 @@ export default function Oggi() {
   const gymDone = weekCount(sessions.map((x) => x.date), dateKey())
   const relaxCfg = useSetting('relax')
   const relaxMin = minutesOn(useRelaxLogs(), dateKey())
+  const health = useSetting('health')
+  const healthToday = useHealthToday()
+  const nutrition = useSetting('nutrition')
+  const kcalToday = useKcalToday()
+  const home = useSetting('home')
+  const [editing, setEditing] = useState(false)
   const shown = useShown()
-  const rings = [
-    { key: 'acqua', ring: { value: water.drunk, max: water.goal?.total ?? 1, color: '#5fb0ff' }, row: ['#5fb0ff', 'Acqua', `${fmtL(water.drunk)} / ${fmtL(water.goal?.total ?? 0)} L`, '/acqua'] },
-    { key: 'allenamento', ring: { value: gymDone, max: gym.weeklyTarget, color: '#ffa94d' }, row: ['#ffa94d', 'Sport', `${gymDone} / ${gym.weeklyTarget} a settimana`, '/allenamento'] },
-    { key: 'relax', ring: { value: relaxMin, max: relaxCfg.dailyGoalMin, color: '#b4a6ff' }, row: ['#b4a6ff', 'Relax', `${Math.round(relaxMin)} / ${relaxCfg.dailyGoalMin} min`, '/relax'] },
-  ].filter((r) => shown(r.key))
+  const RINGS: Record<string, { ring: { value: number; max: number; color: string }; row: [string, string, string, string] } | null> = {
+    acqua: { ring: { value: water.drunk, max: water.goal?.total ?? 1, color: '#5fb0ff' }, row: ['#5fb0ff', 'Acqua', `${fmtL(water.drunk)} / ${fmtL(water.goal?.total ?? 0)} L`, '/acqua'] },
+    passi: health.connected || healthToday?.steps != null
+      ? { ring: { value: healthToday?.steps ?? 0, max: health.stepsGoal, color: '#6ee7a8' }, row: ['#6ee7a8', 'Passi', `${(healthToday?.steps ?? 0).toLocaleString('it-IT')} / ${health.stepsGoal.toLocaleString('it-IT')}`, '/corpo'] }
+      : null,
+    cibo: nutrition.goals?.kcal
+      ? { ring: { value: kcalToday, max: nutrition.goals.kcal, color: '#ffd166' }, row: ['#ffd166', 'Calorie', `${Math.round(kcalToday).toLocaleString('it-IT')} / ${nutrition.goals.kcal.toLocaleString('it-IT')} kcal`, '/nutrizione/oggi'] }
+      : null,
+    allenamento: { ring: { value: gymDone, max: gym.weeklyTarget, color: '#ffa94d' }, row: ['#ffa94d', 'Sport', `${gymDone} / ${gym.weeklyTarget} a settimana`, '/allenamento'] },
+    relax: { ring: { value: relaxMin, max: relaxCfg.dailyGoalMin, color: '#b4a6ff' }, row: ['#b4a6ff', 'Relax', `${Math.round(relaxMin)} / ${relaxCfg.dailyGoalMin} min`, '/relax'] },
+  }
+  const rings = home.rings
+    .filter((k) => RING_INFO[k] && shown(RING_INFO[k].area))
+    .map((k) => RINGS[k])
+    .filter((r): r is NonNullable<typeof r> => !!r)
+    .slice(0, 4)
 
   const me = currentProfile()
   const update = useUpdate()
+  const cards: Record<string, ReactNode> = {
+    pasti: shown('nutrizione') && <MealsToday />,
+    acqua: shown('acqua') && <Card title="Acqua" right={<More to="/acqua" color="var(--color-acqua)">Dettagli</More>}>
+      <WaterQuick compact />
+    </Card>,
+    todo: shown('todo') && <TodoToday />,
+    sport: shown('allenamento') && <TrainingToday />,
+    lavoro: shown('lavoro') && <WorkToday />,
+    peso: shown('corpo') && <Card title="Peso" right={<More to="/corpo" color="var(--color-corpo)">{weighedToday ? 'Dettagli' : 'Pesati'}</More>}>
+      {current == null ? (
+        <Link to="/corpo" className="block rounded-[16px] bg-field px-3 py-4 text-center text-sm text-muted">Registra la prima pesata</Link>
+      ) : (
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <div className="display num text-[30px] font-semibold leading-tight">{fmtKg(current)}<span className="ml-1 text-sm font-normal text-muted">kg</span></div>
+            <div className="text-sm text-muted">7 giorni {fmtSigned(change(points, 7))}</div>
+          </div>
+          {cls && b != null && (
+            <span className="whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold text-white" style={{ background: cls.color }}>
+              BMI {b.toLocaleString('it-IT', { maximumFractionDigits: 1 })} · {cls.label}
+            </span>
+          )}
+        </div>
+      )}
+    </Card>,
+    soldi: <MoneyAndDeadlines showMoney={shown('finanze')} showDeadlines={shown('vita')} />,
+  }
   return (
     <Page title={greeting(profile.name)} subtitle={fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })} accent="var(--color-ink)" action={<div className="flex items-center gap-2">{me && <Link to="/impostazioni" aria-label={`Account di ${me.name}`} className="rounded-full shadow-sm"><Avatar p={me} size={40} /></Link>}<Link to="/impostazioni" aria-label="Impostazioni" className="surface flex h-10 w-10 items-center justify-center rounded-full! text-ink"><Icon name="impostazioni" size={20} /></Link></div>} band={
       <div className="flex items-center gap-5">
-        {rings.length > 0 && <Rings rings={rings.map((r) => r.ring)} />}
+        {rings.length > 0 && <Rings rings={rings.map((r) => r.ring)} stroke={rings.length > 3 ? 9.5 : 11} />}
         <div className="min-w-0 flex-1 space-y-2">
           {rings.length === 0 && <div className="display text-[20px] font-semibold text-white">Buona giornata</div>}
           {rings.map((r) => r.row).map(([c, l, v, to]) => (
             <Link key={l} to={to} className="block">
               <div className="text-[13px] font-semibold" style={{ color: c }}>{l}</div>
-              <div className="display num text-[18px] font-semibold leading-tight text-white">{v}</div>
+              <div className={`display num font-semibold leading-tight text-white ${rings.length > 3 ? 'text-[16px]' : 'text-[18px]'}`}>{v}</div>
             </Link>
           ))}
         </div>
@@ -235,35 +366,17 @@ export default function Oggi() {
           <span className="shrink-0 rounded-full bg-solid px-3.5 py-2 text-[13.5px] font-semibold text-on-solid">Scarica</span>
         </button>
       )}
-      {shown('nutrizione') && <MealsToday />}
-
-      {shown('acqua') && <Card title="Acqua" right={<More to="/acqua" color="var(--color-acqua)">Dettagli</More>}>
-        <WaterQuick compact />
-      </Card>}
-
-      {shown('todo') && <TodoToday />}
-      {shown('allenamento') && <TrainingToday />}
-      {shown('lavoro') && <WorkToday />}
-
-      {shown('corpo') && <Card title="Peso" right={<More to="/corpo" color="var(--color-corpo)">{weighedToday ? 'Dettagli' : 'Pesati'}</More>}>
-        {current == null ? (
-          <Link to="/corpo" className="block rounded-[16px] bg-field px-3 py-4 text-center text-sm text-muted">Registra la prima pesata</Link>
-        ) : (
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <div className="display num text-[30px] font-semibold leading-tight">{fmtKg(current)}<span className="ml-1 text-sm font-normal text-muted">kg</span></div>
-              <div className="text-sm text-muted">7 giorni {fmtSigned(change(points, 7))}</div>
-            </div>
-            {cls && b != null && (
-              <span className="whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold text-white" style={{ background: cls.color }}>
-                BMI {b.toLocaleString('it-IT', { maximumFractionDigits: 1 })} · {cls.label}
-              </span>
-            )}
-          </div>
-        )}
-      </Card>}
-
-      <MoneyAndDeadlines showMoney={shown('finanze')} showDeadlines={shown('vita')} />
+      {homeOrder(home.order).filter((k) => !home.hidden.includes(k)).map((k) => <Fragment key={k}>{cards[k]}</Fragment>)}
+      <button onClick={() => setEditing(true)} className="mx-auto block rounded-full px-4 py-2 text-sm font-semibold text-muted">Personalizza la home</button>
+      {editing && <HomeEditor onClose={() => setEditing(false)} />}
     </Page>
   )
+}
+
+function useKcalToday() {
+  const data = useTodayMeals()
+  const day = dateKey()
+  const ctx = useFoodCtx()
+  const logs = useMealLogs([day])
+  return data ? dayMacros(day, data.slots, logs, data.plan, ctx).kcal : 0
 }

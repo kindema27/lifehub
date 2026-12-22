@@ -1,10 +1,12 @@
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { photoUrl } from './art/photos'
 import { SCENES, areaOfPath } from './art/scenes'
 import type { ReactNode } from 'react'
 import { SyncBadge } from './account/SyncBadge'
 import { HelpButton } from './help'
-import { useDark } from './lib/theme'
+import { useDark, useMyColor } from './lib/theme'
+import { sceneLight } from './art/light'
 
 export function Page({ title, subtitle, children, action, band }: {
   title: string
@@ -18,7 +20,10 @@ export function Page({ title, subtitle, children, action, band }: {
   const area = areaOfPath(path)
   const helpKey = path.startsWith('/impostazioni') ? 'impostazioni' : area
   const sysDark = useDark()
-  const sc0 = SCENES[area]
+  const light = useMemo(() => sceneLight(), [])
+  const myColor = useMyColor()
+  const sc1 = SCENES[area]
+  const sc0 = area === 'oggi' && myColor ? { ...sc1, deep: myColor } : sc1
   const sc = sysDark ? { ...sc0, dark: true } : sc0
   return (
     <div
@@ -29,7 +34,9 @@ export function Page({ title, subtitle, children, action, band }: {
       {/* the world of this section: illustrated landscape fading into the page */}
       <div className="scene-fade pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height: `calc(env(safe-area-inset-top) + ${band ? 360 : 300}px)` }}>
                   <>
-          <img src={photoUrl(area)} alt="" className="h-full w-full object-cover" style={{ objectPosition: area === 'todo' ? '20% 40%' : 'center 55%' }} decoding="async" />
+          <img src={photoUrl(area)} alt="" className="h-full w-full object-cover" style={{ objectPosition: area === 'todo' ? '20% 40%' : 'center 55%', filter: light.filter || undefined }} decoding="async" />
+          {light.overlay && <div className="absolute inset-0" style={{ background: light.overlay }} />}
+          {light.snow && area === 'oggi' && <Snow />}
           {/* veil at the top keeps the title readable on any photo */}
           <div className="absolute inset-0" style={{ background: sc.dark ? 'linear-gradient(180deg, rgb(10 12 40 / .45), transparent 55%)' : `linear-gradient(180deg, color-mix(in srgb, ${sc.bg[0]} 70%, transparent) 0%, color-mix(in srgb, ${sc.bg[0]} 25%, transparent) 38%, transparent 62%)` }} />
         </>
@@ -211,19 +218,34 @@ export const fmtDate = (d: Date | string, opts: Intl.DateTimeFormatOptions = { d
 
 /** Concentric progress rings (outer first). */
 export function Rings({ rings, size = 120, stroke = 11, gap = 3 }: { rings: { value: number; max: number; color: string }[]; size?: number; stroke?: number; gap?: number }) {
+  // the rings fill up when the page opens
+  const [on, setOn] = useState(false)
+  useEffect(() => { const h = requestAnimationFrame(() => setOn(true)); return () => cancelAnimationFrame(h) }, [])
   return (
     <svg width={size} height={size} className="-rotate-90 shrink-0" aria-hidden>
       {rings.map((r, i) => {
         const rad = size / 2 - stroke / 2 - i * (stroke + gap)
         const c = 2 * Math.PI * rad
-        const pct = r.max > 0 ? Math.min(1, r.value / r.max) : 0
+        const pct = on && r.max > 0 ? Math.min(1, r.value / r.max) : 0
         return (
           <g key={i}>
             <circle cx={size / 2} cy={size / 2} r={rad} fill="none" stroke={r.color} strokeOpacity={0.22} strokeWidth={stroke} />
-            <circle cx={size / 2} cy={size / 2} r={rad} fill="none" stroke={r.color} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct)} style={{ transition: 'stroke-dashoffset 700ms cubic-bezier(.2,.8,.2,1)' }} />
+            <circle cx={size / 2} cy={size / 2} r={rad} fill="none" stroke={r.color} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct)} style={{ transition: `stroke-dashoffset 1100ms cubic-bezier(.2,.8,.2,1) ${i * 90}ms` }} />
           </g>
         )
       })}
     </svg>
+  )
+}
+
+/** A few slow snowflakes over the home photo in winter. */
+function Snow() {
+  return (
+    <div className="absolute inset-0" aria-hidden>
+      {Array.from({ length: 22 }, (_, i) => (
+        <span key={i} className="snowflake absolute top-[-8px] rounded-full bg-white"
+          style={{ left: `${(i * 41) % 100}%`, width: 2 + (i % 3), height: 2 + (i % 3), opacity: 0.5 + (i % 4) * 0.12, animationDelay: `${-(i * 0.9) % 9}s`, animationDuration: `${8 + (i % 5) * 1.6}s`, ['--sway' as string]: `${(i % 2 ? 1 : -1) * (8 + (i % 4) * 6)}px` }} />
+      ))}
+    </div>
   )
 }

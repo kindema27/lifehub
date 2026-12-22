@@ -13,6 +13,8 @@ export interface DeviceProfile {
   userId?: string
   createdAt: number
   lastUsed: number
+  /** favourite colour: avatar and home accent */
+  color?: string
 }
 
 const LIST = 'lifehub-profiles'
@@ -110,3 +112,11 @@ export function getServer(): Server | null {
 export const setServer = (s: Server | null) => write(SERVER, s && s.url && s.key ? s : null)
 /** Set by the build (APK for friends), not by hand. */
 export const serverFromBuild = () => !!(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY)
+
+/** Change the favourite colour of the profile in use. */
+export function setMyColor(color: string | undefined) {
+  const p = currentProfile()
+  if (!p) return
+  saveProfile({ ...p, color })
+  window.dispatchEvent(new Event('lifehub-profile'))
+}

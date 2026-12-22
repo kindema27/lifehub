@@ -1,6 +1,7 @@
 // Light / dark theme. "auto" follows the phone's setting and changes with it (e.g. at sunset).
 // The choice is per device (localStorage), the resolved theme sits on <html data-theme>.
 import { useSyncExternalStore } from 'react'
+import { currentProfile } from '../account/profiles'
 
 export type ThemeChoice = 'auto' | 'light' | 'dark'
 const KEY = 'lifehub-theme'
@@ -32,3 +33,9 @@ export function startTheme() {
 const sub = (f: () => void) => { subs.add(f); return () => subs.delete(f) }
 export const useDark = () => useSyncExternalStore(sub, () => resolve() === 'dark')
 export const useThemeChoice = () => useSyncExternalStore(sub, themeChoice)
+
+/** Favourite colour of the profile in use (undefined = none chosen). */
+export const useMyColor = () => useSyncExternalStore(
+  (f) => { window.addEventListener('lifehub-profile', f); return () => window.removeEventListener('lifehub-profile', f) },
+  () => currentProfile()?.color,
+)
