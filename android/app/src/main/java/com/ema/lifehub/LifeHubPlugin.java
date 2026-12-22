@@ -28,6 +28,8 @@ public class LifeHubPlugin extends Plugin {
         JSObject data = call.getObject("data", new JSObject());
         QuickStore.saveWidget(getContext(), data);
         LifeHubWidget.refresh(getContext());
+        WaterWidget.refresh(getContext());
+        TodoWidget.refresh(getContext());
         call.resolve();
     }
 

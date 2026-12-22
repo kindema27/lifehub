@@ -26,6 +26,9 @@ export async function widgetSnapshot(now = new Date()): Promise<WidgetData> {
     getSetting('sections'), getSetting('water'), getSetting('gym'), getSetting('work'), logsOfDay(day), computeGoalFor(day),
     db.sessions.toArray().then(alive), db.tasks.toArray().then(alive), db.meetings.toArray().then(alive), db.deadlines.toArray().then(alive),
   ])
+  const todos = alive(await db.todos.toArray())
+    .filter((t) => !t.done && t.date && t.date <= day)
+    .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '') || (a.time ?? '99').localeCompare(b.time ?? '99') || a.createdAt - b.createdAt)
   // next thing at work: a planned block or a meeting, from now on
   const nowMin = now.getHours() * 60 + now.getMinutes()
   const { blocks } = schedule(tasks, meetings, work, now, 14)
@@ -51,6 +54,7 @@ export async function widgetSnapshot(now = new Date()): Promise<WidgetData> {
       deadline: isShown(sections.hidden, 'vita'), weight: isShown(sections.hidden, 'corpo'), breathe: isShown(sections.hidden, 'relax'),
     },
     deadline: dl ? { when: dl.due < day ? 'Scaduta' : dayLabel(dl.due, day), title: dl.title, ref: dl.id } : null,
+    todos: isShown(sections.hidden, 'todo') ? { open: todos.length, items: todos.slice(0, 5).map((t) => ({ title: t.title, when: t.date! < day ? 'in ritardo' : t.time ?? '' })) } : null,
   }
 }
 

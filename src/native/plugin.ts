@@ -51,6 +51,8 @@ export interface WidgetData {
   gym: { week: number; target: number; today: boolean; live: boolean; sport: string }
   work: { when: string; title: string } | null
   deadline: { when: string; title: string; ref: string } | null
+  /** open to-dos of today (and late), for the "Da fare" widget */
+  todos?: { open: number; items: { title: string; when: string }[] } | null
   /** rows of the widget, following the hidden sections */
   show: { water: boolean; gym: boolean; work: boolean; deadline: boolean; weight: boolean; breathe: boolean }
 }

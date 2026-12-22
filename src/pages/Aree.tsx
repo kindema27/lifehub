@@ -29,6 +29,14 @@ export default function Aree() {
           )
         })}
       </div>
+      <Link to="/sfide" className="surface flex items-center gap-3 p-3.5 active:scale-[0.99]">
+        <span className="flex h-11 w-11 items-center justify-center rounded-[14px] text-[20px]" style={{ background: 'color-mix(in srgb, #5b4fd1 14%, transparent)' }} aria-hidden>🏆</span>
+        <span className="flex-1">
+          <span className="block font-semibold">Sfide con gli amici</span>
+          <span className="block text-[13px] text-muted">Passi, allenamenti, acqua o relax: chi fa di più in 7, 14 o 30 giorni</span>
+        </span>
+        <span className="text-xl text-faint">›</span>
+      </Link>
       <Link to="/impostazioni" className="surface flex items-center gap-3 p-3.5 active:scale-[0.99]">
         <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-field text-ink"><Icon name="impostazioni" size={22} /></span>
         <span className="flex-1">

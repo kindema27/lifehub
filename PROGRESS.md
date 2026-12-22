@@ -309,6 +309,11 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Riepilogo della settimana (src/week.ts, pages/WeekCard.tsx): sport, acqua (giorni a obiettivo), sonno, peso, spese (senza trasferimenti) contro la settimana prima, cose fatte e concentrazione, relax; in home domenica dalle 15 e lunedì, gli altri giorni con "La settimana finora"; "Condividi" come testo; promemoria nativo la domenica alle 19 (gruppo "weekly").
 - [x] Suoni in Relax (src/relax/sounds.ts, SoundsCard.tsx): pioggia, onde, camino, rumore rosa e marrone generati con Web Audio (niente file), volume, spegnimento dopo 15/30/60 min con dissolvenza di 30 s; i minuti contano come relax. Da provare sul telefono: se continuano a schermo spento.
 
+## v1.25 — sfide con gli amici e widget (blocco 6, fine)
+- [x] Sfide con gli amici (src/account/challenges.ts, pages/Sfide.tsx, rotta /sfide, link in Altro): passi, allenamenti (giorni), acqua (giorni a obiettivo) o minuti di relax per 7/14/30 giorni; codice di 6 caratteri da condividere; classifica con il colore di ognuno; esci dalla sfida. Si condividono solo nome, colore e totale. I totali partono all'apertura della pagina e dopo il salvataggio online (al massimo ogni 10 min).
+- [x] **Da fare una volta (Ema): eseguire supabase/challenges.sql nel SQL Editor di Supabase** (tabelle challenges/challenge_members con RLS, funzione join_challenge). Senza, la pagina dice che le sfide non sono attive sul server.
+- [x] Widget più ricchi: "Life Hub · Acqua" (2×2: litri, barra, +dose senza aprire l'app) e "Life Hub · Da fare" (3×2: fino a 5 cose di oggi e in ritardo con l'ora, + per aggiungere). `WidgetData.todos` dallo snapshot; i tre widget si aggiornano insieme.
+
 ## Da implementare (scelte di Ema del 22/12) — ordine di lavoro
 Blocco 1 — usabilità
 - [x] Nomi coerenti tra barra e pagine (es. "Spese"/"Finanze", "Sport"/"Allenamento")
@@ -337,12 +342,12 @@ Blocco 6 — grandi
 - [x] Ricerca unica (movimenti, ricette, esercizi, attività, cose da fare, scadenze)
 - [x] Riepilogo della settimana (domenica), da salvare/condividere
 - [x] Suoni per dormire/concentrarsi in Relax con spegnimento a tempo
-- [ ] Sfide con gli amici (Supabase, classifica)
-- [ ] Widget più ricchi (più formati)
+- [x] Sfide con gli amici (Supabase, classifica)
+- [x] Widget più ricchi (più formati)
 
 ## Punto di ripresa
-Ultimo passo completato: v1.24.0 (ricerca unica, riepilogo della settimana, suoni in Relax). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
-Prossimo passo: fine del Blocco 6 — sfide con gli amici (tabelle Supabase + RLS + funzione per entrare con un codice; SQL da far eseguire a Ema) e widget più ricchi (altri formati Android).
+Ultimo passo completato: v1.25.0 — tutta la lista del 22/12 è fatta (blocchi 1–6). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
+Prossimo passo: prove sul telefono (notifica palestra e voce a fine recupero, promemoria pasti/da fare/fine giornata, suoni a schermo spento, widget nuovi, sfide dopo aver eseguito supabase/challenges.sql) e correzioni da quello che emerge.
 
 ## Note tecniche
 - Ogni tabella ha id (UUID), updatedAt, deletedAt (soft delete): obbligatorio per backup e sync.

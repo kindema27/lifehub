@@ -13,6 +13,7 @@ import { refreshWeeklyReminder } from './week'
 import { liveQuery } from 'dexie'
 import { db } from './db'
 import Welcome from './pages/Welcome'
+import Sfide from './pages/Sfide'
 import { GuideHost } from './pages/allenamento/Guide'
 import { refreshMobilityReminders } from './mobility/data'
 import { MobilitySession } from './pages/allenamento/Mobilita'
@@ -233,6 +234,7 @@ function MainApp() {
           <Route path="/acqua" element={<Acqua />} />
           <Route path="/aree" element={<Aree />} />
           <Route path="/impostazioni" element={<Impostazioni />} />
+          <Route path="/sfide" element={<Sfide />} />
           <Route path="*" element={<Oggi />} />
         </Routes>
         </Guard>

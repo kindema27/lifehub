@@ -16,6 +16,7 @@ export const useSyncState = () => useSyncExternalStore((f) => { subs.add(f); ret
 let timer = 0
 let running: Promise<void> | null = null
 let again = false
+let lastChallengePush = 0
 
 export function syncSoon(ms = 8000) {
   if (state.status === 'off') return
@@ -32,6 +33,11 @@ export async function runSync(): Promise<void> {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) { set({ status: 'offline' }); return }
       await syncNow()
       set({ status: 'idle', lastOk: Date.now(), error: '' })
+      // challenges with friends: send my totals now and then
+      if (Date.now() - lastChallengePush > 10 * 60_000) {
+        lastChallengePush = Date.now()
+        void import('./challenges').then((m) => m.pushProgress()).catch(() => undefined)
+      }
     } catch (e) {
       const m = (e as Error).message
       set({ status: /fetch|network/i.test(m) ? 'offline' : 'error', error: m })

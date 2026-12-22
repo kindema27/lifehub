@@ -34,6 +34,18 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_lifehub_info" />
         </receiver>
+        <receiver android:name=".WaterWidget" android:exported="false" android:label="Life Hub · Acqua">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_water_info" />
+        </receiver>
+        <receiver android:name=".TodoWidget" android:exported="false" android:label="Life Hub · Da fare">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_todo_info" />
+        </receiver>
 
         <!-- Reminders with buttons that work without opening the app -->
         <receiver android:name=".ReminderReceiver" android:exported="false" />

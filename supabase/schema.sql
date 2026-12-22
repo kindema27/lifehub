@@ -68,3 +68,6 @@ revoke all on table public.bank_auth, public.bank_sessions from anon, authentica
 --     body := '{"all": true}'::jsonb
 --   );
 -- $$);
+
+-- ---------------------------------------------------------------------------
+-- v1.25: sfide con gli amici -> vedi supabase/challenges.sql (eseguilo anche lui una volta).

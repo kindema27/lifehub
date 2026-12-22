@@ -92,6 +92,8 @@ public class QuickActionReceiver extends BroadcastReceiver {
         }
         QuickStore.saveWidget(c, w);
         LifeHubWidget.refresh(c);
+        WaterWidget.refresh(c);
+        TodoWidget.refresh(c);
         LifeHubPlugin.emit();
         if (toast != null && notifId < 0) Toast.makeText(c, toast, Toast.LENGTH_SHORT).show();
     }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="WidgetTodoRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/w_ink</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <string name="widget_water_description">Acqua di oggi con il pulsante per segnare un bicchiere</string>
+    <string name="widget_todo_description">Le cose da fare di oggi e quelle in ritardo</string>
+</resources>
