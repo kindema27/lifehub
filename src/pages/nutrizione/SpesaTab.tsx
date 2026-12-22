@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { addManualItem, todayKey, clearChecked, generateAndSaveWeek, refreshShopping, removeItem, setFoodAisle, thisMonday, toggleItem, useActivePlan, useShopping, useWeekMenu } from '../../nutrition/data'
 import type { ShopRange } from '../../nutrition/types'
 import { AISLES } from '../../nutrition/catalog'
-import { formatQty, shoppingToText } from '../../nutrition/shopping'
+import { aisleSequence, formatQty, inAisleOrder, shoppingToText } from '../../nutrition/shopping'
+import { setSetting, useSetting } from '../../settings'
+import { useBackClose } from '../../lib/back'
 import { saveTextFile, shareText } from '../../lib/files'
 import { addDays } from '../../nutrition/variety'
 import { Button, Card, Chip, Empty, fmtDate, inputCls } from '../../ui'
@@ -33,7 +35,9 @@ export default function SpesaTab() {
     await refreshShopping(week, { range: r })
   }
 
-  const items = list?.items ?? []
+  const nutrition = useSetting('nutrition')
+  const [aisles, setAisles] = useState(false)
+  const items = inAisleOrder(list?.items ?? [], nutrition.aisleOrder)
   const long = (d: string) => fmtDate(d + 'T12:00', { weekday: 'long', day: 'numeric', month: 'long' })
   const from = isCurrent ? todayKey() : week
   const period = () =>
@@ -91,6 +95,7 @@ export default function SpesaTab() {
           <input className={inputCls} placeholder="Aggiungi (es. detersivo)" value={text} onChange={(e) => setText(e.target.value)} />
           <Button type="submit" color={NC} disabled={!text.trim()}>Aggiungi</Button>
         </form>
+        <button className="mt-3 text-sm font-semibold" style={{ color: NHEX }} onClick={() => setAisles(true)}>Ordine dei reparti del mio supermercato</button>
       </Card>
 
       {items.length === 0 ? (
@@ -145,6 +150,43 @@ export default function SpesaTab() {
           <Button variant="ghost" onClick={() => clearChecked(week)}>Azzera spunte</Button>
         </div>
       )}
+      {aisles && <AisleOrder onClose={() => setAisles(false)} />}
     </>
+  )
+}
+
+/** Reorder the aisles as they come walking through my supermarket: the list follows. */
+function AisleOrder({ onClose }: { onClose: () => void }) {
+  const nutrition = useSetting('nutrition')
+  useBackClose(true, onClose)
+  const seq = aisleSequence(nutrition.aisleOrder)
+  const move = (i: number, d: number) => {
+    const o = [...seq]; const j = i + d
+    if (j < 0 || j >= o.length) return
+    ;[o[i], o[j]] = [o[j], o[i]]
+    void setSetting('nutrition', { aisleOrder: o })
+  }
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0b0c18]/45 sm:items-center" onClick={onClose} role="dialog" aria-label="Ordine dei reparti">
+      <div className="sheet-up max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-t-[28px] bg-card px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-5 sm:rounded-[28px]" onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-line" />
+        <h2 className="display text-[24px] font-semibold">Il mio supermercato</h2>
+        <p className="mt-1 text-sm text-muted">Metti i reparti nell'ordine in cui li incontri entrando: la lista segue il tuo giro, anche quando la condividi.</p>
+        <ol className="mt-3 divide-y divide-line">
+          {seq.map((a, i) => (
+            <li key={a} className="flex items-center gap-2 py-2">
+              <span className="num w-6 text-sm text-muted">{i + 1}</span>
+              <span className="flex-1 font-medium">{a}</span>
+              <button className="h-9 w-9 rounded-full bg-field text-lg disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Sposta su ${a}`}>↑</button>
+              <button className="h-9 w-9 rounded-full bg-field text-lg disabled:opacity-30" disabled={i === seq.length - 1} onClick={() => move(i, 1)} aria-label={`Sposta giù ${a}`}>↓</button>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-4 flex gap-2">
+          <button className="flex-1 rounded-full bg-paper py-3 font-semibold" onClick={onClose}>Fatto</button>
+          <button className="rounded-full px-4 py-3 text-sm text-muted" onClick={() => setSetting('nutrition', { aisleOrder: [] })}>Ordine standard</button>
+        </div>
+      </div>
+    </div>
   )
 }

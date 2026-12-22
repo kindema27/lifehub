@@ -70,6 +70,20 @@ export function buildShopping(
   return sortShopping([...agg.values()])
 }
 
+/** The aisles in the order of the person's supermarket (unknown or new aisles keep the standard place, at the end). */
+export function aisleSequence(order?: string[]): string[] {
+  const base = AISLES as readonly string[]
+  const mine = (order ?? []).filter((a) => base.includes(a))
+  return [...mine, ...base.filter((a) => !mine.includes(a))]
+}
+
+/** Items grouped in the person's aisle order (same item order inside an aisle). */
+export function inAisleOrder<T extends { aisle: string }>(items: T[], order?: string[]): T[] {
+  const seq = aisleSequence(order)
+  const pos = (a: string) => { const i = seq.indexOf(a); return i < 0 ? 99 : i }
+  return items.map((it, i) => [it, i] as const).sort((a, b) => pos(a[0].aisle) - pos(b[0].aisle) || a[1] - b[1]).map(([it]) => it)
+}
+
 export function sortShopping(items: ShopItem[]): ShopItem[] {
   const order = (a: string) => {
     const i = (AISLES as readonly string[]).indexOf(a)

@@ -243,3 +243,14 @@ describe('shopping list as text', () => {
     expect(t).toBe(['Lista della spesa – oggi', '', 'FRUTTA E VERDURA', '• Frutta fresca – 2,4 kg', '• Verdure fresche', '', 'DISPENSA', '• Olio – q.b.', '', '3 voci (1 già presa, non in lista)'].join('\n'))
   })
 })
+
+describe('aisle order of my supermarket', () => {
+  it('puts my aisles first, the rest after in the standard order', async () => {
+    const { aisleSequence, inAisleOrder } = await import('./shopping')
+    const seq = aisleSequence(['Casa e altro', 'Bevande', 'Frutta e verdura', 'Reparto inventato'])
+    expect(seq.slice(0, 4)).toEqual(['Casa e altro', 'Bevande', 'Frutta e verdura', 'Pane e cereali'])
+    expect(seq).toHaveLength(11)
+    const items = [{ aisle: 'Frutta e verdura', n: 1 }, { aisle: 'Casa e altro', n: 2 }, { aisle: 'Frutta e verdura', n: 3 }]
+    expect(inAisleOrder(items, ['Casa e altro']).map((i) => i.n)).toEqual([2, 1, 3])
+  })
+})

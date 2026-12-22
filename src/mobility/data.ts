@@ -11,7 +11,7 @@ import { ROUTINE_BY_ID } from './routines'
 import type { MobilityBreak } from './types'
 
 const DAY = 86_400_000
-const BASE_ID = 3000
+const BASE_ID = 3600 // deadlines use 3000-3099
 const MAX = 40
 const minOf = (ms: number) => { const d = new Date(ms); return d.getHours() * 60 + d.getMinutes() }
 

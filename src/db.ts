@@ -37,7 +37,8 @@ export interface WaterLog extends Base {
 /** Per-day facts that change targets (training, heat). id = YYYY-MM-DD */
 export interface DayMeta extends Base {
   trainingMin: number
-  hot: boolean
+  /** null = decided by the forecast */
+  hot: boolean | null
 }
 
 export class LifeHubDB extends Dexie {

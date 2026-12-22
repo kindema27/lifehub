@@ -104,7 +104,7 @@ export function Button({ children, onClick, variant = 'primary', color, type = '
   const base = 'inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-[15px] font-semibold transition active:scale-[0.97] disabled:opacity-40'
   const styles =
     variant === 'primary'
-      ? (color === 'var(--color-ink)' ? { background: 'var(--color-solid)', color: 'var(--color-on-solid)' } : { background: color, color: '#fff' })
+      ? (!color || color === 'var(--color-ink)' ? { background: 'var(--color-solid)', color: 'var(--color-on-solid)' } : { background: color, color: '#fff' })
       : variant === 'soft'
         ? { background: color ? `color-mix(in srgb, ${color} 12%, transparent)` : 'var(--color-field)', color: color ?? 'var(--color-ink)' }
         : { background: 'transparent', color: color ?? 'var(--color-ink)' }
@@ -125,8 +125,8 @@ export function Chip({ active, onClick, children, color = 'var(--color-ink)' }: 
     <button
       type="button"
       onClick={onClick}
-      className="rounded-full px-3.5 py-1.5 text-sm font-medium transition active:scale-95"
-      style={active ? { background: color, color: '#fff' } : { color: 'var(--color-ink)', background: 'var(--color-field)' }}
+      className="shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition active:scale-95"
+      style={active ? (color === 'var(--color-ink)' ? { background: 'var(--color-solid)', color: 'var(--color-on-solid)' } : { background: color, color: '#fff' }) : { color: 'var(--color-ink)', background: 'var(--color-field)' }}
     >
       {children}
     </button>

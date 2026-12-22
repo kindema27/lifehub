@@ -29,6 +29,13 @@ export interface WaterSettings {
   doses: number[]
   remindersOn: boolean
   drinks: DrinkType[]
+  /** glasses and bottles with their size */
+  bottles?: { key: string; label: string; ml: number }[]
+  /** city for the forecast: hot days raise the goal by themselves */
+  city?: { name: string; lat: number; lon: number }
+  autoHot?: boolean
+  /** from this many °C the day counts as hot */
+  hotFrom?: number
 }
 
 export interface SyncSettings {
@@ -44,6 +51,11 @@ export interface NutritionSettings {
   avoidSameLunchDinner: boolean
   excluded: string[]
   favorites: string[]
+  /** aisles in the order of my supermarket */
+  aisleOrder?: string[]
+  /** meal reminders: on/off and time of each meal (HH:MM) */
+  mealReminders?: boolean
+  mealTimes?: Record<string, string>
   /** daily goals (null = not set) */
   goals?: { kcal: number | null; p: number | null; c: number | null; f: number | null }
 }
@@ -86,7 +98,18 @@ export const DEFAULTS = {
       { key: 'te', label: 'Tè', coef: 1 },
       { key: 'caffe', label: 'Caffè', coef: 0.8 },
       { key: 'latte', label: 'Latte', coef: 1 },
+      { key: 'tisana', label: 'Tisana', coef: 1 },
+      { key: 'succo', label: 'Succo', coef: 0.9 },
+      { key: 'brodo', label: 'Brodo', coef: 0.9 },
     ],
+    bottles: [
+      { key: 'bicchiere', label: 'Bicchiere', ml: 200 },
+      { key: 'tazza', label: 'Tazza', ml: 250 },
+      { key: 'borraccia', label: 'Borraccia', ml: 500 },
+      { key: 'bottiglia', label: 'Bottiglia', ml: 1000 },
+    ],
+    autoHot: true,
+    hotFrom: 28,
   } as WaterSettings,
   sync: { url: '', anonKey: '', lastPull: 0, lastPush: 0 } as SyncSettings,
   nutrition: {
@@ -124,4 +147,9 @@ export async function setSetting<K extends SettingKey>(key: K, patch: Partial<Se
 export function useSetting<K extends SettingKey>(key: K): SettingValue<K> {
   const row = useLiveQuery(() => db.settings.get(key), [key])
   return { ...DEFAULTS[key], ...((row?.value as object) ?? {}) } as SettingValue<K>
+}
+
+/** Saved drinks plus the ones added in later versions (a saved list replaces the defaults). */
+export function allDrinks(saved: DrinkType[]): DrinkType[] {
+  return [...saved, ...DEFAULTS.water.drinks.filter((d) => !saved.some((x) => x.key === d.key))]
 }

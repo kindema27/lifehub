@@ -5,6 +5,10 @@ import { App as CapApp } from '@capacitor/app'
 import { closeTopOverlay } from './lib/back'
 import { currentProfile } from './account/profiles'
 import { startAutoSync } from './account/autosync'
+import { refreshForecast } from './lib/weather'
+import { refreshMealReminders } from './nutrition/reminders'
+import { liveQuery } from 'dexie'
+import { db } from './db'
 import Welcome from './pages/Welcome'
 import { GuideHost } from './pages/allenamento/Guide'
 import { refreshMobilityReminders } from './mobility/data'
@@ -151,11 +155,18 @@ function MainApp() {
       if (me && !prof.name) await setSetting('profile', { name: me.name })
       await createChannels()
       await drainQuickActions().catch(() => undefined)
+      await refreshForecast().catch(() => false)
       await refreshWaterReminders()
       await scheduleDeadlineReminders().catch(() => undefined)
       await refreshMobilityReminders().catch(() => undefined)
       await syncHealthIfConnected().catch(() => undefined)
     })()
+    // meal reminders follow the menu and their settings
+    let mealTimer = 0
+    const meals = liveQuery(async () => {
+      const [w, n] = await Promise.all([db.weekMenus.toArray(), db.settings.get('nutrition')])
+      return `${w.map((x) => x.updatedAt).join()}|${n?.updatedAt ?? 0}`
+    }).subscribe({ next: () => { clearTimeout(mealTimer); mealTimer = window.setTimeout(() => void refreshMealReminders().catch(() => undefined), 1500) }, error: () => undefined })
     // reschedule when the app comes back to the foreground (new day, new pace)
     if (isNative()) {
       const stopWidget = startWidgetSync()
@@ -163,7 +174,7 @@ function MainApp() {
       void CapApp.getLaunchUrl().then((r) => r?.url && openDeepLink(r.url)).catch(() => undefined)
       const url = CapApp.addListener('appUrlOpen', ({ url }) => openDeepLink(url))
       const sub = CapApp.addListener('resume', () => {
-        void drainQuickActions().catch(() => undefined).then(() => refreshWaterReminders()).then(() => refreshMobilityReminders())
+        void drainQuickActions().catch(() => undefined).then(() => refreshForecast().catch(() => false)).then(() => refreshWaterReminders()).then(() => refreshMobilityReminders()).then(() => refreshMealReminders())
         void syncHealthIfConnected().catch(() => undefined)
       })
       const back = CapApp.addListener('backButton', ({ canGoBack }) => {
@@ -175,6 +186,7 @@ function MainApp() {
       })
       return () => {
         stopSync()
+        meals.unsubscribe()
         stopWidget()
         stopWorkout()
         void url.then((s) => s.remove())
@@ -184,7 +196,7 @@ function MainApp() {
     }
     const onVis = () => document.visibilityState === 'visible' && void refreshWaterReminders().then(() => refreshMobilityReminders())
     document.addEventListener('visibilitychange', onVis)
-    return () => { stopSync(); document.removeEventListener('visibilitychange', onVis) }
+    return () => { stopSync(); meals.unsubscribe(); document.removeEventListener('visibilitychange', onVis) }
   }, [])
 
   return (

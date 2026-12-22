@@ -7,7 +7,7 @@ import { forgetProfile, linkAccount } from '../account/auth'
 import { runSync, useSyncState } from '../account/autosync'
 import { Avatar, USER_COLORS } from './Welcome'
 import { APP_VERSION, canCheckUpdates, checkUpdate, openDownload, useUpdate, type Update } from '../lib/update'
-import { setSetting, useSetting } from '../settings'
+import { allDrinks, setSetting, useSetting } from '../settings'
 import { Button, Card, Field, Page, inputCls } from '../ui'
 import { ProfileForm } from './Corpo'
 import { seedDemo } from '../demo'
@@ -59,7 +59,7 @@ function WaterSettingsCard() {
       <div className="mt-4">
         <div className="mb-1 text-sm text-muted">Bevande e coefficiente di conteggio</div>
         <div className="space-y-2">
-          {w.drinks.map((d, i) => (
+          {allDrinks(w.drinks).map((d, i) => (
             <div key={d.key} className="flex items-center gap-2">
               <span className="flex-1 text-sm">{d.label}</span>
               <input
@@ -69,7 +69,7 @@ function WaterSettingsCard() {
                 key={d.coef}
                 onBlur={(e) => {
                   const c = Number(e.target.value.replace(',', '.'))
-                  if (c >= 0 && c <= 1.5) save({ drinks: w.drinks.map((x, j) => (j === i ? { ...x, coef: c } : x)) })
+                  if (c >= 0 && c <= 1.5) save({ drinks: allDrinks(w.drinks).map((x, j) => (j === i ? { ...x, coef: c } : x)) })
                 }}
               />
             </div>

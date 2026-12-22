@@ -289,6 +289,15 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Riscaldamento: `warmupSets()` (50%×10, 75%×5, arrotondati allo scatto dei dischi, da 20 kg in su); `SetLog.warmup` escluso da volume, progressi, suggerimenti di carico, "serie N di M" e schede salvate dalla sessione. Si accende per esercizio nella scheda o con "+ riscaldamento" in sessione (`gym.warmup`).
 - [x] Condividere una scheda (src/gym/share.ts, test): testo leggibile da inviare in chat; "Importa da testo" legge anche schede scritte a mano (4x10, 60 kg, rec 1'30, più schede in un testo) e crea gli esercizi mancanti. Pulsanti Inizia/Condividi su ogni scheda.
 
+## v1.22 — cibo e acqua (blocco 4)
+- [x] Promemoria dei pasti (src/nutrition/reminders.ts): all'ora di ogni pasto (orari in Cibo → Oggi → "Promemoria dei pasti") notifica con cosa e quanto dal menu della settimana, per oggi e i 2 giorni dopo; si riprogramma quando cambia il menu (liveQuery in App). Gruppo nativo "meals" (id 5200+), riarmato dopo il riavvio.
+- [x] Corretto: gli id dei promemoria mobilità (3000+) si sovrapponevano a quelli delle scadenze; ora partono da 3600.
+- [x] "Mangio fuori" in Cibo → Oggi (src/food/eatingOut.ts, test): per pasto e tipo di locale (pizzeria, ristorante, sushi, bar, fast food) i piatti che stanno nelle kcal del pasto del menu (+15%), più vicini prima, con un consiglio per il locale. Valori indicativi dichiarati.
+- [x] Spesa nell'ordine dei reparti del proprio supermercato ("Ordine dei reparti del mio supermercato" in Spesa): `nutrition.aisleOrder`, `inAisleOrder()`/`aisleSequence()` con test; vale anche per la lista condivisa.
+- [x] Acqua: bevande in più (tisana, succo ×0,9, brodo ×0,9; `allDrinks()` unisce le nuove a quelle salvate), borracce e bicchieri con la loro misura ("Le mie borracce" per aggiungerne), "togli" con Annulla.
+- [x] Caldo dal meteo (src/lib/weather.ts, Open-Meteo senza chiave): scegli la città in Acqua → "Giornata calda: Dal meteo / Sì / No"; dai 28° (`water.hotFrom`) l'obiettivo sale da solo. `DayMeta.hot` ora è null = automatico. Previsioni in localStorage, aggiornate ogni 3 ore all'apertura/ripresa.
+- [x] Chip su una riga sola; corretto il pulsante principale senza colore (sfondo vuoto dalla v1.19).
+
 ## Da implementare (scelte di Ema del 22/12) — ordine di lavoro
 Blocco 1 — usabilità
 - [x] Nomi coerenti tra barra e pagine (es. "Spese"/"Finanze", "Sport"/"Allenamento")
@@ -306,8 +315,8 @@ Blocco 3 — palestra
 - [x] Costruzione scheda tutta in una schermata, ricerca esercizi dal + (scheda e sessione), esercizi nuovi al volo
 - [x] Bip/voce negli ultimi 10 s del recupero; serie di riscaldamento proposte; condividere una scheda
 Blocco 4 — cibo e acqua
-- [ ] Promemoria all'ora del pasto con cosa e quanto; aiuto per mangiare fuori; spesa nell'ordine dei reparti del proprio supermercato
-- [ ] Bevande (caffè, tè…) e borracce preimpostate; caldo dal meteo in automatico
+- [x] Promemoria all'ora del pasto con cosa e quanto; aiuto per mangiare fuori; spesa nell'ordine dei reparti del proprio supermercato
+- [x] Bevande (caffè, tè…) e borracce preimpostate; caldo dal meteo in automatico
 Blocco 5 — corpo, spese, lavoro, da fare
 - [ ] Corpo: regolarità del sonno dal watch con consiglio
 - [ ] Spese: avviso aumento abbonamenti, classifica negozi, resoconto mensile PDF
@@ -321,8 +330,8 @@ Blocco 6 — grandi
 - [ ] Widget più ricchi (più formati)
 
 ## Punto di ripresa
-Ultimo passo completato: v1.21.0 (blocco 3 palestra: scheda in una schermata con ricerca dal +, avviso fine recupero voce+bip nativo, riscaldamento, condividi/importa scheda). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
-Prossimo passo: Blocco 4 (cibo e acqua: promemoria pasti con cosa e quanto, aiuto per mangiare fuori, spesa per reparti, bevande e borracce, caldo dal meteo), poi blocchi 5–6.
+Ultimo passo completato: v1.22.0 (blocco 4 cibo e acqua: promemoria pasti, mangio fuori, reparti del supermercato, bevande e borracce, caldo dal meteo). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
+Prossimo passo: Blocco 5 (sonno dal watch, spese: aumenti abbonamenti/classifica negozi/PDF mensile, lavoro: timer concentrazione e riepilogo di fine giornata, da fare in linguaggio naturale), poi blocco 6.
 
 ## Note tecniche
 - Ogni tabella ha id (UUID), updatedAt, deletedAt (soft delete): obbligatorio per backup e sync.

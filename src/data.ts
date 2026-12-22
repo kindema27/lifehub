@@ -3,7 +3,8 @@ import { isShown } from './sections'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { alive, db, newId, softDelete, type WaterLog, type WeightEntry } from './db'
 import { DAY_MS, dateKey, effectiveMl, reminderTimes, waterGoal, firstReminderTomorrow, type Point } from './lib/calc'
-import { getSetting, useSetting } from './settings'
+import { allDrinks, getSetting, useSetting } from './settings'
+import { isHot, useForecastVersion } from './lib/weather'
 import { scheduleWater } from './lib/notify'
 
 // ---------- weights ----------
@@ -59,17 +60,18 @@ export async function computeGoalFor(day: string) {
     perTrainingHourMl: water.perTrainingHourMl,
     hotExtraMl: water.hotExtraMl,
     trainingMin: meta && !meta.deletedAt ? meta.trainingMin : 0,
-    hot: !!(meta && !meta.deletedAt && meta.hot),
+    hot: isHot(meta && !meta.deletedAt ? meta.hot : null, day, water),
   })
 }
 
 export function useWaterToday() {
   const day = dateKey()
   const water = useSetting('water')
+  const fv = useForecastVersion()
   const data = useLiveQuery(async () => {
     const [logs, goal, meta] = await Promise.all([logsOfDay(day), computeGoalFor(day), db.dayMeta.get(day)])
     return { logs: logs.sort((a, b) => b.at.localeCompare(a.at)), goal, meta }
-  }, [day, water])
+  }, [day, water, fv])
   const drunk = effectiveMl(data?.logs ?? [])
   return {
     day,
@@ -77,13 +79,14 @@ export function useWaterToday() {
     logs: data?.logs ?? [],
     goal: data?.goal ?? null,
     drunk,
-    meta: data?.meta && !data.meta.deletedAt ? data.meta : { trainingMin: 0, hot: false },
+    meta: data?.meta && !data.meta.deletedAt ? data.meta : { trainingMin: 0, hot: null },
   }
 }
 
 export async function addWater(ml: number, drinkKey = 'acqua', at: Date = new Date()) {
   const water = await getSetting('water')
-  const drink = water.drinks.find((d) => d.key === drinkKey) ?? water.drinks[0]
+  const drinks = allDrinks(water.drinks)
+  const drink = drinks.find((d) => d.key === drinkKey) ?? drinks[0]
   await db.waterLogs.put({
     id: newId(),
     at: at.toISOString(),
@@ -100,12 +103,12 @@ export async function deleteWater(id: string) {
   await refreshWaterReminders()
 }
 
-export async function setDayMeta(patch: { trainingMin?: number; hot?: boolean }, day = dateKey()) {
+export async function setDayMeta(patch: { trainingMin?: number; hot?: boolean | null }, day = dateKey()) {
   const cur = await db.dayMeta.get(day)
   await db.dayMeta.put({
     id: day,
     trainingMin: patch.trainingMin ?? (cur && !cur.deletedAt ? cur.trainingMin : 0),
-    hot: patch.hot ?? (cur && !cur.deletedAt ? cur.hot : false),
+    hot: patch.hot !== undefined ? patch.hot : cur && !cur.deletedAt ? cur.hot : null,
     updatedAt: Date.now(),
     deletedAt: null,
   })

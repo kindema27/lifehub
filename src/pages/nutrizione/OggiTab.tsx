@@ -3,6 +3,7 @@ import { MEALS, type Plan } from '../../nutrition/types'
 import { Button, Card, fmtDate } from '../../ui'
 import { NC } from './common'
 import { MealCard } from './MealCard'
+import { EatingOutCard, MealRemindersCard } from './OutCards'
 import { DayTotals, FreeMeal, useDayMacros } from './food'
 
 export default function OggiTab({ plan }: { plan: Plan | null }) {
@@ -34,6 +35,8 @@ export default function OggiTab({ plan }: { plan: Plan | null }) {
           </p>
         </div>
       </Card>
+      <EatingOutCard slots={slots} plan={plan} />
+      {plan && <MealRemindersCard />}
     </>
   )
 }
