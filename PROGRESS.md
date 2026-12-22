@@ -269,6 +269,15 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Colori delle aree: palette categoriale validata (daltonismo, ordine = ordine di impilamento); migrazione per le categorie con il colore vecchio.
 - [x] 118/118 test verdi. Da provare sul telefono: la notifica della palestra (il codice Java lo compila solo la CI).
 
+## Da implementare (scelte di Ema del 22/12)
+- [ ] Tema scuro automatico (segue il sistema), con colori dei grafici scelti e validati per lo sfondo scuro
+- [ ] "Annulla" al posto delle conferme: dopo cancellazioni e azioni distruttive, barra "Annulla" per qualche secondo
+- [ ] Home personalizzabile: ordine e visibilità delle schede, azioni rapide scelte dall'utente
+- [ ] Ricerca unica: movimenti, ricette, esercizi, attività, cose da fare, scadenze
+- [ ] Stato del salvataggio online sempre visibile (salvato / in attesa / offline / errore)
+- [ ] Nomi coerenti tra barra e pagine (es. "Spese"/"Finanze", "Sport"/"Allenamento")
+- [ ] Al posto della configurazione guidata: una "i" toccabile in ogni sezione con un piccolo tutorial di quella sezione
+
 ## Punto di ripresa
 Ultimo passo completato: v1.18.0 (serie dopo l'esercizio scelto, notifica fissa palestra, grafici spese), 118/118 test verdi. Banca: workflow "Funzione banca" pronto, da provare con un conto reale. Repository: github.com/kindema27/lifehub (push da qui: git push origin master:main). Web: https://kindema27.github.io/lifehub/ (serve Settings → Pages → Source: GitHub Actions).
 Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
