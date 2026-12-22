@@ -35,7 +35,7 @@ self.addEventListener('fetch', (e) => {
     return
   }
 
-  if (/\/(assets|exercises|scenes)\//.test(url.pathname) || /\.(png|svg|webp|woff2)$/.test(url.pathname)) {
+  if (/\/(assets|exercises|scenes|sounds)\//.test(url.pathname) || /\.(png|svg|webp|woff2|ogg)$/.test(url.pathname)) {
     e.respondWith(
       caches.match(req).then(
         (hit) =>
