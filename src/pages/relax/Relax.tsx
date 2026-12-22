@@ -7,7 +7,7 @@ import { Card, Page, Ring } from '../../ui'
 import { SoundsCard } from './SoundsCard'
 
 export const XC = 'var(--color-relax)'
-export const XHEX = '#3d4f9a'
+export const XHEX = 'var(--color-relax)'
 
 const GAMES = [
   { key: 'koi', name: 'Stagno di koi', hint: 'Dai da mangiare ai pesci' },
@@ -149,7 +149,7 @@ export default function Relax() {
             return (
               <div key={s.n} className="flex items-center">
                 <span className="num flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
-                  style={ok ? { background: XHEX, color: '#fff' } : isNext ? { background: 'var(--color-card)', color: XHEX, boxShadow: `inset 0 0 0 2px ${XHEX}` } : { background: 'var(--color-field)', color: '#9aa1ac' }}>
+                  style={ok ? { background: XHEX, color: 'var(--on-accent)' } : isNext ? { background: 'var(--color-card)', color: XHEX, boxShadow: `inset 0 0 0 2px ${XHEX}` } : { background: 'var(--color-field)', color: 'var(--color-faint)' }}>
                   {ok ? '✓' : s.n}
                 </span>
                 {i < PATH.length - 1 && <span className="h-0.5 w-3 shrink-0" style={{ background: ok ? XHEX : 'var(--color-line)' }} />}
@@ -159,14 +159,14 @@ export default function Relax() {
         </div>
         {next ? (
           <Link to={next.kind === 'grounding' ? `/relax/grounding?step=${next.n}` : `/relax/breath-${next.kind}?min=${next.minutes}&step=${next.n}`}
-            className="mt-3 flex items-center gap-4 rounded-[20px] p-4 text-white active:scale-[0.99]" style={{ background: XHEX }}>
+            className="mt-3 flex items-center gap-4 rounded-[20px] p-4 text-on-accent active:scale-[0.99]" style={{ background: XHEX }}>
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/15">
               <svg width="20" height="20" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="#fff" /></svg>
             </span>
             <span className="min-w-0">
-              <span className="block text-[13px] text-white/70">Tappa {next.n} · {next.minutes} min{nextBreath ? ` · ${nextBreath.name}` : ''}</span>
+              <span className="block text-[13px] text-on-accent-soft">Tappa {next.n} · {next.minutes} min{nextBreath ? ` · ${nextBreath.name}` : ''}</span>
               <span className="display block text-[19px] font-semibold leading-tight">{next.title}</span>
-              <span className="block text-[13px] text-white/75">{next.note}</span>
+              <span className="block text-[13px] text-on-accent-soft">{next.note}</span>
             </span>
           </Link>
         ) : (

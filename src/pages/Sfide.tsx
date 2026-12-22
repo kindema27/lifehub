@@ -7,7 +7,7 @@ import { shareText } from '../lib/files'
 import { toast } from '../lib/toast'
 import { Button, Card, Chip, Empty, Page, inputCls } from '../ui'
 
-const ACC = '#5b4fd1'
+const ACC = 'var(--color-lavoro)'
 const fmt = (m: Metric, v: number) => (m === 'passi' ? Math.round(v).toLocaleString('it-IT') : String(Math.round(v)))
 const day = (d: string) => new Date(d + 'T12:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })
 

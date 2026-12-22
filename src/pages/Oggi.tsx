@@ -108,7 +108,7 @@ function TrainingToday() {
       <div className="flex items-center justify-between gap-3">
         <div>
           {live ? (
-            <Link to="/allenamento/sessione" className="font-semibold" style={{ color: '#c2650b' }}>In corso: {live.kind} · da {new Date(live.startAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</Link>
+            <Link to="/allenamento/sessione" className="font-semibold" style={{ color: 'var(--color-warn)' }}>In corso: {live.kind} · da {new Date(live.startAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</Link>
           ) : done.length ? (
             <div className="font-semibold">Fatto oggi: {done.map((s) => s.kind).join(', ')}</div>
           ) : nextTpl ? (
@@ -120,7 +120,7 @@ function TrainingToday() {
         </div>
         <div className="flex gap-1">
           {Array.from({ length: gym.weeklyTarget }, (_, i) => (
-            <span key={i} className="h-3 w-3 rounded-full" style={{ background: i < n ? '#e07a12' : '#e3e8ef' }} />
+            <span key={i} className="h-3 w-3 rounded-full" style={{ background: i < n ? '#e07a12' : 'var(--color-line)' }} />
           ))}
         </div>
       </div>
@@ -135,12 +135,12 @@ function WorkToday() {
   const C = 'var(--color-lavoro)'
   const items = [
     ...blocks.filter((b) => b.date === today).map((b) => ({ k: b.taskId + b.start, start: b.start, end: b.end, title: tasks.find((t) => t.id === b.taskId)?.title ?? '', color: STATUS_INFO[planned.get(b.taskId)?.status ?? 'in linea'].color, meeting: false })),
-    ...meetingsOn(today, meetings).map((m) => ({ k: m.id, start: hm(m.start), end: hm(m.start) + m.minutes, title: m.title, color: '#8a96a5', meeting: true })),
+    ...meetingsOn(today, meetings).map((m) => ({ k: m.id, start: hm(m.start), end: hm(m.start) + m.minutes, title: m.title, color: 'var(--color-muted)', meeting: true })),
   ].sort((a, b) => a.start - b.start)
   const late = [...planned.values()].filter((p) => p.status === 'in ritardo' || p.status === 'scaduta').length
   return (
     <Card title="Lavoro oggi" right={<More to="/lavoro" color={C}>Calendario</More>}>
-      {late > 0 && <p className="mb-2 rounded-[10px] px-3 py-2 text-sm font-medium" style={{ background: '#e2582f14', color: '#c2410c' }}>{late} {late === 1 ? 'attività finirà' : 'attività finiranno'} dopo la scadenza</p>}
+      {late > 0 && <p className="mb-2 rounded-[10px] px-3 py-2 text-sm font-medium" style={{ background: '#e2582f14', color: 'var(--color-warn)' }}>{late} {late === 1 ? 'attività finirà' : 'attività finiranno'} dopo la scadenza</p>}
       {items.length === 0 ? (
         <p className="text-sm text-muted">Niente in programma oggi.</p>
       ) : (
@@ -339,7 +339,7 @@ export default function Oggi() {
             <div className="text-sm text-muted">7 giorni {fmtSigned(change(points, 7))}</div>
           </div>
           {cls && b != null && (
-            <span className="whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold text-white" style={{ background: cls.color }}>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold" style={{ background: `color-mix(in srgb, ${cls.color} 20%, transparent)`, color: 'var(--color-ink)' }}><span className="h-2.5 w-2.5 rounded-full" style={{ background: cls.color }} />
               BMI {b.toLocaleString('it-IT', { maximumFractionDigits: 1 })} · {cls.label}
             </span>
           )}

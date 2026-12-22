@@ -320,6 +320,10 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 ## v1.26 — account e impostazioni in ogni sezione
 - [x] In alto a destra di ogni pagina (componente Page): "i", avatar e impostazioni (src/account/AccountButtons.tsx); il pulsante della pagina (es. "Banca e import", la lente in Oggi) va sotto. L'avatar apre un menu con nome, email o "Solo su questo telefono", "Account e impostazioni" e "Cambia utente". In Impostazioni l'icona dell'ingranaggio non compare.
 
+## v1.27 — suoni veri e contrasto del tema scuro
+- [x] Suoni rifatti (src/relax/scapes.ts con test): non più rumore filtrato ma eventi sintetizzati campione per campione e messi in loop senza giunte: pioggia = migliaia di gocce brevi + fruscio leggero + gocciolii più grossi; onde = onde che salgono, si rompono e si ritirano (filtro che si apre al frangente) con schiuma e sassolini; camino = brontolio che sfarfalla + raffiche di crepitii + schiocchi del legno; nuovo ruscello = bolle che salgono di tono + gorgoglio; rumore rosa e marrone. Stessa intensità per tutti (RMS) e picchi ammorbiditi. Generati una volta (meno di un secondo) e tenuti in memoria. Verificati con spettrogrammi/inviluppi, non ascoltati da me.
+- [x] Tema scuro: controllo automatico del contrasto su 30 pagine (da 355 testi sotto soglia a 0, escluse le cifre volutamente sbiadite dei giorni futuri). Colori delle sezioni con un passo più chiaro in scuro (`--color-<area>` ridefiniti in `[data-theme=dark]`), testo sopra i riempimenti colorati = `--on-accent` (bianco in chiaro, scuro in scuro; classi `.text-on-accent`), nuovi `--color-bad/good/warn`; tolti i colori fissi (calendario del lavoro, macro, priorità, scadenze, BMI come pastiglia tenue con pallino, titoli in Altro, ecc.); `--color-faint` più leggibile. I costanti *HEX delle pagine ora sono variabili CSS (funzionano anche negli attributi SVG).
+
 ## Da implementare (scelte di Ema del 22/12) — ordine di lavoro
 Blocco 1 — usabilità
 - [x] Nomi coerenti tra barra e pagine (es. "Spese"/"Finanze", "Sport"/"Allenamento")
@@ -352,7 +356,7 @@ Blocco 6 — grandi
 - [x] Widget più ricchi (più formati)
 
 ## Punto di ripresa
-Ultimo passo completato: v1.26.0 (account e impostazioni in alto in ogni sezione); la lista del 22/12 è fatta (blocchi 1–6). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
+Ultimo passo completato: v1.27.0 (suoni rifatti, contrasto del tema scuro); la lista del 22/12 è fatta (blocchi 1–6). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
 Prossimo passo: prove sul telefono (notifica palestra e voce a fine recupero, promemoria pasti/da fare/fine giornata, suoni a schermo spento, widget nuovi, sfide dopo aver eseguito supabase/challenges.sql) e correzioni da quello che emerge.
 
 ## Note tecniche

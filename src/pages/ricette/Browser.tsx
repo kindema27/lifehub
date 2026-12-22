@@ -10,7 +10,7 @@ import { Card, Empty, fmtDate } from '../../ui'
 import { optionById } from '../nutrizione/common'
 import { RecipeArt } from './art'
 
-export const RC = '#c2742f'
+export const RC = 'var(--color-ricette)'
 
 const MEALS: { key: MealKind | 'tutti'; label: string }[] = [
   { key: 'tutti', label: 'Tutte' },

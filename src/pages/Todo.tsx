@@ -11,7 +11,7 @@ import { Empty, Page, fmtDate } from '../ui'
 import { withUndo } from '../lib/toast'
 
 export const TC = 'var(--color-todo)'
-const THEX = '#a37a06'
+const THEX = 'var(--color-todo)'
 
 const dayName = (key: string, today: string) => {
   if (key === today) return 'Oggi'
@@ -25,7 +25,7 @@ export function Check({ done, onClick, label }: { done: boolean; onClick: () => 
   return (
     <button onClick={onClick} aria-label={label} aria-pressed={done}
       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition active:scale-90"
-      style={done ? { background: THEX, borderColor: THEX, color: '#fff' } : { borderColor: 'color-mix(in srgb, #a37a06 55%, transparent)', color: 'transparent' }}>
+      style={done ? { background: THEX, borderColor: THEX, color: 'var(--on-accent)' } : { borderColor: 'color-mix(in srgb, #a37a06 55%, transparent)', color: 'transparent' }}>
       <svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
   )
@@ -49,7 +49,7 @@ export function AddTodo({ defaultDate, compact }: { defaultDate: string | null; 
     const on = !parsed.date && date === value
     return (
       <button key={label} type="button" onClick={() => setPick(value)} className="shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold transition"
-        style={on ? { background: THEX, color: '#fff' } : { background: 'color-mix(in srgb, var(--color-card) 70%, transparent)', color: 'var(--color-ink)' }}>{label}</button>
+        style={on ? { background: THEX, color: 'var(--on-accent)' } : { background: 'color-mix(in srgb, var(--color-card) 70%, transparent)', color: 'var(--color-ink)' }}>{label}</button>
     )
   }
   const other = date && date !== today && date !== addDaysKey(today, 1)
@@ -58,7 +58,7 @@ export function AddTodo({ defaultDate, compact }: { defaultDate: string | null; 
       <div className="flex items-center gap-2">
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder={compact ? 'Aggiungi…' : 'Es. domani alle 18 idraulico #casa'} aria-label="Cosa devi fare"
           className="h-11 min-w-0 flex-1 rounded-full bg-field px-4 text-[16px] outline-none" />
-        <button type="submit" disabled={!parsed.title} aria-label="Aggiungi" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-2xl leading-none transition disabled:opacity-35" style={{ background: THEX, color: '#fff' }}>+</button>
+        <button type="submit" disabled={!parsed.title} aria-label="Aggiungi" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-2xl leading-none transition disabled:opacity-35" style={{ background: THEX, color: 'var(--on-accent)' }}>+</button>
       </div>
       {(parsed.date || parsed.time || parsed.tag) && (
         <div className="mt-2 px-2 text-[13px] font-medium" style={{ color: THEX }} aria-live="polite">
@@ -70,7 +70,7 @@ export function AddTodo({ defaultDate, compact }: { defaultDate: string | null; 
           {pill('Oggi', today)}
           {pill('Domani', addDaysKey(today, 1))}
           {pill('Quando capita', null)}
-          <label className="relative shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold" style={other ? { background: THEX, color: '#fff' } : { background: 'color-mix(in srgb, var(--color-card) 70%, transparent)' }}>
+          <label className="relative shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold" style={other ? { background: THEX, color: 'var(--on-accent)' } : { background: 'color-mix(in srgb, var(--color-card) 70%, transparent)' }}>
             {other ? dayName(date!, today) : 'Altro giorno'}
             <input type="date" value={date ?? ''} onChange={(e) => setPick(e.target.value || null)} className="absolute inset-0 opacity-0" aria-label="Scegli il giorno" />
           </label>
@@ -93,7 +93,7 @@ export function TodoRow({ t, showDate }: { t: Todo; showDate?: boolean }) {
         <button onClick={() => setOpen(!open)} className="min-w-0 flex-1 text-left" aria-expanded={open}>
           <span className={`block text-[16px] leading-snug transition ${t.done ? 'text-faint line-through' : ''}`}>{t.title}</span>
           {((showDate && t.date) || t.time || t.tag) && (
-            <span className="flex flex-wrap items-center gap-x-2 text-[12.5px]" style={{ color: late ? '#c0392b' : 'var(--color-muted)' }}>
+            <span className="flex flex-wrap items-center gap-x-2 text-[12.5px]" style={{ color: late ? 'var(--color-bad)' : 'var(--color-muted)' }}>
               {showDate && t.date && <span>{dayName(t.date, today)}</span>}
               {t.time && <span className="num">⏰ {t.time}</span>}
               {t.tag && <span className="rounded-full px-1.5" style={{ background: 'color-mix(in srgb, #a37a06 14%, transparent)', color: 'var(--color-ink)' }}>#{t.tag}</span>}
@@ -108,11 +108,11 @@ export function TodoRow({ t, showDate }: { t: Todo; showDate?: boolean }) {
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
             {([['Oggi', today], ['Domani', addDaysKey(today, 1)], ['Quando capita', null]] as const).map(([l, v]) => (
               <button key={l} onClick={() => updateTodo(t.id, { date: v })} className="shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold"
-                style={t.date === v ? { background: THEX, color: '#fff' } : { background: 'color-mix(in srgb, var(--color-card) 70%, transparent)' }}>{l}</button>
+                style={t.date === v ? { background: THEX, color: 'var(--on-accent)' } : { background: 'color-mix(in srgb, var(--color-card) 70%, transparent)' }}>{l}</button>
             ))}
             <input type="date" value={t.date ?? ''} onChange={(e) => updateTodo(t.id, { date: e.target.value || null })} className="h-8 shrink-0 rounded-full bg-card/70 px-2 text-[13px]" aria-label="Giorno" />
             <input type="time" value={t.time ?? ''} onChange={(e) => updateTodo(t.id, { time: e.target.value || null, date: t.date ?? (e.target.value ? today : null) })} className="h-8 shrink-0 rounded-full bg-card/70 px-2 text-[13px]" aria-label="Ora del promemoria" />
-            <button onClick={() => void withUndo('Eliminata', [['todos', t.id]], () => deleteTodo(t.id))} className="ml-auto shrink-0 px-2 text-[13px] font-semibold text-[#c0392b]">Elimina</button>
+            <button onClick={() => void withUndo('Eliminata', [['todos', t.id]], () => deleteTodo(t.id))} className="ml-auto shrink-0 px-2 text-[13px] font-semibold text-bad">Elimina</button>
           </div>
         </div>
       )}
@@ -130,7 +130,7 @@ function Lista({ todos }: { todos: Todo[] }) {
       {groups.map(({ group, items }) => (
         <section key={group} className="surface px-4 pb-1.5 pt-3.5">
           <div className="flex items-baseline justify-between">
-            <h2 className="display text-[17px] font-semibold" style={{ color: group === 'ritardo' ? '#c0392b' : undefined }}>{GROUP_LABEL[group]}</h2>
+            <h2 className="display text-[17px] font-semibold" style={{ color: group === 'ritardo' ? 'var(--color-bad)' : undefined }}>{GROUP_LABEL[group]}</h2>
             {group === 'fatte' ? (
               <button onClick={() => clearDone()} className="text-[13px] font-semibold text-muted">Svuota</button>
             ) : (
@@ -179,10 +179,10 @@ function Calendario({ todos }: { todos: Todo[] }) {
             return (
               <button key={k} onClick={() => setSel(k)} aria-label={`${fmtDate(k + 'T12:00', { weekday: 'long', day: 'numeric', month: 'long' })}${c ? `, ${c.open} da fare, ${c.done} fatte` : ''}`} aria-pressed={isSel}
                 className="mx-auto flex h-12 w-11 flex-col items-center justify-center rounded-[14px] transition"
-                style={isSel ? { background: THEX, color: '#fff', boxShadow: '0 8px 18px -8px rgba(120,90,0,.7)' } : isToday ? { background: 'color-mix(in srgb, var(--color-card) 80%, transparent)', boxShadow: `inset 0 0 0 1.5px ${THEX}` } : undefined}>
-                <span className={`num text-[15px] leading-none ${inMonth ? 'font-semibold' : 'text-faint'}`} style={isSel ? { color: '#fff' } : undefined}>{Number(k.slice(8))}</span>
+                style={isSel ? { background: THEX, color: 'var(--on-accent)', boxShadow: '0 8px 18px -8px rgba(120,90,0,.7)' } : isToday ? { background: 'color-mix(in srgb, var(--color-card) 80%, transparent)', boxShadow: `inset 0 0 0 1.5px ${THEX}` } : undefined}>
+                <span className={`num text-[15px] leading-none ${inMonth ? 'font-semibold' : 'text-faint'}`} style={isSel ? { color: 'var(--on-accent)' } : undefined}>{Number(k.slice(8))}</span>
                 <span className="mt-1 flex h-1.5 gap-0.5">
-                  {c && Array.from({ length: Math.min(3, c.open) }, (_, i) => <span key={i} className="h-1.5 w-1.5 rounded-full" style={{ background: isSel ? '#fff' : late ? '#c0392b' : THEX }} />)}
+                  {c && Array.from({ length: Math.min(3, c.open) }, (_, i) => <span key={i} className="h-1.5 w-1.5 rounded-full" style={{ background: isSel ? '#fff' : late ? 'var(--color-bad)' : THEX }} />)}
                   {c && !c.open && c.done > 0 && <span className="h-1.5 w-1.5 rounded-full" style={{ background: isSel ? 'rgb(255 255 255 / .6)' : 'var(--color-faint)' }} />}
                 </span>
               </button>

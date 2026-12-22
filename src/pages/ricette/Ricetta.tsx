@@ -66,10 +66,10 @@ export default function Ricetta() {
       <section className="surface p-4">
         <div className="flex items-baseline justify-between">
           <h2 className="display text-[17px] font-semibold">Valori a porzione</h2>
-          <button onClick={() => setToMeal(!toMeal)} className="text-[13px] font-semibold" style={{ color: '#2f8f5b' }}>{toMeal ? 'Chiudi' : 'Aggiungi a un pasto'}</button>
+          <button onClick={() => setToMeal(!toMeal)} className="text-[13px] font-semibold" style={{ color: 'var(--color-nutrizione)' }}>{toMeal ? 'Chiudi' : 'Aggiungi a un pasto'}</button>
         </div>
         <div className="mt-2 grid grid-cols-4 gap-2 text-center">
-          {[['kcal', Math.round(one.kcal), 'var(--color-ink)'], ['Proteine', `${r1(one.p)} g`, '#d0425f'], ['Carboidr.', `${r1(one.c)} g`, '#a87400'], ['Grassi', `${r1(one.f)} g`, '#2b7fd4']].map(([l, v, c]) => (
+          {[['kcal', Math.round(one.kcal), 'var(--color-ink)'], ['Proteine', `${r1(one.p)} g`, 'var(--color-corpo)'], ['Carboidr.', `${r1(one.c)} g`, 'var(--color-warn)'], ['Grassi', `${r1(one.f)} g`, 'var(--color-acqua)']].map(([l, v, c]) => (
             <div key={l as string} className="rounded-[14px] bg-field py-2"><div className="display num text-[19px] font-semibold" style={{ color: c as string }}>{v}</div><div className="text-[11.5px] text-muted">{l}</div></div>
           ))}
         </div>

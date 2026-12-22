@@ -21,7 +21,7 @@ import { Tabs } from '../nutrizione/common'
 import { toast, withUndo } from '../../lib/toast'
 
 export const GC = 'var(--color-allenamento)'
-export const GHEX = '#e07a12'
+export const GHEX = 'var(--color-allenamento)'
 
 type Tab = 'oggi' | 'sessione' | 'mobilita' | 'schede' | 'progressi' | 'esercizi'
 
@@ -38,7 +38,7 @@ function Heatmap({ dates }: { dates: string[] }) {
                 key={c.date}
                 title={`${fmtDate(c.date + 'T12:00', { day: 'numeric', month: 'short' })}${c.count ? ' · allenamento' : ''}`}
                 className="aspect-square rounded-[3px]"
-                style={{ background: c.future ? 'transparent' : c.count ? GHEX : '#e3e8ef', outline: c.date === today ? `1.5px solid ${GHEX}` : undefined }}
+                style={{ background: c.future ? 'transparent' : c.count ? GHEX : 'var(--color-line)', outline: c.date === today ? `1.5px solid ${GHEX}` : undefined }}
               />
             ))}
           </div>
@@ -79,7 +79,7 @@ function OggiTab() {
           <div className="no-scrollbar -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1">
             {SPORTS.map((sp) => (
               <button key={sp} onClick={() => { setSport(sp); setMins(null) }} className="shrink-0 rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition"
-                style={sport === sp ? { background: GHEX, color: '#fff' } : { background: 'var(--color-field)', color: 'var(--color-ink)' }}>{sp}</button>
+                style={sport === sp ? { background: GHEX, color: 'var(--on-accent)' } : { background: 'var(--color-field)', color: 'var(--color-ink)' }}>{sp}</button>
             ))}
           </div>
           {isGym && (templates.length === 0 ? (
@@ -87,7 +87,7 @@ function OggiTab() {
           ) : (
             <div className="grid grid-cols-2 gap-2">
               {templates.map((t) => (
-                <button key={t.id} onClick={() => go(t.id)} className="rounded-[14px] p-3 text-left active:scale-[0.98]" style={{ background: GHEX, color: '#fff' }}>
+                <button key={t.id} onClick={() => go(t.id)} className="rounded-[14px] p-3 text-left active:scale-[0.98]" style={{ background: GHEX, color: 'var(--on-accent)' }}>
                   <div className="display text-lg font-semibold">{t.name}</div>
                   <div className="text-xs opacity-80">{t.exercises.length} esercizi</div>
                 </button>
@@ -104,7 +104,7 @@ function OggiTab() {
               <div className="mb-2 text-sm text-muted">{sport} di oggi, finito adesso. Quanto è durato?</div>
               <div className="flex flex-wrap gap-1.5">
                 {[...new Set([30, 45, 60, 75, 90, usual])].sort((x, y) => x - y).map((m) => (
-                  <button key={m} onClick={() => setMins(m)} className="rounded-full px-3 py-1.5 text-[14px] font-semibold" style={(mins ?? usual) === m ? { background: GHEX, color: '#fff' } : { background: 'var(--color-card)' }}>{m} min</button>
+                  <button key={m} onClick={() => setMins(m)} className="rounded-full px-3 py-1.5 text-[14px] font-semibold" style={(mins ?? usual) === m ? { background: GHEX, color: 'var(--on-accent)' } : { background: 'var(--color-card)' }}>{m} min</button>
                 ))}
               </div>
               <Button color={GC} className="mt-3 w-full" onClick={async () => { await addManualSession(dateKey(), sport, mins ?? usual); setManual(false); setMins(null) }}>Salva</Button>
@@ -192,12 +192,12 @@ function SessioneTab({ viewId }: { viewId?: string }) {
         <p className="mb-3 text-sm text-muted">Scegli una scheda o creane una nuova mentre ti alleni: per ogni esercizio segni peso, note, inizio e fine; il recupero parte da solo.</p>
         <div className="grid grid-cols-2 gap-2">
           {templates.map((t) => (
-            <button key={t.id} onClick={async () => nav('/allenamento/sessione', { state: await startSession(t.id), replace: true })} className="rounded-[14px] p-3 text-left active:scale-[0.98]" style={{ background: GHEX, color: '#fff' }}>
+            <button key={t.id} onClick={async () => nav('/allenamento/sessione', { state: await startSession(t.id), replace: true })} className="rounded-[14px] p-3 text-left active:scale-[0.98]" style={{ background: GHEX, color: 'var(--on-accent)' }}>
               <div className="display text-lg font-semibold">{t.name}</div>
               <div className="text-xs opacity-80">Palestra · {t.exercises.length} esercizi</div>
             </button>
           ))}
-          <button onClick={async () => nav('/allenamento/sessione', { state: await startSession(null), replace: true })} className="rounded-[14px] p-3 text-left active:scale-[0.98]" style={{ background: 'color-mix(in srgb, #e07a12 12%, #fff)', color: '#9a5408' }}>
+          <button onClick={async () => nav('/allenamento/sessione', { state: await startSession(null), replace: true })} className="rounded-[14px] p-3 text-left active:scale-[0.98]" style={{ background: 'color-mix(in srgb, #e07a12 12%, #fff)', color: 'var(--color-allenamento)' }}>
             <div className="display text-lg font-semibold">+ Nuova scheda</div>
             <div className="text-xs opacity-80">Alla fine la salvi o la scarti</div>
           </button>
@@ -213,7 +213,7 @@ function SessioneTab({ viewId }: { viewId?: string }) {
                   <span className="block truncate font-semibold">{s.kind}</span>
                   <span className="num text-sm text-muted">{hm(s.startAt)}–{hm(s.endAt!)} · {s.durationMin} min</span>
                 </Link>
-                <button onClick={() => resume(s.id)} className="shrink-0 rounded-full px-4 py-2 text-[14px] font-semibold" style={{ background: GHEX, color: '#fff' }}>Riprendi</button>
+                <button onClick={() => resume(s.id)} className="shrink-0 rounded-full px-4 py-2 text-[14px] font-semibold" style={{ background: GHEX, color: 'var(--on-accent)' }}>Riprendi</button>
               </li>
             ))}
           </ul>
@@ -291,7 +291,7 @@ function TemplateEditor({ t, exercises, onClose }: { t: WorkoutTemplate; exercis
                 {weights && (
                   <button onClick={() => set(te.id, { warmup: !te.warmup || undefined })} aria-pressed={!!te.warmup}
                     className="ml-auto rounded-full px-3 py-1.5 text-[13px] font-semibold"
-                    style={te.warmup ? { background: GHEX, color: '#fff' } : { background: 'var(--color-field)', color: 'var(--color-muted)' }}>
+                    style={te.warmup ? { background: GHEX, color: 'var(--on-accent)' } : { background: 'var(--color-field)', color: 'var(--color-muted)' }}>
                     {te.warmup ? '✓ ' : ''}Riscaldamento
                   </button>
                 )}
@@ -440,9 +440,9 @@ function ProgressiTab() {
           <div className="mt-3 h-52">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={series} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                <CartesianGrid stroke="#e3e8ef" vertical={false} />
-                <XAxis dataKey="date" tickFormatter={(d) => fmtDate(d + 'T12:00')} tick={{ fontSize: 11, fill: '#646c78' }} tickLine={false} axisLine={false} minTickGap={20} />
-                <YAxis tick={{ fontSize: 11, fill: '#646c78' }} tickLine={false} axisLine={false} domain={['dataMin - 5', 'dataMax + 5']} allowDecimals={false} />
+                <CartesianGrid stroke="var(--color-line)" vertical={false} />
+                <XAxis dataKey="date" tickFormatter={(d) => fmtDate(d + 'T12:00')} tick={{ fontSize: 11, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} minTickGap={20} />
+                <YAxis tick={{ fontSize: 11, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} domain={['dataMin - 5', 'dataMax + 5']} allowDecimals={false} />
                 <Tooltip labelFormatter={(d) => fmtDate(String(d) + 'T12:00', { day: 'numeric', month: 'long' })} formatter={(v, n) => [`${v} kg`, n === 'e1rm' ? 'Massimale stimato' : 'Carico massimo']} />
                 <Line dataKey="e1rm" stroke={GHEX} strokeWidth={2.5} dot={{ r: 3 }} />
                 <Line dataKey="maxKg" stroke="#8a96a5" strokeWidth={1.5} strokeDasharray="4 4" dot={false} />

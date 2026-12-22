@@ -10,7 +10,7 @@ import { toast } from '../lib/toast'
 import { useSetting } from '../settings'
 import { Button, Card, Chip } from '../ui'
 
-const WHEX = '#5b4fd1'
+const WHEX = 'var(--color-lavoro)'
 const LENGTHS = [25, 50, 90]
 const clock = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }
 

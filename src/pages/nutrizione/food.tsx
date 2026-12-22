@@ -14,14 +14,14 @@ import { inputCls } from '../../ui'
 import { NHEX } from './common'
 
 const C = NHEX
-const MACRO_COL = { p: '#d0425f', c: '#e0a012', f: '#2b7fd4' }
+const MACRO_COL = { p: 'var(--color-corpo)', c: 'var(--color-warn)', f: 'var(--color-acqua)' }
 
 export function MacroLine({ m, big }: { m: Macros; big?: boolean }) {
   return (
     <span className={`num inline-flex flex-wrap items-baseline gap-x-2 ${big ? 'text-[15px]' : 'text-[12.5px]'}`}>
       <b className="text-ink">{Math.round(m.kcal)} kcal</b>
       <span style={{ color: MACRO_COL.p }}>P {r1(m.p)}</span>
-      <span style={{ color: '#a87400' }}>C {r1(m.c)}</span>
+      <span style={{ color: MACRO_COL.c }}>C {r1(m.c)}</span>
       <span style={{ color: MACRO_COL.f }}>G {r1(m.f)}</span>
     </span>
   )
@@ -82,7 +82,7 @@ function QtyPanel({ name, food, perPortion, initial, onSave, onBack, saveLabel }
       </div>
       <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
         {quick.map((q) => (
-          <button key={q} onClick={() => setQty(q)} className="shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold" style={qty === q ? { background: C, color: '#fff' } : { background: 'var(--color-field)' }}>
+          <button key={q} onClick={() => setQty(q)} className="shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold" style={qty === q ? { background: C, color: 'var(--on-accent)' } : { background: 'var(--color-field)' }}>
             {q.toLocaleString('it-IT')}{isRecipe || unit === 'pz' ? '' : ' g'}
           </button>
         ))}
@@ -92,7 +92,7 @@ function QtyPanel({ name, food, perPortion, initial, onSave, onBack, saveLabel }
           <div key={l as string}><div className="display num text-[20px] font-semibold" style={{ color: col as string }}>{v}</div><div className="text-[11.5px] text-muted">{l}</div></div>
         ))}
       </div>
-      <button disabled={!(qty > 0)} onClick={() => onSave({ qty, unit: isRecipe ? 'porzioni' : unit })} className="h-12 w-full rounded-full text-[16px] font-semibold disabled:opacity-40" style={{ background: C, color: '#fff' }}>{saveLabel}</button>
+      <button disabled={!(qty > 0)} onClick={() => onSave({ qty, unit: isRecipe ? 'porzioni' : unit })} className="h-12 w-full rounded-full text-[16px] font-semibold disabled:opacity-40" style={{ background: C, color: 'var(--on-accent)' }}>{saveLabel}</button>
     </div>
   )
 }
@@ -133,7 +133,7 @@ function NewFood({ initialName, onDone, onBack }: { initialName: string; onDone:
         const data = { name: name.trim(), cat, kcal: num(v.kcal), p: num(v.p), c: num(v.c), f: num(v.f), pz }
         const id = await saveMyFood(data)
         onDone({ id, ...data, mine: true })
-      }} className="h-12 w-full rounded-full text-[16px] font-semibold disabled:opacity-40" style={{ background: C, color: '#fff' }}>Salva alimento</button>
+      }} className="h-12 w-full rounded-full text-[16px] font-semibold disabled:opacity-40" style={{ background: C, color: 'var(--on-accent)' }}>Salva alimento</button>
     </div>
   )
 }
@@ -208,7 +208,7 @@ export function FoodPicker({ date, meal, onClose }: { date: string; meal: Meal; 
           <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
             {FOOD_CATS.map((c) => (
               <button key={c} onClick={() => setCat(cat === c ? null : c)} className="shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold"
-                style={cat === c ? { background: C, color: '#fff' } : { background: 'color-mix(in srgb, var(--color-card) 75%, transparent)' }}>{c}</button>
+                style={cat === c ? { background: C, color: 'var(--on-accent)' } : { background: 'color-mix(in srgb, var(--color-card) 75%, transparent)' }}>{c}</button>
             ))}
           </div>
         )}
@@ -293,7 +293,7 @@ function EditEntry({ e, date, meal, ctx, onClose }: { e: FoodEntry; date: string
       <div className="mx-auto w-full max-w-xl rounded-t-[28px] bg-card p-5" onClick={(ev) => ev.stopPropagation()} style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 20px)' }}>
         <QtyPanel name={e.name} food={f} perPortion={r ? recipeMacros(r, ctx.idx) : undefined} initial={{ qty: e.qty, unit: e.unit }} saveLabel="Salva" onBack={onClose}
           onSave={async (v) => { await updateEntry(date, meal, e.id, v); onClose() }} />
-        <button onClick={async () => { await removeEntry(date, meal, e.id); onClose() }} className="mt-2 w-full py-2.5 text-[15px] font-semibold text-[#c0392b]">Togli dal pasto</button>
+        <button onClick={async () => { await removeEntry(date, meal, e.id); onClose() }} className="mt-2 w-full py-2.5 text-[15px] font-semibold text-bad">Togli dal pasto</button>
       </div>
     </div>,
     document.body,

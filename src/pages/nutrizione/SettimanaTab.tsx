@@ -63,7 +63,7 @@ export default function SettimanaTab({ plan }: { plan: Plan | null }) {
               <button className="flex w-full items-center justify-between px-4 py-3" onClick={() => setOpenDay(isOpen ? '' : d)}>
                 <span className="font-semibold capitalize">
                   {fmtDate(d + 'T12:00', { weekday: 'long', day: 'numeric' })}
-                  {today && <span className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-medium text-white" style={{ background: NHEX }}>oggi</span>}
+                  {today && <span className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-medium text-on-accent" style={{ background: NHEX }}>oggi</span>}
                 </span>
                 <span className="num text-sm text-muted">{kcal ? `${kcal.toLocaleString('it-IT')} kcal` : isOpen ? '–' : slots.length ? `${slots.length} pasti` : 'vuoto'}</span>
               </button>

@@ -42,7 +42,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
                 return (
                   <li key={i}>
                     <button onClick={() => { onClose(); nav(h.to) }} className="flex w-full items-center gap-3 px-3 py-2.5 text-left active:bg-field">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] text-white" style={{ background: color }}><Icon name={icon} size={18} /></span>
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] text-on-accent" style={{ background: color }}><Icon name={icon} size={18} /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[15px] font-medium">{h.title}</span>
                         <span className="block truncate text-[12.5px] text-muted">{h.sub}</span>

@@ -118,7 +118,7 @@ function ExerciseCard({ s, exerciseId, ex, tpl, standard, increment, history }: 
         {live && !sets.some((x) => x.done) && <button className="text-sm text-muted" onClick={() => removeExercise(s.id, exerciseId)} aria-label="Togli esercizio">Togli</button>}
       </div>
 
-      {sug?.reason && <p className="mt-2 rounded-[10px] px-3 py-2 text-sm" style={{ background: '#e07a1214', color: '#9a5408' }}>{sug.reason}</p>}
+      {sug?.reason && <p className="mt-2 rounded-[10px] px-3 py-2 text-sm" style={{ background: '#e07a1214', color: 'var(--color-allenamento)' }}>{sug.reason}</p>}
       {last.length > 0 && <p className="mt-2 text-xs text-muted">Ultima volta: {timed ? last.map((x) => fmtClock((x.sec ?? 0) * 1000)).join(', ') : `${last.map((x) => `${x.reps ?? '–'}×${x.kg ?? 0}`).join(', ')} kg`}</p>}
 
       <div className="mt-3 space-y-1.5">
@@ -146,11 +146,11 @@ function ExerciseCard({ s, exerciseId, ex, tpl, standard, increment, history }: 
                 {timed ? (set.at ? hhmm(set.at) : '') : isRunning || set.done ? fmtClock(dur) : ''}
               </span>
               {!live ? (
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px]" style={{ background: set.done ? GHEX : 'var(--color-field)', color: '#fff' }}>{set.done ? '✓' : ''}</span>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px]" style={{ background: set.done ? GHEX : 'var(--color-field)', color: 'var(--on-accent)' }}>{set.done ? '✓' : ''}</span>
               ) : isRunning ? (
-                <button onClick={() => endSet(s.id, set.id)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px]" style={{ background: GHEX, color: '#fff' }} aria-label={`Fine serie ${i + 1}`}>■</button>
+                <button onClick={() => endSet(s.id, set.id)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px]" style={{ background: GHEX, color: 'var(--on-accent)' }} aria-label={`Fine serie ${i + 1}`}>■</button>
               ) : set.done ? (
-                <button onClick={() => resetSet(s.id, set.id)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-lg font-bold" style={{ background: GHEX, color: '#fff' }} aria-label={`Serie ${i + 1} fatta, tocca per annullare`}>✓</button>
+                <button onClick={() => resetSet(s.id, set.id)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-lg font-bold" style={{ background: GHEX, color: 'var(--on-accent)' }} aria-label={`Serie ${i + 1} fatta, tocca per annullare`}>✓</button>
               ) : (
                 <button disabled={busy} onClick={() => startSet(s.id, set.id)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border-2 text-sm transition disabled:opacity-30" style={{ borderColor: GHEX, color: GHEX }} aria-label={`Inizia serie ${i + 1}`}>▶</button>
               )}
@@ -239,7 +239,7 @@ function NowBar({ s, name, onAdd, onFinish }: { s: WorkoutSession; name: (id: st
     )
   }
   return (
-    <div className="fixed inset-x-3 z-30 mx-auto flex max-w-xl items-center gap-2 rounded-[22px] px-4 py-3 shadow-[0_14px_30px_-12px_rgba(160,80,0,.6)]" style={{ background: GHEX, color: '#fff', bottom: 'calc(env(safe-area-inset-bottom) + 90px)' }}>
+    <div className="fixed inset-x-3 z-30 mx-auto flex max-w-xl items-center gap-2 rounded-[22px] px-4 py-3 shadow-[0_14px_30px_-12px_rgba(160,80,0,.6)]" style={{ background: GHEX, color: 'var(--on-accent)', bottom: 'calc(env(safe-area-inset-bottom) + 90px)' }}>
       {body}
     </div>
   )
@@ -280,7 +280,7 @@ function FinishSheet({ s, tpl, onCancel, onDone }: { s: WorkoutSession; tpl?: Wo
             <p className="mb-3 text-sm text-muted">Esercizi, serie, pesi e recuperi di oggi diventano una scheda da riusare.</p>
             <input value={name} onChange={(e) => setName(e.target.value)} className="h-11 w-full rounded-[12px] bg-card px-3 text-[16px] font-semibold outline-none" aria-label="Nome della scheda" />
             <div className="mt-3 space-y-2">
-              <button disabled={busy || !name.trim()} onClick={() => finish({ newName: name })} className={big} style={{ background: GHEX, color: '#fff' }}>Salva la scheda e termina</button>
+              <button disabled={busy || !name.trim()} onClick={() => finish({ newName: name })} className={big} style={{ background: GHEX, color: 'var(--on-accent)' }}>Salva la scheda e termina</button>
               <button disabled={busy} onClick={() => finish()} className={big + ' bg-card'}>Termina senza salvarla</button>
             </div>
           </div>
@@ -291,7 +291,7 @@ function FinishSheet({ s, tpl, onCancel, onDone }: { s: WorkoutSession; tpl?: Wo
             <div className="font-semibold">Hai cambiato “{tpl.name}”</div>
             <p className="mb-3 text-sm text-muted">Esercizi, numero di serie o recuperi sono diversi dalla scheda.</p>
             <div className="space-y-2">
-              <button disabled={busy} onClick={() => finish('update')} className={big} style={{ background: GHEX, color: '#fff' }}>Aggiorna “{tpl.name}”</button>
+              <button disabled={busy} onClick={() => finish('update')} className={big} style={{ background: GHEX, color: 'var(--on-accent)' }}>Aggiorna “{tpl.name}”</button>
               <div className="flex gap-2">
                 <input value={name} onChange={(e) => setName(e.target.value)} className="h-12 min-w-0 flex-1 rounded-full bg-card px-4 text-[15px] outline-none" aria-label="Nome della nuova scheda" />
                 <button disabled={busy || !name.trim()} onClick={() => finish({ newName: name })} className="shrink-0 rounded-full bg-card px-4 text-[15px] font-semibold disabled:opacity-40">Salva come nuova</button>
@@ -302,7 +302,7 @@ function FinishSheet({ s, tpl, onCancel, onDone }: { s: WorkoutSession; tpl?: Wo
         )}
 
         {(!hasEx || (tpl && !changed)) && (
-          <button disabled={busy} onClick={() => finish()} className={big + ' mt-4'} style={{ background: GHEX, color: '#fff' }}>Termina</button>
+          <button disabled={busy} onClick={() => finish()} className={big + ' mt-4'} style={{ background: GHEX, color: 'var(--on-accent)' }}>Termina</button>
         )}
         <button onClick={onCancel} className="mt-2 w-full py-3 text-[15px] font-semibold text-muted">Continua l'allenamento</button>
       </div>
@@ -352,7 +352,7 @@ export function SessionView({ id, onFinished, onResume }: { id: string; onFinish
     <>
       {s.source === 'watch' && <Card><p className="text-sm text-muted">Attività importata dal Google Watch tramite Health Connect.</p></Card>}
       {!live && onResume && s.source === 'app' && s.date === dateKey() && (
-        <button onClick={onResume} className="flex w-full items-center justify-center gap-2 rounded-[20px] py-3.5 text-[16px] font-semibold" style={{ background: GHEX, color: '#fff' }}>
+        <button onClick={onResume} className="flex w-full items-center justify-center gap-2 rounded-[20px] py-3.5 text-[16px] font-semibold" style={{ background: GHEX, color: 'var(--on-accent)' }}>
           ▶ Riprendi l'allenamento
         </button>
       )}

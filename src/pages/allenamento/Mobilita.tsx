@@ -13,8 +13,8 @@ import { setSetting, useSetting } from '../../settings'
 import { fmtHM } from '../../work/schedule'
 import { Card } from '../../ui'
 
-const C = '#e07a12'
-const DEEP = '#9a4a06'
+const C = 'var(--color-allenamento)'
+const DEEP = 'var(--deep-text, #9a4a06)'
 const DAYS = [[1, 'L'], [2, 'M'], [3, 'M'], [4, 'G'], [5, 'V'], [6, 'S'], [0, 'D']] as const
 const minOf = (ms: number) => { const d = new Date(ms); return d.getHours() * 60 + d.getMinutes() }
 const fmtDur = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`)
@@ -66,7 +66,7 @@ export function MobilityRow() {
         <div className="text-sm text-muted">{due ? 'È ora di una pausa' : next != null ? `Prossima pausa alle ${fmtHM(next)}` : 'Pause finite per oggi'}</div>
       </button>
       {(due || !slots.length) && (
-        <button onClick={() => nav(`/allenamento/mobilita/${r.id}`)} className="shrink-0 rounded-full px-3.5 py-2 text-[13.5px] font-semibold text-white" style={{ background: C }}>
+        <button onClick={() => nav(`/allenamento/mobilita/${r.id}`)} className="shrink-0 rounded-full px-3.5 py-2 text-[13.5px] font-semibold text-on-accent" style={{ background: C }}>
           Inizia {routineMinutes(r)} min
         </button>
       )}
@@ -124,13 +124,13 @@ export default function MobilitaTab() {
         <div className="border-t border-line p-4 pt-3">
           <div className="flex items-center justify-between gap-2">
             <div className="text-xs font-semibold text-muted">Consigliata adesso</div>
-            <button onClick={() => setSeated(!seated)} className="rounded-full px-2.5 py-1 text-[12px] font-semibold" style={seated ? { background: C, color: '#fff' } : { background: 'var(--color-field)' }}>
+            <button onClick={() => setSeated(!seated)} className="rounded-full px-2.5 py-1 text-[12px] font-semibold" style={seated ? { background: C, color: 'var(--on-accent)' } : { background: 'var(--color-field)' }}>
               Senza alzarmi
             </button>
           </div>
           <div className="mt-1 display text-[20px] font-semibold">{suggested.name}</div>
           <div className="text-[13px] text-muted">{routineMinutes(suggested)} min · {routineAreas(suggested).join(', ').toLowerCase()}</div>
-          <button onClick={() => start(suggested.id)} className="mt-3 h-12 w-full rounded-full text-[16px] font-semibold text-white active:scale-[0.99]" style={{ background: C }}>
+          <button onClick={() => start(suggested.id)} className="mt-3 h-12 w-full rounded-full text-[16px] font-semibold text-on-accent active:scale-[0.99]" style={{ background: C }}>
             Inizia la pausa
           </button>
           <button onClick={() => addBreak('', 0, true)} className="mt-1.5 w-full py-2 text-[13.5px] font-semibold" style={{ color: DEEP }}>
@@ -150,7 +150,7 @@ export default function MobilitaTab() {
                     <div className="text-[15.5px] font-semibold">{r.name}{isSeated(r) && <span className="ml-1.5 text-[11.5px] font-semibold" style={{ color: DEEP }}>da seduto</span>}</div>
                     <div className="text-[12.5px] text-muted">{routineMinutes(r)} min · {r.blurb}</div>
                   </button>
-                  <button onClick={() => start(r.id)} aria-label={`Inizia ${r.name}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white" style={{ background: C }}>
+                  <button onClick={() => start(r.id)} aria-label={`Inizia ${r.name}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-on-accent" style={{ background: C }}>
                     <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden><path d="M1 1.5v13l12-6.5z" fill="currentColor" /></svg>
                   </button>
                 </div>
@@ -189,7 +189,7 @@ export default function MobilitaTab() {
         <div className="mt-3 text-xs font-semibold text-muted">Ogni</div>
         <div className="mt-1 flex gap-1.5">
           {[60, 90, 120, 150].map((m) => (
-            <button key={m} onClick={() => save({ every: m })} className="flex-1 rounded-full py-1.5 text-[14px] font-semibold" style={s.every === m ? { background: C, color: '#fff' } : { background: 'var(--color-field)' }}>
+            <button key={m} onClick={() => save({ every: m })} className="flex-1 rounded-full py-1.5 text-[14px] font-semibold" style={s.every === m ? { background: C, color: 'var(--on-accent)' } : { background: 'var(--color-field)' }}>
               {m % 60 ? `${Math.floor(m / 60)} h ½` : `${m / 60} ${m === 60 ? 'ora' : 'ore'}`}
             </button>
           ))}
@@ -213,7 +213,7 @@ export default function MobilitaTab() {
             <div className="flex gap-1">
               {DAYS.map(([d, l], i) => (
                 <button key={i} onClick={() => save({ days: s.days.includes(d) ? s.days.filter((x) => x !== d) : [...s.days, d] })} className="h-9 flex-1 rounded-full text-[13px] font-semibold"
-                  style={s.days.includes(d) ? { background: C, color: '#fff' } : { background: 'var(--color-field)' }}>{l}</button>
+                  style={s.days.includes(d) ? { background: C, color: 'var(--on-accent)' } : { background: 'var(--color-field)' }}>{l}</button>
               ))}
             </div>
           </div>
@@ -358,10 +358,10 @@ export function MobilitySession() {
 
       {phase === 'done' ? (
         <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-          <div className="flex h-24 w-24 items-center justify-center rounded-full text-[44px] text-white" style={{ background: C }}>✓</div>
+          <div className="flex h-24 w-24 items-center justify-center rounded-full text-[44px] text-on-accent" style={{ background: C }}>✓</div>
           <div className="display mt-5 text-[30px] font-bold">Pausa fatta</div>
           <p className="mt-2 text-muted">{Math.max(1, Math.round(spent.current / 60000))} minuti in movimento. Ora torna al lavoro più sciolto.</p>
-          <button onClick={close} className="mt-8 rounded-full px-8 py-3 font-semibold text-white" style={{ background: C }}>Chiudi</button>
+          <button onClick={close} className="mt-8 rounded-full px-8 py-3 font-semibold text-on-accent" style={{ background: C }}>Chiudi</button>
         </div>
       ) : phase === 'intro' ? (
         <div className="flex flex-1 flex-col items-center overflow-y-auto px-6 pt-3 text-center">
@@ -399,7 +399,7 @@ export function MobilitySession() {
 
       {phase === 'intro' && (
         <div className="px-6 pt-3" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 22px)' }}>
-          <button onClick={() => startRun(i)} className="h-14 w-full rounded-full text-[18px] font-semibold text-white shadow-md active:scale-[0.99]" style={{ background: C }}>Start</button>
+          <button onClick={() => startRun(i)} className="h-14 w-full rounded-full text-[18px] font-semibold text-on-accent shadow-md active:scale-[0.99]" style={{ background: C }}>Start</button>
           <div className="mt-2 flex justify-between text-[14px] font-semibold text-muted">
             <button onClick={() => { const prev = steps.findLastIndex((s, k) => k < i && s.ex.id !== step.ex.id && (k === 0 || steps[k - 1].ex.id !== s.ex.id)); if (prev >= 0) next(prev) }} disabled={i === 0} className="px-2 py-1 disabled:opacity-40">‹ Precedente</button>
             <button onClick={() => { const n = steps.findIndex((s, k) => k > i && s.ex.id !== step.ex.id); next(n < 0 ? steps.length : n) }} className="px-2 py-1">Salta ›</button>
@@ -411,7 +411,7 @@ export function MobilitySession() {
           <button onClick={() => { setPaused(false); setPhase('intro'); setLeft(step.seconds) }} className={roundBtn} aria-label="Ricomincia l’esercizio">
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden><path d="M11 2 5 8l6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
-          <button onClick={togglePause} className="flex h-16 w-16 items-center justify-center rounded-full text-white shadow-md" style={{ background: C }} aria-label={paused ? 'Riprendi' : 'Pausa'}>
+          <button onClick={togglePause} className="flex h-16 w-16 items-center justify-center rounded-full text-on-accent shadow-md" style={{ background: C }} aria-label={paused ? 'Riprendi' : 'Pausa'}>
             {paused ? <svg width="18" height="20" viewBox="0 0 14 16" aria-hidden><path d="M1 1.5v13l12-6.5z" fill="currentColor" /></svg>
               : <svg width="18" height="20" viewBox="0 0 18 20" aria-hidden><rect x="2" y="1" width="5" height="18" rx="1.5" fill="currentColor" /><rect x="11" y="1" width="5" height="18" rx="1.5" fill="currentColor" /></svg>}
           </button>

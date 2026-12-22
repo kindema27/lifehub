@@ -7,7 +7,7 @@ import { Button, Card, Chip, Empty, Field, Page, fmtDate, inputCls } from '../ui
 import { withUndo } from '../lib/toast'
 
 export const VC = 'var(--color-vita)'
-const VHEX = '#b0508c'
+const VHEX = 'var(--color-vita)'
 const KINDS: { key: Deadline['kind']; label: string }[] = [
   { key: 'auto', label: 'Auto' },
   { key: 'casa', label: 'Casa' },
@@ -88,7 +88,7 @@ export default function Vita() {
           <ul className="divide-y divide-line">
             {list.map((d) => {
               const st = deadlineState(d, today)
-              const col = st === 'scaduta' ? '#d0425f' : st === 'vicina' ? '#e07a12' : '#646c78'
+              const col = st === 'scaduta' ? 'var(--color-bad)' : st === 'vicina' ? 'var(--color-warn)' : 'var(--color-muted)'
               return (
                 <li key={d.id} className="flex items-center gap-3 py-3">
                   <div className="w-14 shrink-0 text-center">

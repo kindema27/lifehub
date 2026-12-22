@@ -5,8 +5,8 @@ import { artCredit, ExerciseArt, hasArt } from '../../anim/art'
 import { guideFor } from '../../gym/guide'
 import { useBackClose } from '../../lib/back'
 
-const C = '#e07a12'
-const DEEP = '#9a4a06'
+const C = 'var(--color-allenamento)'
+const DEEP = 'var(--deep-text, #9a4a06)'
 
 let open: { name: string; notes?: string } | null = null
 const subs = new Set<() => void>()
@@ -70,7 +70,7 @@ function GuideSheet({ name, notes }: { name: string; notes?: string }) {
             <ol className="mt-2 space-y-2">
               {g.how.map((s, i) => (
                 <li key={i} className="flex gap-3 text-[15px] leading-snug">
-                  <span className="num flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-bold text-white" style={{ background: C }}>{i + 1}</span>
+                  <span className="num flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-bold text-on-accent" style={{ background: C }}>{i + 1}</span>
                   <span>{s}</span>
                 </li>
               ))}

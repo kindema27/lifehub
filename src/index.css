@@ -23,6 +23,10 @@
   --color-vita: #b0508c;
   --color-relax: #3d4f9a;
   --color-page: #f1f0f6;
+  --on-accent: #ffffff;
+  --color-bad: #c2364f;
+  --color-good: #2f8f4e;
+  --color-warn: #a86a00;
   --color-solid: #1b1d33;
   --color-on-solid: #ffffff;
   --font-sans: "Figtree Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -82,10 +86,27 @@ body {
   --color-card: #1d2036;
   --color-ink: #eceef8;
   --color-muted: #a7abc2;
-  --color-faint: #737893;
+  --color-faint: #8d92ad;
   --color-line: rgb(255 255 255 / 0.1);
   --color-paper: rgb(255 255 255 / 0.06);
   --color-field: rgb(255 255 255 / 0.075);
+  /* the section colours, one step lighter: readable on the dark cards; text on them turns dark */
+  --on-accent: #10122a;
+  --color-ricette: #eba46b;
+  --color-pietra: #adb6a1;
+  --color-todo: #e2b84a;
+  --color-nutrizione: #62c98f;
+  --color-allenamento: #f5a04a;
+  --color-corpo: #f58098;
+  --color-acqua: #72b6f5;
+  --color-lavoro: #a9a0f7;
+  --color-finanze: #45c7bb;
+  --color-vita: #e690c5;
+  --color-relax: #a3b0f2;
+  --color-bad: #ff8f8f;
+  --color-good: #62d08c;
+  --color-warn: #f2b84b;
+  --deep-text: #f5a04a;
 }
 
 /* Cards: frosted glass over the illustrated world of each section */
@@ -231,3 +252,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .snowflake { display: none; }
 }
+
+/* text on a section-coloured fill: white on the light theme, dark on the dark theme (lighter fills) */
+.text-on-accent { color: var(--on-accent); }
+.text-on-accent-soft { color: color-mix(in srgb, var(--on-accent) 75%, transparent); }

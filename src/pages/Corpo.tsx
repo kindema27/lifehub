@@ -8,7 +8,7 @@ import { withUndo } from '../lib/toast'
 import { SleepCard } from './SleepCard'
 
 const C = 'var(--color-corpo)'
-const HEX = '#d0425f'
+const HEX = 'var(--color-corpo)'
 
 function toLocalInput(d: Date) {
   const off = d.getTimezoneOffset() * 60000
@@ -160,7 +160,7 @@ export default function Corpo() {
             <>
               <div className="flex items-baseline justify-between">
                 <Stat label="BMI" value={b.toLocaleString('it-IT', { maximumFractionDigits: 1, minimumFractionDigits: 1 })} />
-                <span className="rounded-full px-3 py-1 text-sm font-medium text-white" style={{ background: cls.color }}>{cls.label}</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold" style={{ background: `color-mix(in srgb, ${cls.color} 20%, transparent)`, color: 'var(--color-ink)' }}><span className="h-2.5 w-2.5 rounded-full" style={{ background: cls.color }} />{cls.label}</span>
               </div>
               <BmiBar value={b} />
               <p className="mt-1 text-xs text-muted">Classi OMS per adulti. Il BMI non distingue grasso e muscolo: è un'indicazione, non una diagnosi.</p>
@@ -187,9 +187,9 @@ export default function Corpo() {
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={chartData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                <CartesianGrid stroke="#e3e8ef" vertical={false} />
-                <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={(t) => fmtDate(new Date(t))} tick={{ fontSize: 11, fill: '#646c78' }} tickLine={false} axisLine={false} minTickGap={24} />
-                <YAxis allowDecimals={false} domain={[(m: number) => Math.floor(m) - 1, (m: number) => Math.ceil(m) + 1]} tick={{ fontSize: 11, fill: '#646c78' }} tickLine={false} axisLine={false} />
+                <CartesianGrid stroke="var(--color-line)" vertical={false} />
+                <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} tickFormatter={(t) => fmtDate(new Date(t))} tick={{ fontSize: 11, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} minTickGap={24} />
+                <YAxis allowDecimals={false} domain={[(m: number) => Math.floor(m) - 1, (m: number) => Math.ceil(m) + 1]} tick={{ fontSize: 11, fill: 'var(--color-muted)' }} tickLine={false} axisLine={false} />
                 <Tooltip labelFormatter={(t) => fmtDate(new Date(Number(t)), { day: 'numeric', month: 'long' })} formatter={(v, n) => [`${fmtKg(Number(v), 1)} kg`, n === 'ma' ? 'Media 7 g' : 'Pesata']} />
                 <Scatter dataKey="kg" fill="#d0425f55" />
                 <Line dataKey="ma" stroke={HEX} strokeWidth={2.5} dot={false} type="monotone" />

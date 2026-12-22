@@ -44,10 +44,10 @@ export function ExercisePicker({ taken, onPick, onClose, title = 'Aggiungi eserc
       <div className="no-scrollbar -mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1 pb-1">
         {muscles.map((m) => (
           <button key={m} onClick={() => setMuscle(m)} className="shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold"
-            style={muscle === m ? { background: GHEX, color: '#fff' } : { background: 'var(--color-field)' }}>{m}</button>
+            style={muscle === m ? { background: GHEX, color: 'var(--on-accent)' } : { background: 'var(--color-field)' }}>{m}</button>
         ))}
       </div>
-      <button onClick={create} className="mt-3 w-full rounded-full py-2.5 font-semibold text-white" style={{ background: GHEX }}>Crea e aggiungi</button>
+      <button onClick={create} className="mt-3 w-full rounded-full py-2.5 font-semibold text-on-accent" style={{ background: GHEX }}>Crea e aggiungi</button>
     </div>
   )
   return (
@@ -55,7 +55,7 @@ export function ExercisePicker({ taken, onPick, onClose, title = 'Aggiungi eserc
       <div className="px-4 pb-3" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 14px)' }}>
         <div className="mb-2 flex items-center justify-between">
           <div className="display text-[20px] font-semibold">{title}</div>
-          <button onClick={onClose} className="rounded-full px-4 py-2 text-[15px] font-semibold text-white" style={{ background: GHEX }}>
+          <button onClick={onClose} className="rounded-full px-4 py-2 text-[15px] font-semibold text-on-accent" style={{ background: GHEX }}>
             {added.length ? `Fatto · ${added.length}` : 'Chiudi'}
           </button>
         </div>

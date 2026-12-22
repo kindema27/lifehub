@@ -20,7 +20,7 @@ import { currentProfile } from '../account/profiles'
 import { useDark } from '../lib/theme'
 
 export const FC = 'var(--color-finanze)'
-const FHEX = '#0e8f86'
+const FHEX = 'var(--color-finanze)'
 const eur = (n: number, d = 0) => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: d, maximumFractionDigits: d })
 const monthLabel = (m: string) => new Date(m + '-15T12:00').toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })
 const nextMonth = (m: string) => { const [y, mm] = m.split('-').map(Number); return mm === 12 ? `${y + 1}-01` : `${y}-${String(mm + 1).padStart(2, '0')}` }
@@ -55,9 +55,9 @@ function TxnRow({ t, cats, open, onToggle }: { t: Txn; cats: Category[]; open: b
         <span className="h-9 w-1.5 shrink-0 rounded-full" style={{ background: macro?.color ?? '#dce2ea' }} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px]">{t.description}</span>
-          <span className="block text-xs text-muted">{fmtDate(t.date + 'T12:00', { day: 'numeric', month: 'short' })} · {c ? (c.parentId ? `${macro?.name} › ${c.name}` : c.name) : <b style={{ color: '#d0425f' }}>da smistare</b>}</span>
+          <span className="block text-xs text-muted">{fmtDate(t.date + 'T12:00', { day: 'numeric', month: 'short' })} · {c ? (c.parentId ? `${macro?.name} › ${c.name}` : c.name) : <b style={{ color: 'var(--color-bad)' }}>da smistare</b>}</span>
         </span>
-        <span className={`num shrink-0 font-semibold ${t.amount > 0 ? 'text-[#2f9e44]' : ''}`}>{t.amount > 0 ? '+' : ''}{eur(t.amount, 2)}</span>
+        <span className={`num shrink-0 font-semibold ${t.amount > 0 ? 'text-good' : ''}`}>{t.amount > 0 ? '+' : ''}{eur(t.amount, 2)}</span>
       </button>
       {open && (
         <div className="mt-3 space-y-3 pl-5">
@@ -97,7 +97,7 @@ function MeseTab({ month, setMonth }: { month: string; setMonth: (m: string) => 
       {alerts.length > 0 && (
         <Card>
           {alerts.map((a) => (
-            <p key={a.budget.id} className="text-sm" style={{ color: a.level === 'over' ? '#d0425f' : '#9a5408' }}>
+            <p key={a.budget.id} className="text-sm" style={{ color: a.level === 'over' ? 'var(--color-bad)' : 'var(--color-warn)' }}>
               {cats.find((c) => c.id === a.budget.categoryId)?.name}: {a.level === 'over' ? 'budget superato' : `${Math.round(a.pct * 100)}% del budget`} ({eur(a.spent)} di {eur(a.budget.monthly)})
             </p>
           ))}
@@ -107,7 +107,7 @@ function MeseTab({ month, setMonth }: { month: string; setMonth: (m: string) => 
         <Card>
           {rises.map((r) => (
             <p key={r.key} className="text-sm">
-              <b>{r.name}</b> è aumentato: da {eur(r.increase!.from, 2)} a <b style={{ color: '#d0425f' }}>{eur(r.increase!.to, 2)}</b> dal {fmtDate(r.increase!.since + 'T12:00', { day: 'numeric', month: 'long' })} (+{eur((r.increase!.to - r.increase!.from) * (r.period === 'mensile' ? 12 : 1))} l'anno).
+              <b>{r.name}</b> è aumentato: da {eur(r.increase!.from, 2)} a <b style={{ color: 'var(--color-bad)' }}>{eur(r.increase!.to, 2)}</b> dal {fmtDate(r.increase!.since + 'T12:00', { day: 'numeric', month: 'long' })} (+{eur((r.increase!.to - r.increase!.from) * (r.period === 'mensile' ? 12 : 1))} l'anno).
             </p>
           ))}
         </Card>
@@ -124,7 +124,7 @@ function MeseTab({ month, setMonth }: { month: string; setMonth: (m: string) => 
                 <li key={b.id}>
                   <div className="flex items-baseline justify-between text-[15px]">
                     <span>{b.name}</span>
-                    <span className="num"><b>{eur(b.amount)}</b>{b.prev > 0 && <span className="ml-2 text-xs" style={{ color: diff > 0 ? '#d0425f' : '#2f9e44' }}>{diff > 0 ? '+' : '−'}{eur(Math.abs(diff))}</span>}</span>
+                    <span className="num"><b>{eur(b.amount)}</b>{b.prev > 0 && <span className="ml-2 text-xs" style={{ color: diff > 0 ? 'var(--color-bad)' : 'var(--color-good)' }}>{diff > 0 ? '+' : '−'}{eur(Math.abs(diff))}</span>}</span>
                   </div>
                   <div className="relative mt-1 h-2.5 rounded-full bg-paper">
                     <div className="absolute inset-y-0 left-0 rounded-full opacity-30" style={{ width: `${(b.prev / max) * 100}%`, background: dk(b.color ?? '#8a96a5') }} />
@@ -136,7 +136,7 @@ function MeseTab({ month, setMonth }: { month: string; setMonth: (m: string) => 
           </ul>
         )}
         {rep.uncategorized > 0 && (
-          <button className="mt-4 w-full rounded-[12px] px-3 py-2.5 text-sm font-semibold" style={{ background: '#d0425f14', color: '#d0425f' }} onClick={() => nav('/finanze/movimenti')}>
+          <button className="mt-4 w-full rounded-[12px] px-3 py-2.5 text-sm font-semibold" style={{ background: 'color-mix(in srgb, var(--color-bad) 12%, transparent)', color: 'var(--color-bad)' }} onClick={() => nav('/finanze/movimenti')}>
             {eur(rep.uncategorized)} da smistare: categorizzali
           </button>
         )}
@@ -287,7 +287,7 @@ function AbbonamentiTab() {
               <span>
                 <span className="block font-medium">{s.name}</span>
                 <span className="block text-xs text-muted">{s.period} · prossimo addebito circa il {fmtDate(s.nextDate + 'T12:00', { day: 'numeric', month: 'short' })}</span>
-                {s.increase && <span className="block text-xs font-semibold" style={{ color: '#d0425f' }}>Aumentato da {eur(s.increase.from, 2)} dal {fmtDate(s.increase.since + 'T12:00', { day: 'numeric', month: 'short' })}</span>}
+                {s.increase && <span className="block text-xs font-semibold" style={{ color: 'var(--color-bad)' }}>Aumentato da {eur(s.increase.from, 2)} dal {fmtDate(s.increase.since + 'T12:00', { day: 'numeric', month: 'short' })}</span>}
               </span>
               <span className="text-right num">
                 <span className="block font-semibold">{eur(s.amount, 2)}</span>
@@ -316,10 +316,10 @@ function DeleteTxnsCard() {
         {([['importati', 'Importati (file e banca)'], ['tutti', 'Tutti, anche contanti e a mano']] as const).map(([k, label]) => (
           <button key={k} role="radio" aria-checked={which === k} onClick={() => setWhich(k)}
             className="rounded-full px-3.5 py-1.5 text-sm font-medium ring-1 ring-black/10"
-            style={which === k ? { background: FHEX, color: 'white' } : undefined}>{label}</button>
+            style={which === k ? { background: FHEX, color: 'var(--on-accent)' } : undefined}>{label}</button>
         ))}
       </div>
-      <Button variant="soft" color="#d0425f" disabled={!rows.length}
+      <Button variant="soft" color="var(--color-bad)" disabled={!rows.length}
         onClick={() => void withUndo(`${rows.length} movimenti cancellati`, rows.map((t) => ['txns', t.id] as [string, string]), () => deleteTxns(which))}>
         Cancella {rows.length} movimenti
       </Button>
@@ -349,7 +349,7 @@ function ContiTab() {
           Serve la sincronizzazione Supabase con la funzione "bank" installata (vedi README).
         </p>
         {daysLeft != null && (
-          <p className="mb-3 rounded-[10px] px-3 py-2 text-sm" style={daysLeft <= 7 ? { background: '#d0425f14', color: '#d0425f' } : { background: '#0e8f8614', color: FHEX }}>
+          <p className="mb-3 rounded-[10px] px-3 py-2 text-sm" style={daysLeft <= 7 ? { background: 'color-mix(in srgb, var(--color-bad) 12%, transparent)', color: 'var(--color-bad)' } : { background: '#0e8f8614', color: FHEX }}>
             {daysLeft > 0 ? `Accesso valido ancora ${daysLeft} giorni.` : 'Accesso scaduto: ricollega la banca.'}
             {bank.lastSync && ` Ultimo aggiornamento ${new Date(bank.lastSync).toLocaleString('it-IT')}.`}
           </p>
@@ -373,7 +373,7 @@ function ContiTab() {
             {([['auto', 'Entrate e uscite'], ['entrate', 'Solo entrate'], ['uscite', 'Solo uscite']] as const).map(([k, label]) => (
               <button key={k} role="radio" aria-checked={dir === k} onClick={() => setDir(k)}
                 className="rounded-full px-3.5 py-1.5 text-sm font-medium ring-1 ring-black/10"
-                style={dir === k ? { background: FHEX, color: 'white' } : undefined}>{label}</button>
+                style={dir === k ? { background: FHEX, color: 'var(--on-accent)' } : undefined}>{label}</button>
             ))}
           </div>
           {dir !== 'auto' && <p className="mt-1.5 text-xs text-muted">Gli importi di questo file diventano tutti {dir === 'entrate' ? 'entrate (+)' : 'uscite (−)'}, con o senza segno.</p>}

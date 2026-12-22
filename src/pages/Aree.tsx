@@ -4,8 +4,10 @@ import { SCENES, type AreaKey } from '../art/scenes'
 import { Page } from '../ui'
 import { photoUrl } from '../art/photos'
 import { useShown } from '../sections'
+import { useDark } from '../lib/theme'
 
 export default function Aree() {
+  const dark = useDark()
   const shown = useShown()
   return (
     <Page title="Tutte le aree" subtitle="Life Hub">
@@ -22,7 +24,7 @@ export default function Aree() {
                 </span>
               </div>
               <div className="px-3.5 pb-3.5 pt-2.5">
-                <span className="block text-[16px] font-semibold leading-tight" style={{ color: sc.deep }}>{a.label}</span>
+                <span className="block text-[16px] font-semibold leading-tight" style={{ color: dark ? a.color : sc.deep }}>{a.label}</span>
                 <span className="mt-0.5 block text-[12.5px] leading-tight text-muted">{a.hint}</span>
               </div>
             </Link>

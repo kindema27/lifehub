@@ -44,7 +44,7 @@ export function MealCard({ slot, plan, weekId, compact = false }: { slot: MenuSl
                             key={ci}
                             onClick={() => updateSlot(weekId, slot.date, slot.meal, { picks: { ...slot.picks, [item.id]: ci } })}
                             className="rounded-full px-2.5 py-0.5 text-sm font-medium"
-                            style={ci === idx ? { background: NHEX, color: '#fff' } : { background: 'var(--color-card)', color: 'var(--color-muted)' }}
+                            style={ci === idx ? { background: NHEX, color: 'var(--on-accent)' } : { background: 'var(--color-card)', color: 'var(--color-muted)' }}
                           >
                             {choiceText(c)}
                           </button>
@@ -65,11 +65,11 @@ export function MealCard({ slot, plan, weekId, compact = false }: { slot: MenuSl
           {!compact && <Reasons reasons={slot.reasons} />}
           <MealFoods date={slot.date} meal={slot.meal} base={base} compact={compact} />
           {!recipesOn ? null : recipe ? (
-            <Link to={`/ricette/r/${recipe.id}`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-[13px] font-semibold" style={{ color: '#c2742f' }}>
+            <Link to={`/ricette/r/${recipe.id}`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-[13px] font-semibold" style={{ color: 'var(--color-ricette)' }}>
               Ricetta: {recipe.title}
             </Link>
           ) : (
-            !compact && <Link to={`/ricette?per=${slot.date}|${slot.meal}`} className="mt-2 inline-block text-[13px] font-semibold" style={{ color: '#c2742f' }}>Ricette con questi alimenti</Link>
+            !compact && <Link to={`/ricette?per=${slot.date}|${slot.meal}`} className="mt-2 inline-block text-[13px] font-semibold" style={{ color: 'var(--color-ricette)' }}>Ricette con questi alimenti</Link>
           )}
         </div>
         <button className="shrink-0 text-sm text-muted" onClick={() => setOpen(!open)}>

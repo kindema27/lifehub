@@ -218,7 +218,7 @@ function AccountCard() {
           <div className="truncate text-[13px] text-muted">{cloud ? me.email : 'Profilo locale'}</div>
         </div>
       </div>
-      <p className="mt-3 text-[14px]" style={{ color: sync.status === 'error' ? '#c0392b' : 'var(--color-muted)' }}>{status}</p>
+      <p className="mt-3 text-[14px]" style={{ color: sync.status === 'error' ? 'var(--color-bad)' : 'var(--color-muted)' }}>{status}</p>
       {cloud && <Button className="mt-2" variant="ghost" disabled={sync.status === 'syncing'} onClick={() => void runSync()}>Salva ora</Button>}
 
       {!cloud && server && (
@@ -259,7 +259,7 @@ function AccountCard() {
         </Button>
       </div>
       {confirm && <p className="mt-2 text-[13px] text-muted">{cloud ? 'I tuoi dati restano salvati online: li ritrovi accedendo di nuovo. Da questo telefono vengono tolti.' : `I dati di ${me.name} vengono cancellati da questo telefono e non si possono recuperare.`}</p>}
-      {msg && <p className="mt-2 text-sm" style={{ color: '#c0392b' }}>{msg}</p>}
+      {msg && <p className="mt-2 text-sm" style={{ color: 'var(--color-bad)' }}>{msg}</p>}
 
       {!serverFromBuild() && (
         <details className="mt-3 border-t border-line pt-3">

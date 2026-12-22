@@ -30,14 +30,14 @@ interface Shortcut {
 }
 
 const HEX = {
-  acqua: '#2b7fd4', corpo: '#d0425f', allenamento: '#e07a12', lavoro: '#5b4fd1',
-  nutrizione: '#2f8f5b', finanze: '#0e8f86', relax: '#3d4f9a', vita: '#b0508c', ricette: '#c2742f', todo: '#a37a06',
+  acqua: 'var(--color-acqua)', corpo: 'var(--color-corpo)', allenamento: 'var(--color-allenamento)', lavoro: 'var(--color-lavoro)',
+  nutrizione: 'var(--color-nutrizione)', finanze: 'var(--color-finanze)', relax: 'var(--color-relax)', vita: 'var(--color-vita)', ricette: 'var(--color-ricette)', todo: 'var(--color-todo)',
 }
 
 function Tile({ s, onPick }: { s: Shortcut; onPick: () => void }) {
   return (
     <button onClick={onPick} className="flex flex-col items-start gap-2 rounded-[18px] p-3 text-left transition active:scale-[0.97]" style={{ background: `color-mix(in srgb, ${s.color} 12%, color-mix(in srgb, var(--color-card) 70%, transparent))`, border: '1px solid rgb(255 255 255 / .8)' }}>
-      <span className="flex h-9 w-9 items-center justify-center rounded-[12px]" style={{ background: s.color, color: '#fff' }}>
+      <span className="flex h-9 w-9 items-center justify-center rounded-[12px]" style={{ background: s.color, color: 'var(--on-accent)' }}>
         <Icon name={s.icon} size={19} />
       </span>
       <span>
@@ -53,7 +53,7 @@ function Pills<T extends string | number>({ items, value, onPick, color, fmt = S
     <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
       {items.map((it) => (
         <button key={String(it)} type="button" onClick={() => onPick(it)} className="shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition"
-          style={value === it ? { background: color, color: '#fff' } : { background: 'var(--color-field)', color: 'var(--color-ink)' }}>
+          style={value === it ? { background: color, color: 'var(--on-accent)' } : { background: 'var(--color-field)', color: 'var(--color-ink)' }}>
           {fmt(it)}
         </button>
       ))}
@@ -66,11 +66,11 @@ function FormShell({ title, color, icon, onBack, onSave, canSave, children }: { 
     <form onSubmit={(e) => { e.preventDefault(); if (canSave) onSave() }} className="space-y-3">
       <div className="flex items-center gap-3">
         <button type="button" onClick={onBack} aria-label="Indietro" className="flex h-9 w-9 items-center justify-center rounded-full bg-field text-lg">‹</button>
-        <span className="flex h-9 w-9 items-center justify-center rounded-[12px] text-white" style={{ background: color }}><Icon name={icon} size={19} /></span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-[12px] text-on-accent" style={{ background: color }}><Icon name={icon} size={19} /></span>
         <div className="display text-[19px] font-semibold">{title}</div>
       </div>
       {children}
-      <button type="submit" disabled={!canSave} className="w-full rounded-full py-3 text-[15px] font-semibold transition disabled:opacity-40" style={{ background: color, color: '#fff' }}>Salva</button>
+      <button type="submit" disabled={!canSave} className="w-full rounded-full py-3 text-[15px] font-semibold transition disabled:opacity-40" style={{ background: color, color: 'var(--on-accent)' }}>Salva</button>
     </form>
   )
 }

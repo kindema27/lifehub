@@ -2,7 +2,7 @@ import type { MenuSlot, Plan, PlanOption } from '../../nutrition/types'
 import { formatQty, normUnit } from '../../nutrition/shopping'
 
 export const NC = 'var(--color-nutrizione)'
-export const NHEX = '#2f8f5b'
+export const NHEX = 'var(--color-nutrizione)'
 
 export function optionById(plan: Plan | null | undefined, id: string | null): PlanOption | undefined {
   if (!plan || !id) return undefined

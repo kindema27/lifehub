@@ -8,7 +8,7 @@ import { withUndo } from '../lib/toast'
 import { Button, Card, Chip, Empty, Page, Ring, fmtDate, fmtL, fmtTime } from '../ui'
 
 const C = 'var(--color-acqua)'
-const HEX = '#2b7fd4'
+const HEX = 'var(--color-acqua)'
 
 export function WaterQuick({ compact = false }: { compact?: boolean }) {
   const water = useSetting('water')

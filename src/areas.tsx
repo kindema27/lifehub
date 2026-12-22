@@ -10,7 +10,7 @@ export interface Area {
 
 export const AREAS: Area[] = [
   { key: 'nutrizione', label: 'Cibo', color: 'var(--color-nutrizione)', icon: 'cibo', route: '/nutrizione', hint: 'Piano, menu e spesa' },
-  { key: 'ricette', label: 'Ricette', color: '#c2742f', icon: 'ricette', route: '/ricette', hint: 'Centinaia di idee' },
+  { key: 'ricette', label: 'Ricette', color: 'var(--color-ricette)', icon: 'ricette', route: '/ricette', hint: 'Centinaia di idee' },
   { key: 'allenamento', label: 'Sport', color: 'var(--color-allenamento)', icon: 'palestra', route: '/allenamento', hint: 'Palestra, sessioni e tempi' },
   { key: 'corpo', label: 'Corpo', color: 'var(--color-corpo)', icon: 'corpo', route: '/corpo', hint: 'Peso e BMI' },
   { key: 'acqua', label: 'Acqua', color: 'var(--color-acqua)', icon: 'acqua', route: '/acqua', hint: 'Obiettivo e promemoria' },

@@ -242,7 +242,7 @@ export default function PianoTab({ plan }: { plan: Plan }) {
             <div className="mx-auto flex max-w-md items-center gap-3 rounded-full bg-solid py-2 pl-5 pr-2 text-on-solid shadow-[0_12px_30px_-10px_rgba(16,24,40,0.5)]">
               <span className="flex-1 whitespace-nowrap text-sm font-medium">Non salvato</span>
               <button className="rounded-full px-3 py-2 text-sm font-semibold text-white/70" onClick={() => { setDraft(clone(plan)); setSaved(true) }}>Annulla</button>
-              <button className="rounded-full px-5 py-2 text-sm font-semibold text-white" style={{ background: NHEX }} onClick={async () => { await savePlan({ ...draft, active: true }); setSaved(true) }}>Salva piano</button>
+              <button className="rounded-full px-5 py-2 text-sm font-semibold text-on-accent" style={{ background: NHEX }} onClick={async () => { await savePlan({ ...draft, active: true }); setSaved(true) }}>Salva piano</button>
             </div>
           </div>
         </>

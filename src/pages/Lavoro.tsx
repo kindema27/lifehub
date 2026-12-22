@@ -20,10 +20,10 @@ const saveWork = (patch: Parameters<typeof setSetting<'work'>>[1]) => setSetting
 import { DaySummaryCard, FocusCard } from './LavoroFocus'
 
 export const WC = 'var(--color-lavoro)'
-const WHEX = '#5b4fd1'
+const WHEX = 'var(--color-lavoro)'
 const PRIO: Record<number, { label: string; color: string }> = {
-  1: { label: 'Alta', color: '#d0425f' },
-  2: { label: 'Media', color: '#e07a12' },
+  1: { label: 'Alta', color: 'var(--color-corpo)' },
+  2: { label: 'Media', color: 'var(--color-allenamento)' },
   3: { label: 'Bassa', color: '#8a96a5' },
 }
 const H = (min: number) => {
@@ -134,7 +134,7 @@ function TaskSheet({ t, p, tags, onClose }: { t: Task; p?: Planned; tags: string
       </div>
 
       <div className="mt-5 flex gap-2">
-        <Button color={t.done ? undefined : '#2f9e44'} variant={t.done ? 'soft' : 'primary'} className="flex-1 py-3" onClick={async () => { await toggleTask(t); onClose() }}>
+        <Button color={t.done ? undefined : 'var(--color-good)'} variant={t.done ? 'soft' : 'primary'} className="flex-1 py-3" onClick={async () => { await toggleTask(t); onClose() }}>
           {t.done ? 'Riapri attività' : 'Segna come finita'}
         </Button>
         <Button variant="ghost" onClick={async () => { await withUndo('Attività eliminata', [['tasks', t.id]], () => deleteTask(t.id)); onClose() }}>Elimina</Button>
@@ -266,12 +266,12 @@ function Calendar({ onTask, onMeeting }: { onTask: (id: string) => void; onMeeti
           {days.map((d) => {
             const lunchTop = ((hm(work.lunchStart) - startMin) / 60) * PX
             return (
-              <div key={d} className="relative border-l border-line" style={d === today ? { background: '#5b4fd108' } : undefined}>
+              <div key={d} className="relative border-l border-line" style={d === today ? { background: 'color-mix(in srgb, var(--color-lavoro) 6%, transparent)' } : undefined}>
                 {hours.map((h) => <div key={h} className="absolute inset-x-0 border-t border-line/60" style={{ top: ((h - startMin) / 60) * PX }} />)}
                 <div className="absolute inset-x-0 bg-paper" style={{ top: lunchTop, height: (work.lunchMin / 60) * PX }} />
                 {meetingsOn(d, meetings).map((m) => (
                   <button key={m.id} onClick={() => onMeeting(m)} className={`absolute inset-x-0.5 overflow-hidden rounded-[6px] px-1 text-left leading-tight text-ink ${three ? 'text-[12px]' : 'text-[10px]'}`}
-                    style={{ top: ((hm(m.start) - startMin) / 60) * PX + 1, height: (m.minutes / 60) * PX - 2, background: 'repeating-linear-gradient(135deg,#e3e8ef,#e3e8ef 4px,#eef1f5 4px,#eef1f5 8px)', border: '1px solid #c5cdd8' }}>
+                    style={{ top: ((hm(m.start) - startMin) / 60) * PX + 1, height: (m.minutes / 60) * PX - 2, background: 'repeating-linear-gradient(135deg, var(--color-field), var(--color-field) 4px, var(--color-paper) 4px, var(--color-paper) 8px)', border: '1px solid var(--color-line)' }}>
                     {m.title}
                   </button>
                 ))}
@@ -280,7 +280,7 @@ function Calendar({ onTask, onMeeting }: { onTask: (id: string) => void; onMeeti
                   const c = STATUS_INFO[st].color
                   return (
                     <button key={b.taskId + i} onClick={() => onTask(b.taskId)} className={`absolute inset-x-0.5 overflow-hidden rounded-[6px] px-1 pt-0.5 text-left font-semibold leading-tight ${three ? 'text-[12px]' : 'text-[10px]'}`}
-                      style={{ top: ((b.start - startMin) / 60) * PX + 1, height: Math.max(14, ((b.end - b.start) / 60) * PX - 2), background: c + '22', color: '#18222f', borderLeft: `3px solid ${c}` }}>
+                      style={{ top: ((b.start - startMin) / 60) * PX + 1, height: Math.max(14, ((b.end - b.start) / 60) * PX - 2), background: `color-mix(in srgb, ${c} 20%, var(--color-card))`, color: 'var(--color-ink)', borderLeft: `3px solid ${c}` }}>
                       {title(b.taskId)}
                     </button>
                   )
@@ -345,7 +345,7 @@ function Gantt({ onTask }: { onTask: (id: string) => void }) {
                   {days.map((d) => {
                     const wd = isoWeekday(d)
                     return (
-                      <div key={d} className="flex shrink-0 flex-col items-center justify-center text-[10px]" style={{ width: COL, color: d === today ? WHEX : work.workdays.includes(wd) ? '#646c78' : '#b5bfcc', fontWeight: d === today ? 700 : 400, borderLeft: wd === 1 ? '1px solid #dce2ea' : undefined }}>
+                      <div key={d} className="flex shrink-0 flex-col items-center justify-center text-[10px]" style={{ width: COL, color: d === today ? WHEX : work.workdays.includes(wd) ? 'var(--color-muted)' : '#b5bfcc', fontWeight: d === today ? 700 : 400, borderLeft: wd === 1 ? '1px solid #dce2ea' : undefined }}>
                         <span>{'LMMGVSD'[wd - 1]}</span>
                         <span className="num">{Number(d.slice(8))}</span>
                       </div>
@@ -382,7 +382,7 @@ function Gantt({ onTask }: { onTask: (id: string) => void }) {
             {closed.map((t) => (
               <li key={t.id} className="flex items-center justify-between py-2 text-[15px]">
                 <button className="text-left text-muted line-through" onClick={() => onTask(t.id)}>{t.title}</button>
-                <span className="text-xs text-muted">{t.due && t.doneAt && t.doneAt.slice(0, 10) > t.due ? <b style={{ color: '#e2582f' }}>in ritardo</b> : 'in tempo'}</span>
+                <span className="text-xs text-muted">{t.due && t.doneAt && t.doneAt.slice(0, 10) > t.due ? <b style={{ color: 'var(--color-warn)' }}>in ritardo</b> : 'in tempo'}</span>
               </li>
             ))}
           </ul>

@@ -38,7 +38,7 @@ export function SectionsCard() {
           const on = isShown(hidden, x.key)
           return (
             <li key={x.key} className="flex items-center gap-3 py-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px]" style={{ background: on ? a?.color : 'var(--color-line)', color: '#fff' }}>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px]" style={{ background: on ? a?.color : 'var(--color-line)', color: 'var(--on-accent)' }}>
                 {a && <Icon name={a.icon} size={19} />}
               </span>
               <span className={`min-w-0 flex-1 ${on ? '' : 'opacity-50'}`}>
