@@ -21,7 +21,7 @@ export function repsTarget(reps: string): { min: number; max: number } | null {
 export function lastSetsFor(exerciseId: string, sessions: WorkoutSession[], beforeId?: string): SetLog[] {
   const sorted = [...sessions].filter((s) => s.id !== beforeId).sort((a, b) => b.startAt.localeCompare(a.startAt))
   for (const s of sorted) {
-    const sets = s.sets.filter((x) => x.exerciseId === exerciseId && x.done)
+    const sets = s.sets.filter((x) => x.exerciseId === exerciseId && x.done && !x.warmup)
     if (sets.length) return sets
   }
   return []
@@ -47,14 +47,14 @@ export function suggestLoad(te: TemplateExercise, last: SetLog[], increment: num
 
 /** Volume = sum of reps × kg of completed sets. */
 export function volume(sets: SetLog[]): number {
-  return sets.filter((s) => s.done).reduce((v, s) => v + (s.reps ?? 0) * (s.kg ?? 0), 0)
+  return sets.filter((s) => s.done && !s.warmup).reduce((v, s) => v + (s.reps ?? 0) * (s.kg ?? 0), 0)
 }
 
 /** Best estimated 1RM per session date for one exercise, oldest first. */
 export function progressSeries(exerciseId: string, sessions: WorkoutSession[]) {
   const out: { date: string; e1rm: number; maxKg: number; volume: number }[] = []
   for (const s of [...sessions].sort((a, b) => a.startAt.localeCompare(b.startAt))) {
-    const sets = s.sets.filter((x) => x.exerciseId === exerciseId && x.done && (x.kg ?? 0) > 0)
+    const sets = s.sets.filter((x) => x.exerciseId === exerciseId && x.done && !x.warmup && (x.kg ?? 0) > 0)
     if (!sets.length) continue
     out.push({
       date: s.date,
@@ -208,8 +208,8 @@ export function nextSet(s: Pick<WorkoutSession, 'sets'>): SetLog | null {
 export function setPosition(s: Pick<WorkoutSession, 'sets'>, setId: string) {
   const set = s.sets.find((x) => x.id === setId)
   if (!set) return { n: 0, of: 0 }
-  const same = s.sets.filter((x) => x.exerciseId === set.exerciseId)
-  return { n: same.indexOf(set) + 1, of: same.length }
+  const same = s.sets.filter((x) => x.exerciseId === set.exerciseId && !!x.warmup === !!set.warmup)
+  return { n: same.indexOf(set) + 1, of: same.length, warmup: !!set.warmup }
 }
 
 /** Rest after a set of this exercise: session override → card → standard. */
@@ -228,7 +228,7 @@ const mode = (xs: number[]) => {
 /** Exercises of a card built from what was planned / done in a session. */
 export function templateExercisesFrom(s: Pick<WorkoutSession, 'sets' | 'ex'>, tpl: WorkoutTemplate | null | undefined, standard: number, newId: () => string, timedEx: (exerciseId: string) => boolean = () => false): TemplateExercise[] {
   return exerciseOrder(s).map((id) => {
-    const sets = s.sets.filter((x) => x.exerciseId === id)
+    const sets = s.sets.filter((x) => x.exerciseId === id && !x.warmup)
     const done = sets.filter((x) => x.done)
     const src = done.length ? done : sets
     const old = tpl?.exercises.find((e) => e.exerciseId === id)
@@ -251,7 +251,7 @@ export function templateExercisesFrom(s: Pick<WorkoutSession, 'sets' | 'ex'>, tp
 export function differsFromTemplate(s: Pick<WorkoutSession, 'sets' | 'ex'>, tpl: WorkoutTemplate, standard: number): boolean {
   const order = exerciseOrder(s)
   if (order.join() !== tpl.exercises.map((e) => e.exerciseId).join()) return true
-  return tpl.exercises.some((te) => s.sets.filter((x) => x.exerciseId === te.exerciseId).length !== te.sets || restFor(s, te.exerciseId, tpl, standard) !== te.restSec)
+  return tpl.exercises.some((te) => s.sets.filter((x) => x.exerciseId === te.exerciseId && !x.warmup).length !== te.sets || restFor(s, te.exerciseId, tpl, standard) !== te.restSec)
 }
 
 /** "Scheda C" after A and B. */
@@ -261,4 +261,13 @@ export function nextTemplateName(names: string[]): string {
     if (!names.includes(n)) return n
   }
   return `Scheda ${names.length + 1}`
+}
+
+/** Warm-up before the working sets: 50% × 10 and 75% × 5 (rounded to the plate step).
+ *  Only for real loads (from 20 kg): lighter weights need no ramp. */
+export function warmupSets(workKg: number | null, step = 2.5): { kg: number; reps: number }[] {
+  if (!workKg || workKg < 20) return []
+  const r = (k: number) => Math.max(step, Math.round(k / step) * step)
+  const out = [{ kg: r(workKg * 0.5), reps: 10 }, { kg: r(workKg * 0.75), reps: 5 }]
+  return out.filter((w, i) => w.kg < workKg && (i === 0 || w.kg > out[i - 1].kg))
 }

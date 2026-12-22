@@ -18,6 +18,8 @@ export interface TemplateExercise {
   kg: number | null
   restSec: number
   notes?: string
+  /** add the warm-up sets before this exercise */
+  warmup?: boolean
 }
 
 /** A training card ("scheda"), e.g. A / B / C */
@@ -37,6 +39,7 @@ export interface SetLog {
   startAt?: string | null // when the set was started
   at?: string | null // when the set was completed
   sec?: number | null // duration, for timed exercises (cardio, plank…)
+  warmup?: boolean // warm-up set: not counted in progress, volume or suggestions
 }
 
 /** Per-session settings of an exercise. */

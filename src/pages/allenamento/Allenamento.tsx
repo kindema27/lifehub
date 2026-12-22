@@ -4,16 +4,21 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { deleteSession, ensureExercises, newTemplate, saveExercise, saveTemplate, deleteTemplate, startSession, useExercises, useSessions, useTemplates, addManualSession, resumeSession } from '../../gym/data'
-import { DEFAULT_SPORT, SPORTS, heatmap, progressSeries, sportOf, typicalMinutes, weekCount, weeklyStreak } from '../../gym/logic'
+import { DEFAULT_SPORT, SPORTS, heatmap, nextTemplateName, progressSeries, sportOf, typicalMinutes, weekCount, weeklyStreak } from '../../gym/logic'
+import { cardFromParsed, matchExercise, parseCards, templateToText } from '../../gym/share'
+import { ExercisePicker } from './Picker'
+import { createPortal } from 'react-dom'
+import { useBackClose } from '../../lib/back'
+import { shareText } from '../../lib/files'
 import { SessionView } from './Sessione'
-import type { Exercise, WorkoutTemplate } from '../../gym/types'
+import type { Exercise, TemplateExercise, WorkoutTemplate } from '../../gym/types'
 import { dateKey } from '../../lib/calc'
 import { newId } from '../../db'
 import { setSetting, useSetting } from '../../settings'
 import { useHealthToday } from '../../health'
 import { Button, Card, Empty, Field, Page, Stat, fmtDate, inputCls } from '../../ui'
 import { Tabs } from '../nutrizione/common'
-import { withUndo } from '../../lib/toast'
+import { toast, withUndo } from '../../lib/toast'
 
 export const GC = 'var(--color-allenamento)'
 export const GHEX = '#e07a12'
@@ -219,11 +224,24 @@ function SessioneTab({ viewId }: { viewId?: string }) {
   )
 }
 
+function NumStep({ value, onChange, min, max, step, label, unit }: { value: number; onChange: (v: number) => void; min: number; max: number; step: number; label: string; unit?: string }) {
+  return (
+    <div className="flex items-center rounded-[12px] bg-field">
+      <button className="h-9 w-8 text-lg text-muted disabled:opacity-30" disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))} aria-label={`Meno ${label}`}>−</button>
+      <span className="num min-w-[2.2rem] text-center text-[15px] font-semibold">{value}{unit && <span className="text-[11px] font-normal text-muted">{unit}</span>}</span>
+      <button className="h-9 w-8 text-lg text-muted disabled:opacity-30" disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))} aria-label={`Più ${label}`}>+</button>
+    </div>
+  )
+}
+
+/** The whole card on one screen: name, exercises with sets/reps/kg/rest, add with search, new exercises on the fly. */
 function TemplateEditor({ t, exercises, onClose }: { t: WorkoutTemplate; exercises: Exercise[]; onClose: () => void }) {
   const [d, setD] = useState<WorkoutTemplate>(() => JSON.parse(JSON.stringify(t)))
-  const [pick, setPick] = useState('')
+  const [picker, setPicker] = useState(false)
   const gym = useSetting('gym')
-  const exName = (id: string) => exercises.find((e) => e.id === id)?.name ?? '?'
+  const nav = useNavigate()
+  const exOf = (id: string) => exercises.find((e) => e.id === id)
+  const set = (id: string, patch: Partial<TemplateExercise>) => setD((x) => ({ ...x, exercises: x.exercises.map((e) => (e.id === id ? { ...e, ...patch } : e)) }))
   const move = (i: number, dir: -1 | 1) => {
     const ex = [...d.exercises]
     const j = i + dir
@@ -231,65 +249,126 @@ function TemplateEditor({ t, exercises, onClose }: { t: WorkoutTemplate; exercis
     ;[ex[i], ex[j]] = [ex[j], ex[i]]
     setD({ ...d, exercises: ex })
   }
-  const matches = pick.trim() ? exercises.filter((e) => e.name.toLowerCase().includes(pick.toLowerCase())).slice(0, 6) : []
+  const add = (exerciseId: string) => {
+    const e = exOf(exerciseId)
+    const cardio = e?.kind === 'cardio'
+    setD((x) => ({ ...x, exercises: [...x.exercises, { id: newId(), exerciseId, sets: cardio ? 1 : 3, reps: cardio ? '20 min' : '8-10', kg: null, restSec: gym.defaultRestSec }] }))
+  }
+  const small = 'text-[11px] text-muted'
   return (
-    <Card title="Modifica scheda">
-      <input className={inputCls + ' display text-lg font-semibold'} value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} />
+    <Card title={t.exercises.length ? 'Modifica scheda' : 'Nuova scheda'}>
+      <input className={inputCls + ' display text-lg font-semibold'} value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} aria-label="Nome della scheda" />
       <div className="mt-3 space-y-2">
-        {d.exercises.map((te, i) => (
-          <div key={te.id} className="rounded-[14px] bg-paper p-3">
-            <div className="flex items-center justify-between gap-2">
-              <GuideLink name={exName(te.exerciseId)} className="font-semibold" />
-              <span className="flex gap-2 text-muted">
-                <button onClick={() => move(i, -1)} aria-label="Su">↑</button>
-                <button onClick={() => move(i, 1)} aria-label="Giù">↓</button>
-                <button onClick={() => setD({ ...d, exercises: d.exercises.filter((x) => x.id !== te.id) })} aria-label="Rimuovi">✕</button>
-              </span>
-            </div>
-            <div className="mt-2 grid grid-cols-4 gap-2 text-xs text-muted">
-              {([['Serie', 'sets'], ['Ripetizioni', 'reps'], ['Kg', 'kg'], ['Recupero s', 'restSec']] as const).map(([label, key]) => (
-                <label key={key}>
-                  {label}
-                  <input
-                    className="mt-0.5 w-full rounded-[10px] border border-line bg-card px-2 py-1.5 text-sm text-ink num"
-                    inputMode={key === 'reps' ? 'text' : 'decimal'}
-                    value={te[key] ?? ''}
-                    onChange={(e) => {
-                      const v = e.target.value
-                      const val = key === 'reps' ? v : v === '' ? (key === 'kg' ? null : 0) : Number(v.replace(',', '.'))
-                      setD({ ...d, exercises: d.exercises.map((x) => (x.id === te.id ? { ...x, [key]: val } : x)) })
-                    }}
-                  />
+        {d.exercises.map((te, i) => {
+          const e = exOf(te.exerciseId)
+          const weights = e?.kind !== 'cardio'
+          return (
+            <div key={te.id} className="rounded-[16px] bg-paper p-3">
+              <div className="flex items-center gap-2">
+                <button onClick={() => e && showGuide(e.name, e.notes)} className="shrink-0 rounded-[10px]" aria-label={`Come si fa: ${e?.name ?? ''}`}><GuideThumb name={e?.name ?? ''} size={36} /></button>
+                <span className="min-w-0 flex-1 truncate font-semibold">{e?.name ?? 'Esercizio'}</span>
+                <span className="flex shrink-0 gap-1 text-muted">
+                  <button className="h-8 w-8 rounded-full disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Su">↑</button>
+                  <button className="h-8 w-8 rounded-full disabled:opacity-30" disabled={i === d.exercises.length - 1} onClick={() => move(i, 1)} aria-label="Giù">↓</button>
+                  <button className="h-8 w-8 rounded-full" onClick={() => setD({ ...d, exercises: d.exercises.filter((x) => x.id !== te.id) })} aria-label={`Togli ${e?.name ?? ''}`}>✕</button>
+                </span>
+              </div>
+              <div className="mt-2 grid grid-cols-[auto_1fr_1fr] items-end gap-2">
+                <div><div className={small}>Serie</div><NumStep label="serie" value={te.sets} min={1} max={12} step={1} onChange={(v) => set(te.id, { sets: v })} /></div>
+                <label><span className={small}>{weights ? 'Ripetizioni' : 'Durata'}</span>
+                  <input className="h-9 w-full rounded-[12px] bg-field px-2 text-center text-[15px] font-semibold outline-none num" value={te.reps} onChange={(ev) => set(te.id, { reps: ev.target.value })} />
                 </label>
-              ))}
+                {weights ? (
+                  <label><span className={small}>Kg</span>
+                    <input className="h-9 w-full rounded-[12px] bg-field px-2 text-center text-[15px] font-semibold outline-none num" inputMode="decimal" placeholder="—" value={te.kg ?? ''}
+                      onChange={(ev) => set(te.id, { kg: ev.target.value === '' ? null : Number(ev.target.value.replace(',', '.')) || null })} />
+                  </label>
+                ) : <span />}
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <span className={small}>Recupero</span>
+                <NumStep label="recupero" unit="s" value={te.restSec} min={15} max={600} step={15} onChange={(v) => set(te.id, { restSec: v })} />
+                {weights && (
+                  <button onClick={() => set(te.id, { warmup: !te.warmup || undefined })} aria-pressed={!!te.warmup}
+                    className="ml-auto rounded-full px-3 py-1.5 text-[13px] font-semibold"
+                    style={te.warmup ? { background: GHEX, color: '#fff' } : { background: 'var(--color-field)', color: 'var(--color-muted)' }}>
+                    {te.warmup ? '✓ ' : ''}Riscaldamento
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
-      <div className="relative mt-3">
-        <input className={inputCls} placeholder="Aggiungi esercizio: cerca…" value={pick} onChange={(e) => setPick(e.target.value)} />
-        {matches.length > 0 && (
-          <div className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-[12px] bg-card shadow-lg ring-1 ring-line">
-            {matches.map((e) => (
-              <button
-                key={e.id}
-                className="block w-full px-3 py-2 text-left text-sm hover:bg-paper"
-                onClick={() => {
-                  setD({ ...d, exercises: [...d.exercises, { id: newId(), exerciseId: e.id, sets: e.kind === 'cardio' ? 1 : 3, reps: e.kind === 'cardio' ? '20' : '8-10', kg: null, restSec: gym.defaultRestSec }] })
-                  setPick('')
-                }}
-              >
-                {e.name} <span className="text-muted">· {e.muscle}</span>
-              </button>
-            ))}
+      <button onClick={() => setPicker(true)} className="mt-3 flex w-full items-center justify-center gap-2 rounded-[16px] border-2 border-dashed py-3.5 text-[15px] font-semibold" style={{ borderColor: `color-mix(in srgb, ${GHEX} 45%, transparent)`, color: GHEX }}>
+        <span className="text-xl leading-none">+</span> Aggiungi esercizi
+      </button>
+      <p className="mt-1.5 text-xs text-muted">Cerca per nome o muscolo; se non c'è, lo crei da lì. "Riscaldamento" aggiunge in sessione 2 serie leggere (50% e 75%).</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button color={GC} disabled={!d.name.trim()} onClick={async () => { await saveTemplate(d); onClose() }}>Salva</Button>
+        <Button variant="soft" color={GC} disabled={!d.exercises.length} onClick={async () => { await saveTemplate(d); nav('/allenamento/sessione', { state: await startSession(d.id) }) }}>Salva e inizia</Button>
+        <Button variant="ghost" onClick={onClose}>Annulla</Button>
+        {t.exercises.length > 0 && <Button variant="ghost" className="ml-auto" onClick={async () => { await withUndo('Scheda eliminata', [['templates', d.id]], () => deleteTemplate(d.id)); onClose() }}>Elimina</Button>}
+      </div>
+      {picker && createPortal(<ExercisePicker taken={d.exercises.map((e) => e.exerciseId)} onPick={add} onClose={() => setPicker(false)} title={`Aggiungi a ${d.name || 'scheda'}`} />, document.body)}
+    </Card>
+  )
+}
+
+function ImportCards({ onClose }: { onClose: () => void }) {
+  const [text, setText] = useState('')
+  const exercises = useExercises()
+  const templates = useTemplates()
+  const gym = useSetting('gym')
+  useBackClose(true, onClose)
+  const cards = parseCards(text)
+  const unknown = [...new Set(cards.flatMap((c) => c.exercises.map((e) => e.name)).filter((n) => !matchExercise(n, exercises)))]
+  const go = async () => {
+    let order = templates.length
+    for (const c of cards) {
+      const ex = await cardFromParsed(c, exercises, (name) => saveExercise({ name, muscle: 'Altro', kind: 'pesi' }), newId, gym.defaultRestSec)
+      await saveTemplate({ ...newTemplate(c.name, order++), exercises: ex })
+    }
+    toast(cards.length === 1 ? `Scheda "${cards[0].name}" importata` : `${cards.length} schede importate`)
+    onClose()
+  }
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0b0c18]/45 sm:items-center" onClick={onClose} role="dialog" aria-label="Importa una scheda">
+      <div className="sheet-up max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-t-[28px] bg-card px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-5 sm:rounded-[28px]" onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-line" />
+        <h2 className="display text-[24px] font-semibold">Importa una scheda</h2>
+        <p className="mt-1 text-sm text-muted">Incolla la scheda ricevuta da un amico o scritta dal personal trainer. Una riga per esercizio, per esempio "Panca 4x10 60 kg rec 90".</p>
+        <textarea autoFocus rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={'Scheda A\n1. Panca piana — 4 × 8-10 · 60 kg · recupero 90 s\n2. Lat machine — 3 × 12'}
+          className="mt-3 w-full rounded-[14px] bg-field px-3 py-2 text-[14px] outline-none" aria-label="Testo della scheda" />
+        {cards.length > 0 && (
+          <div className="mt-2 rounded-[14px] bg-paper p-3 text-sm">
+            {cards.map((c) => <div key={c.name}><b>{c.name}</b> · {c.exercises.length} esercizi</div>)}
+            {unknown.length > 0 && <div className="mt-1 text-muted">Nuovi esercizi da creare: {unknown.join(', ')}</div>}
           </div>
         )}
+        <div className="mt-4 flex gap-2">
+          <Button color={GC} disabled={!cards.length} onClick={go}>{cards.length > 1 ? `Importa ${cards.length} schede` : 'Importa'}</Button>
+          <Button variant="ghost" onClick={onClose}>Annulla</Button>
+        </div>
       </div>
-      <div className="mt-4 flex gap-2">
-        <Button color={GC} onClick={async () => { await saveTemplate(d); onClose() }}>Salva scheda</Button>
-        <Button variant="ghost" onClick={onClose}>Annulla</Button>
-        <Button variant="ghost" className="ml-auto" onClick={async () => { await withUndo('Scheda eliminata', [['templates', d.id]], () => deleteTemplate(d.id)); onClose() }}>Elimina</Button>
-      </div>
+    </div>
+  )
+}
+
+function CuesCard() {
+  const gym = useSetting('gym')
+  const row = (on: boolean, label: string, sub: string, flip: () => void) => (
+    <button onClick={flip} role="switch" aria-checked={on} className="flex w-full items-center gap-3 py-2 text-left">
+      <span className="min-w-0 flex-1"><span className="block font-medium">{label}</span><span className="block text-xs text-muted">{sub}</span></span>
+      <span className="relative h-[26px] w-[44px] shrink-0 rounded-full transition-colors" style={{ background: on ? GHEX : 'var(--color-line)' }}>
+        <span className="absolute top-[3px] h-5 w-5 rounded-full bg-white shadow transition-all" style={{ left: on ? 21 : 3 }} />
+      </span>
+    </button>
+  )
+  return (
+    <Card title="Durante la sessione">
+      {row(gym.restCues !== false, 'Avviso di fine recupero', '"Dieci secondi" a voce, poi 3 bip. Funziona anche a telefono bloccato.', () => setSetting('gym', { restCues: gym.restCues === false }))}
+      {row(gym.warmup !== false, 'Serie di riscaldamento', 'Per gli esercizi segnati nella scheda, prima delle serie vere.', () => setSetting('gym', { warmup: gym.warmup === false }))}
     </Card>
   )
 }
@@ -297,9 +376,15 @@ function TemplateEditor({ t, exercises, onClose }: { t: WorkoutTemplate; exercis
 function SchedeTab() {
   const templates = useTemplates()
   const exercises = useExercises()
+  const nav = useNavigate()
   const [editing, setEditing] = useState<WorkoutTemplate | null>(null)
+  const [importing, setImporting] = useState(false)
   if (editing) return <TemplateEditor t={editing} exercises={exercises} onClose={() => setEditing(null)} />
   const name = (id: string) => exercises.find((e) => e.id === id)?.name ?? '?'
+  const share = async (t: WorkoutTemplate) => {
+    const how = await shareText(t.name, templateToText(t, exercises))
+    if (how === 'copied') toast('Scheda copiata: incollala dove vuoi')
+  }
   return (
     <>
       {templates.map((t) => (
@@ -311,14 +396,23 @@ function SchedeTab() {
               {t.exercises.map((te) => (
                 <li key={te.id} className="flex justify-between gap-2">
                   <GuideLink name={name(te.exerciseId)} />
-                  <span className="num text-muted">{te.sets}×{te.reps}{te.kg ? ` · ${te.kg} kg` : ''}</span>
+                  <span className="num shrink-0 text-muted">{te.sets}×{te.reps}{te.kg ? ` · ${te.kg} kg` : ''}</span>
                 </li>
               ))}
             </ul>
           )}
+          <div className="mt-3 flex gap-2">
+            {t.exercises.length > 0 && <Button color={GC} onClick={async () => nav('/allenamento/sessione', { state: await startSession(t.id) })}>Inizia</Button>}
+            {t.exercises.length > 0 && <Button variant="soft" color={GC} onClick={() => share(t)}>Condividi</Button>}
+          </div>
         </Card>
       ))}
-      <Button color={GC} className="w-full" onClick={() => setEditing(newTemplate(`Scheda ${String.fromCharCode(65 + templates.length)}`, templates.length))}>Nuova scheda</Button>
+      <div className="grid grid-cols-2 gap-2">
+        <Button color={GC} onClick={() => setEditing(newTemplate(nextTemplateName(templates.map((x) => x.name)), templates.length))}>Nuova scheda</Button>
+        <Button variant="soft" color={GC} onClick={() => setImporting(true)}>Importa da testo</Button>
+      </div>
+      <CuesCard />
+      {importing && <ImportCards onClose={() => setImporting(false)} />}
     </>
   )
 }

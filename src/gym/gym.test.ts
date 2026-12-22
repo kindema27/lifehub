@@ -100,7 +100,7 @@ describe('sessione guidata', () => {
     expect(nextSet(s)?.id).toBe('3') // panca comes first
     expect(runningSet(s)).toBeNull()
     expect(runningSet({ sets: [set('1', 'panca', { startAt: 'x' })] })?.id).toBe('1')
-    expect(setPosition(s, '3')).toEqual({ n: 2, of: 2 })
+    expect(setPosition(s, '3')).toMatchObject({ n: 2, of: 2 })
     expect(nextSet({ sets: [set('1', 'panca', { done: true })] })).toBeNull()
   })
   it('stays on the exercise you started, even if it is not the first', () => {
@@ -136,5 +136,19 @@ describe('sessione guidata', () => {
     const withSec = { sets: [set('1', 'squat', { done: true, reps: 10, kg: 80, sec: 40 }), set('2', 'tapis', { done: true, reps: null, kg: null, sec: 900 })] }
     const ex2 = templateExercisesFrom(withSec, null, 90, () => 'x', (id) => id === 'tapis')
     expect(ex2.map((e) => e.reps)).toEqual(['10', '15 min'])
+  })
+})
+
+describe('warm-up', () => {
+  it('ramps 50% and 75% on real loads, rounded to the plate step', async () => {
+    const { warmupSets } = await import('./logic')
+    expect(warmupSets(60)).toEqual([{ kg: 30, reps: 10 }, { kg: 45, reps: 5 }])
+    expect(warmupSets(81, 2.5)).toEqual([{ kg: 40, reps: 10 }, { kg: 60, reps: 5 }])
+    expect(warmupSets(12)).toEqual([])
+    expect(warmupSets(null)).toEqual([])
+  })
+  it('warm-up sets do not count in volume', async () => {
+    const { volume } = await import('./logic')
+    expect(volume([{ id: 'a', exerciseId: 'x', reps: 10, kg: 30, done: true, warmup: true }, { id: 'b', exerciseId: 'x', reps: 8, kg: 60, done: true }])).toBe(480)
   })
 })

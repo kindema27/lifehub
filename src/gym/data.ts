@@ -6,7 +6,7 @@ import { dateKey } from '../lib/calc'
 import { isNative } from '../lib/notify'
 import { setDayMeta } from '../data'
 import { getSetting } from '../settings'
-import { DEFAULT_SPORT, SPORTS, isTimed, lastSetsFor, nextSet, repsTarget, restFor, suggestLoad, templateExercisesFrom } from './logic'
+import { DEFAULT_SPORT, SPORTS, isTimed, lastSetsFor, nextSet, repsTarget, restFor, suggestLoad, templateExercisesFrom, warmupSets } from './logic'
 import type { Exercise, SessionExercise, SetLog, WorkoutSession, WorkoutTemplate } from './types'
 
 /** Adds the common exercises (guide) missing from the library; deleted ones are not brought back. */
@@ -57,6 +57,7 @@ export async function startSession(templateId: string | null, sport: string = DE
   for (const te of tpl?.exercises ?? []) {
     const sug = suggestLoad(te, lastSetsFor(te.exerciseId, history), gym.incrementKg)
     const target = repsTarget(te.reps)
+    if (te.warmup && gym.warmup !== false) for (const w of warmupSets(sug.kg, gym.incrementKg)) sets.push({ id: newId(), exerciseId: te.exerciseId, reps: w.reps, kg: w.kg, done: false, warmup: true })
     for (let i = 0; i < te.sets; i++) sets.push({ id: newId(), exerciseId: te.exerciseId, reps: target?.max ?? null, kg: sug.kg, done: false })
   }
   const now = new Date()
@@ -265,4 +266,17 @@ export async function resumeSession(id: string): Promise<boolean> {
   await db.sessions.put({ ...s, endAt: null, durationMin: undefined, restUntil: null, updatedAt: Date.now() })
   await syncTrainingMinutes(s.date)
   return true
+}
+
+/** Put the warm-up sets in front of an exercise of the session (from its first working weight). */
+export async function addWarmup(id: string, exerciseId: string) {
+  const gym = await getSetting('gym')
+  await patchSession(id, (s) => {
+    if (s.sets.some((x) => x.exerciseId === exerciseId && x.warmup)) return s
+    const first = s.sets.find((x) => x.exerciseId === exerciseId && !x.warmup)
+    const ws = warmupSets(first?.kg ?? null, gym.incrementKg).map((w): SetLog => ({ id: newId(), exerciseId, reps: w.reps, kg: w.kg, done: false, warmup: true }))
+    if (!first || !ws.length) return s
+    const i = s.sets.indexOf(first)
+    return { ...s, sets: [...s.sets.slice(0, i), ...ws, ...s.sets.slice(i)] }
+  })
 }

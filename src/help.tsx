@@ -38,9 +38,11 @@ export const HELP: Partial<Record<AreaKey | 'impostazioni', Help>> = {
     title: 'Sport',
     intro: 'Schede di palestra, sessioni a tempo, mobilità e progressi.',
     steps: [
-      ['Schede', 'Crea la scheda con esercizi, serie, ripetizioni, peso e recupero.'],
+      ['Schede', 'Tutto in una schermata: "+ Aggiungi esercizi" cerca e aggiunge più esercizi di fila; se uno non c\'è lo crei lì.'],
+      ['Condividi e importa', 'Invia una scheda come testo, o incolla quella del personal trainer con "Importa da testo".'],
       ['Sessione', 'Avvia la scheda di oggi: segna inizio e fine di ogni serie, il recupero parte da solo.'],
       ['Notifica fissa', 'Durante la sessione la notifica tiene il tempo e ti fa segnare le serie senza aprire l\'app.'],
+      ['Fine recupero', '"Dieci secondi" a voce e 3 bip, anche a telefono bloccato. Si spegne in Schede.'],
       ['Progressi', 'Pesi e volumi nel tempo, esercizio per esercizio.'],
       ['Come si fa', 'Tocca il nome di un esercizio per vedere l\'esecuzione.'],
     ],

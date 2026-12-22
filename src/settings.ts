@@ -52,6 +52,10 @@ export interface GymSettings {
   weeklyTarget: number
   incrementKg: number
   defaultRestSec: number
+  /** voice at 10 s and beeps at 3-2-1 before the end of the rest */
+  restCues?: boolean
+  /** suggest warm-up sets before the first working set */
+  warmup?: boolean
 }
 
 export interface HealthSettings {
@@ -92,7 +96,7 @@ export const DEFAULTS = {
     excluded: [],
     favorites: [],
   } as NutritionSettings,
-  gym: { weeklyTarget: 3, incrementKg: 2.5, defaultRestSec: 90 } as GymSettings,
+  gym: { weeklyTarget: 3, incrementKg: 2.5, defaultRestSec: 90, restCues: true, warmup: true } as GymSettings,
   health: { connected: false, lastSync: 0, stepsGoal: 8000 } as HealthSettings,
   bank: { validUntil: null, lastSync: null, bankName: 'Intesa Sanpaolo' } as BankSettings,
   work: DEFAULT_WORK as WorkSettings,

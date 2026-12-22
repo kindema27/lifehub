@@ -20,7 +20,7 @@ export function workoutState(s: WorkoutSession, exercises: Exercise[], tpl: Work
     const ex = exercises.find((e) => e.id === x.exerciseId)
     return {
       setId: x.id,
-      label: `${name(x.exerciseId)} · serie ${p.n} di ${p.of}${isTimed(ex?.kind) ? '' : kgText(x.kg)}`,
+      label: `${name(x.exerciseId)} · ${p.warmup ? 'riscaldamento' : `serie ${p.n} di ${p.of}`}${isTimed(ex?.kind) ? '' : kgText(x.kg)}`,
       restSec: restFor(s, x.exerciseId, tpl, standardRest),
     }
   }
@@ -55,7 +55,7 @@ export function startWorkoutSync(): () => void {
     const s = liveGym(await db.sessions.toArray())
     if (!s) return null
     const [exercises, tpl, gym] = await Promise.all([db.exercises.toArray(), s.templateId ? db.templates.get(s.templateId) : null, getSetting('gym')])
-    return workoutState(s, exercises, tpl, gym.defaultRestSec)
+    return { ...workoutState(s, exercises, tpl, gym.defaultRestSec), cues: gym.restCues !== false }
   }).subscribe({
     next: (state) => {
       const key = JSON.stringify(state)

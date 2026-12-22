@@ -1,17 +1,19 @@
 import { useBackClose } from '../../lib/back'
-import { GuideLink, GuideThumb, showGuide } from './Guide'
+import { GuideLink } from './Guide'
+import { ExercisePicker } from './Picker'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
-  addExercise, addRest, addSet, endSet, finishSession, patchSession, removeExercise, removeSet, resetSet, saveCardFromSession, saveExercise,
+  addExercise, addRest, addSet, addWarmup, endSet, finishSession, patchSession, removeExercise, removeSet, resetSet, saveCardFromSession,
   setExerciseMeta, setKg, setSessionTimes, startSet, stopRest, updateSet, useExercises, useSession, useSessions, useTemplates,
 } from '../../gym/data'
 import {
-  differsFromTemplate, exerciseOrder, exerciseTimes, fmtClock, isTimed, lastSetsFor, nextSet, nextTemplateName, restFor, runningSet, setPosition, sportOf, suggestLoad, volume,
+  differsFromTemplate, exerciseOrder, exerciseTimes, fmtClock, isTimed, lastSetsFor, nextSet, nextTemplateName, restFor, runningSet, setPosition, sportOf, suggestLoad, volume, warmupSets,
 } from '../../gym/logic'
 import type { Exercise, WorkoutSession, WorkoutTemplate } from '../../gym/types'
 import { buzz, chime } from '../../lib/sound'
+import { isNative } from '../../lib/notify'
 import { dateKey } from '../../lib/calc'
 import { setSetting, useSetting } from '../../settings'
 import { Button, Card, Empty, HeaderButton, Page, fmtDate } from '../../ui'
@@ -99,6 +101,8 @@ function ExerciseCard({ s, exerciseId, ex, tpl, standard, increment, history }: 
   const time = exerciseTimes({ ...s, sets }).find((t) => t.exerciseId === exerciseId)
   const allDone = sets.length > 0 && sets.every((x) => x.done)
   const active = running?.exerciseId === exerciseId
+  const firstWork = sets.find((x) => !x.warmup)
+  const canWarm = live && !timed && !sets.some((x) => x.warmup || x.done) && warmupSets(firstWork?.kg ?? null, increment).length > 0
   const field = 'flex min-w-0 flex-1 items-center gap-1 rounded-[12px] bg-field px-2'
   const input = 'w-full min-w-0 bg-transparent py-2 text-right text-lg font-semibold num outline-none'
 
@@ -124,7 +128,7 @@ function ExerciseCard({ s, exerciseId, ex, tpl, standard, increment, history }: 
           const dur = isRunning ? now - Date.parse(set.startAt!) : (set.sec ?? 0) * 1000
           return (
             <div key={set.id} className="flex items-center gap-2">
-              <span className="w-5 shrink-0 text-center text-sm text-muted num">{i + 1}</span>
+              <span className="w-5 shrink-0 text-center text-sm num" style={{ color: set.warmup ? GHEX : 'var(--color-muted)' }} title={set.warmup ? 'Riscaldamento' : undefined}>{set.warmup ? 'R' : sets.filter((x) => !x.warmup).indexOf(set) + 1}</span>
               {timed ? (
                 <div className={field + ' justify-end py-2'}><span className="num text-lg font-semibold">{set.done || isRunning ? fmtClock(dur) : '—'}</span></div>
               ) : (
@@ -159,7 +163,10 @@ function ExerciseCard({ s, exerciseId, ex, tpl, standard, increment, history }: 
 
       {live && (
         <div className="mt-3 flex items-center justify-between gap-3">
-          <button className="text-sm font-semibold" style={{ color: GHEX }} onClick={() => addSet(s.id, exerciseId)}>+ serie</button>
+          <span className="flex items-center gap-4">
+            <button className="text-sm font-semibold" style={{ color: GHEX }} onClick={() => addSet(s.id, exerciseId)}>+ serie</button>
+            {canWarm && <button className="text-sm font-semibold" style={{ color: GHEX }} onClick={() => addWarmup(s.id, exerciseId)}>+ riscaldamento</button>}
+          </span>
           <div className="flex items-center gap-2 text-sm text-muted">Recupero <Stepper label={`Recupero ${ex?.name ?? ''}`} value={rest} onChange={(v) => setExerciseMeta(s.id, exerciseId, { restSec: v })} /></div>
         </div>
       )}
@@ -178,55 +185,6 @@ function ExerciseCard({ s, exerciseId, ex, tpl, standard, increment, history }: 
 }
 
 /** Full-screen exercise picker: search, by muscle group, or create a new one. */
-function ExercisePicker({ s, onClose }: { s: WorkoutSession; onClose: () => void }) {
-  const exercises = useExercises()
-  const [q, setQ] = useState('')
-  useBackClose(true, onClose)
-  const inSession = new Set(exerciseOrder(s))
-  const list = exercises.filter((e) => !q.trim() || `${e.name} ${e.muscle}`.toLowerCase().includes(q.trim().toLowerCase()))
-  const groups = [...new Set(list.map((e) => e.muscle))]
-  const exact = exercises.some((e) => e.name.toLowerCase() === q.trim().toLowerCase())
-  const add = async (id: string) => { await addExercise(s.id, id); onClose() }
-  const CREATE = (
-          <button className="surface mb-3 flex w-full items-center justify-between p-4 text-left" onClick={async () => {
-            const id = await saveExercise({ name: q.trim().charAt(0).toUpperCase() + q.trim().slice(1), muscle: 'Altro', kind: 'pesi' })
-            await add(id)
-          }}>
-            <span><span className="block font-semibold">Crea “{q.trim()}”</span><span className="text-sm text-muted">Nuovo esercizio, lo trovi anche nelle prossime schede</span></span>
-            <span className="text-2xl" style={{ color: GHEX }}>+</span>
-          </button>
-  )
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#f6eee9] sheet-bg" role="dialog" aria-label="Aggiungi esercizio">
-      <div className="flex items-center gap-2 px-4 pb-3" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 14px)' }}>
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca un esercizio" className="h-11 min-w-0 flex-1 rounded-full bg-card px-4 text-[16px] shadow-sm outline-none ring-1 ring-line" />
-        <button onClick={onClose} className="px-2 text-[15px] font-semibold text-muted">Chiudi</button>
-      </div>
-      <div className="flex-1 overflow-y-auto px-4 pb-10">
-        {q.trim() && !exact && !list.length && CREATE}
-        {groups.map((g) => (
-          <div key={g} className="mb-3">
-            <div className="mb-1 px-1 text-xs font-semibold text-muted">{g}</div>
-            <div className="surface divide-y divide-line overflow-hidden">
-              {list.filter((e) => e.muscle === g).map((e) => (
-                <div key={e.id} className="flex w-full items-center gap-2 px-2 py-1.5">
-                  <button onClick={() => showGuide(e.name, e.notes)} aria-label={`Come si fa: ${e.name}`} className="rounded-[12px]"><GuideThumb name={e.name} size={44} /></button>
-                  <button onClick={() => add(e.id)} className="flex min-w-0 flex-1 items-center justify-between gap-2 py-1.5 pr-2 text-left active:opacity-70">
-                    <span className="truncate text-[15px]">{e.name}</span>
-                    <span className="shrink-0 text-sm" style={{ color: inSession.has(e.id) ? 'var(--color-muted)' : GHEX }}>{inSession.has(e.id) ? 'già presente' : 'Aggiungi'}</span>
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-        {q.trim() && !exact && list.length > 0 && CREATE}
-        {!list.length && !q.trim() && <Empty>Nessun esercizio. Scrivi il nome per crearne uno.</Empty>}
-      </div>
-    </div>
-  )
-}
-
 /** Bottom bar always within reach: start / end the set, rest countdown, what comes next. */
 function NowBar({ s, name, onAdd, onFinish }: { s: WorkoutSession; name: (id: string) => string; onAdd: () => void; onFinish: () => void }) {
   const running = runningSet(s)
@@ -240,7 +198,7 @@ function NowBar({ s, name, onAdd, onFinish }: { s: WorkoutSession; name: (id: st
     body = (
       <>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[13px] opacity-85">{name(running.exerciseId)} · serie {p.n} di {p.of}{running.kg ? ` · ${String(running.kg).replace('.', ',')} kg` : ''}</div>
+          <div className="truncate text-[13px] opacity-85">{name(running.exerciseId)} · {p.warmup ? 'riscaldamento' : `serie ${p.n} di ${p.of}`}{running.kg ? ` · ${String(running.kg).replace('.', ',')} kg` : ''}</div>
           <div className="display num text-[30px] font-bold leading-none">{fmtClock(now - Date.parse(running.startAt!))}</div>
         </div>
         <button onClick={() => endSet(s.id, running.id)} className="h-12 shrink-0 rounded-full bg-card px-5 text-[16px] font-bold" style={{ color: GHEX }}>Fine serie</button>
@@ -252,7 +210,7 @@ function NowBar({ s, name, onAdd, onFinish }: { s: WorkoutSession; name: (id: st
     body = (
       <>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[13px] opacity-85">Recupero{next ? ` · poi ${name(next.exerciseId)} ${pos(next.id).n}/${pos(next.id).of}` : ''}</div>
+          <div className="truncate text-[13px] opacity-85">Recupero{next ? ` · poi ${name(next.exerciseId)} ${pos(next.id).warmup ? 'risc.' : `${pos(next.id).n}/${pos(next.id).of}`}` : ''}</div>
           <div className="display num text-[30px] font-bold leading-none">{fmtClock(left + 999)}</div>
           <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-card" style={{ width: `${Math.max(0, Math.min(100, (left / len) * 100))}%` }} /></div>
         </div>
@@ -266,7 +224,7 @@ function NowBar({ s, name, onAdd, onFinish }: { s: WorkoutSession; name: (id: st
       <>
         <div className="min-w-0 flex-1">
           <div className="text-[13px] opacity-85">Prossimo</div>
-          <div className="truncate text-[18px] font-bold leading-tight">{name(next.exerciseId)} · {p.n} di {p.of}</div>
+          <div className="truncate text-[18px] font-bold leading-tight">{name(next.exerciseId)} · {p.warmup ? 'riscaldamento' : `${p.n} di ${p.of}`}</div>
         </div>
         <button onClick={() => startSet(s.id, next.id)} className="h-12 shrink-0 rounded-full bg-card px-5 text-[16px] font-bold" style={{ color: GHEX }}>▶ Inizia</button>
       </>
@@ -354,21 +312,35 @@ function FinishSheet({ s, tpl, onCancel, onDone }: { s: WorkoutSession; tpl?: Wo
 }
 
 /** When the rest is over: vibrate, a soft chime, and the bar shows the next set. */
-function useRestAlarm(s: WorkoutSession | null | undefined) {
+function useRestAlarm(s: WorkoutSession | null | undefined, cues: boolean) {
   const until = s?.restUntil ?? null
   const id = s?.id
   useEffect(() => {
     if (!until || !id) return
     const ms = until - Date.now()
-    const t = setTimeout(() => {
+    const timers = [setTimeout(() => {
       if (ms > -5000) {
         buzz([500, 200, 500, 200, 800])
         chime(660, 0.07, 1.6)
       }
       void stopRest(id)
-    }, Math.max(0, ms))
-    return () => clearTimeout(t)
-  }, [until, id])
+    }, Math.max(0, ms))]
+    // last seconds: on the phone app the native alarm plays them (also with the app closed)
+    if (cues && !isNative()) {
+      if (ms > 10_500) timers.push(setTimeout(() => { chime(880, 0.06, 0.4); speak('Dieci secondi') }, ms - 10_000))
+      for (const k of [3, 2, 1]) if (ms > k * 1000 + 300) timers.push(setTimeout(() => chime(k === 1 ? 990 : 880, 0.07, k === 1 ? 0.6 : 0.25), ms - k * 1000))
+    }
+    return () => timers.forEach(clearTimeout)
+  }, [until, id, cues])
+}
+
+/** Spoken cue, where the browser can talk (not in the Android WebView: there the native side speaks). */
+function speak(text: string) {
+  try {
+    const u = new SpeechSynthesisUtterance(text)
+    u.lang = 'it-IT'
+    window.speechSynthesis?.speak(u)
+  } catch { /* no voice: the chime is enough */ }
 }
 
 /** The current workout. Used in the Sessione tab and in the history page. */
@@ -380,7 +352,7 @@ export function SessionView({ id, onFinished, onResume }: { id: string; onFinish
   const gym = useSetting('gym')
   const [picker, setPicker] = useState(false)
   const [finishing, setFinishing] = useState(false)
-  useRestAlarm(s)
+  useRestAlarm(s, gym.restCues !== false)
   const order = useMemo(() => (s ? exerciseOrder(s) : []), [s])
 
   if (s === undefined) return null
@@ -425,7 +397,7 @@ export function SessionView({ id, onFinished, onResume }: { id: string; onFinish
 
       {live && gymSport && !picker && !finishing && <NowBar s={s} name={name} onAdd={() => setPicker(true)} onFinish={() => setFinishing(true)} />}
       {/* portals: the page's fade-in creates a stacking context that would keep these under the bottom bar */}
-      {picker && createPortal(<ExercisePicker s={s} onClose={() => setPicker(false)} />, document.body)}
+      {picker && createPortal(<ExercisePicker taken={order} onPick={(eid) => addExercise(s.id, eid)} onClose={() => setPicker(false)} />, document.body)}
       {finishing && createPortal(<FinishSheet s={s} tpl={tpl} onCancel={() => setFinishing(false)} onDone={() => { setFinishing(false); onFinished?.() }} />, document.body)}
     </>
   )

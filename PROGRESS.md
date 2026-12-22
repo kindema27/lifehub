@@ -283,6 +283,12 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Foto di testata con la luce vera (src/art/light.ts, test): alba, giorno, tramonto, notte secondo l'ora e il mese (orari indicativi del nord Italia) + tono della stagione; neve leggera sulla home in inverno.
 - [x] Colore preferito per utente (Impostazioni → Aspetto): avatar, fascia della home e "Oggi" nella barra; salvato nel profilo sul telefono (`DeviceProfile.color`).
 
+## v1.21 — palestra (blocco 3)
+- [x] Scheda tutta in una schermata (TemplateEditor in Allenamento.tsx): serie con −/+, ripetizioni, kg, recupero, riscaldamento, ordine; "+ Aggiungi esercizi" apre la ricerca (Picker.tsx) che aggiunge più esercizi di fila e crea quelli nuovi con il gruppo muscolare; "Salva e inizia". Lo stesso selettore nel + della sessione.
+- [x] Fine recupero: Android = allarmi nativi silenziosi 10 s e 3 s prima (Workout.armRest → ReminderReceiver → RestCue.java: voce "Dieci secondi" con TextToSpeech italiano, poi 3 bip con ToneGenerator), anche a telefono bloccato; versione web = Web Audio + speechSynthesis con app aperta. Interruttore in Schede → "Durante la sessione" (`gym.restCues`).
+- [x] Riscaldamento: `warmupSets()` (50%×10, 75%×5, arrotondati allo scatto dei dischi, da 20 kg in su); `SetLog.warmup` escluso da volume, progressi, suggerimenti di carico, "serie N di M" e schede salvate dalla sessione. Si accende per esercizio nella scheda o con "+ riscaldamento" in sessione (`gym.warmup`).
+- [x] Condividere una scheda (src/gym/share.ts, test): testo leggibile da inviare in chat; "Importa da testo" legge anche schede scritte a mano (4x10, 60 kg, rec 1'30, più schede in un testo) e crea gli esercizi mancanti. Pulsanti Inizia/Condividi su ogni scheda.
+
 ## Da implementare (scelte di Ema del 22/12) — ordine di lavoro
 Blocco 1 — usabilità
 - [x] Nomi coerenti tra barra e pagine (es. "Spese"/"Finanze", "Sport"/"Allenamento")
@@ -297,8 +303,8 @@ Blocco 2 — home e grafica
 - [x] Foto di testata che cambiano con ora e stagione
 - [x] Colore preferito per utente
 Blocco 3 — palestra
-- [ ] Costruzione scheda tutta in una schermata, ricerca esercizi dal + (scheda e sessione), esercizi nuovi al volo
-- [ ] Bip/voce negli ultimi 10 s del recupero; serie di riscaldamento proposte; condividere una scheda
+- [x] Costruzione scheda tutta in una schermata, ricerca esercizi dal + (scheda e sessione), esercizi nuovi al volo
+- [x] Bip/voce negli ultimi 10 s del recupero; serie di riscaldamento proposte; condividere una scheda
 Blocco 4 — cibo e acqua
 - [ ] Promemoria all'ora del pasto con cosa e quanto; aiuto per mangiare fuori; spesa nell'ordine dei reparti del proprio supermercato
 - [ ] Bevande (caffè, tè…) e borracce preimpostate; caldo dal meteo in automatico
@@ -315,8 +321,8 @@ Blocco 6 — grandi
 - [ ] Widget più ricchi (più formati)
 
 ## Punto di ripresa
-Ultimo passo completato: v1.20.0 (blocco 2: anelli, home personalizzabile, festeggiamenti, luce delle foto, colore per utente). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
-Prossimo passo: Blocco 3 (palestra: scheda in una schermata con ricerca dal +, bip/voce ultimi 10 s, riscaldamento, condividere scheda), poi blocchi 4–6.
+Ultimo passo completato: v1.21.0 (blocco 3 palestra: scheda in una schermata con ricerca dal +, avviso fine recupero voce+bip nativo, riscaldamento, condividi/importa scheda). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
+Prossimo passo: Blocco 4 (cibo e acqua: promemoria pasti con cosa e quanto, aiuto per mangiare fuori, spesa per reparti, bevande e borracce, caldo dal meteo), poi blocchi 5–6.
 
 ## Note tecniche
 - Ogni tabella ha id (UUID), updatedAt, deletedAt (soft delete): obbligatorio per backup e sync.
