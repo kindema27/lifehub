@@ -269,14 +269,36 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Colori delle aree: palette categoriale validata (daltonismo, ordine = ordine di impilamento); migrazione per le categorie con il colore vecchio.
 - [x] 118/118 test verdi. Da provare sul telefono: la notifica della palestra (il codice Java lo compila solo la CI).
 
-## Da implementare (scelte di Ema del 22/12)
-- [ ] Tema scuro automatico (segue il sistema), con colori dei grafici scelti e validati per lo sfondo scuro
-- [ ] "Annulla" al posto delle conferme: dopo cancellazioni e azioni distruttive, barra "Annulla" per qualche secondo
-- [ ] Home personalizzabile: ordine e visibilità delle schede, azioni rapide scelte dall'utente
-- [ ] Ricerca unica: movimenti, ricette, esercizi, attività, cose da fare, scadenze
-- [ ] Stato del salvataggio online sempre visibile (salvato / in attesa / offline / errore)
+## Da implementare (scelte di Ema del 22/12) — ordine di lavoro
+Blocco 1 — usabilità
 - [ ] Nomi coerenti tra barra e pagine (es. "Spese"/"Finanze", "Sport"/"Allenamento")
-- [ ] Al posto della configurazione guidata: una "i" toccabile in ogni sezione con un piccolo tutorial di quella sezione
+- [ ] Stato del salvataggio online sempre visibile (salvato / in attesa / offline / errore)
+- [ ] "Annulla" al posto delle conferme (barra per qualche secondo dopo cancellazioni)
+- [ ] Tema scuro automatico (segue il sistema), grafici validati sullo scuro
+- [ ] "i" toccabile in ogni sezione con un piccolo tutorial
+Blocco 2 — home e grafica
+- [ ] Anelli del giorno in home (acqua, passi, pasti seguiti, allenamento) con animazione
+- [ ] Home personalizzabile (ordine/visibilità schede, azioni rapide)
+- [ ] Festeggiamenti (record, obiettivo acqua, settimana di allenamenti)
+- [ ] Foto di testata che cambiano con ora e stagione
+- [ ] Colore preferito per utente
+Blocco 3 — palestra
+- [ ] Costruzione scheda tutta in una schermata, ricerca esercizi dal + (scheda e sessione), esercizi nuovi al volo
+- [ ] Bip/voce negli ultimi 10 s del recupero; serie di riscaldamento proposte; condividere una scheda
+Blocco 4 — cibo e acqua
+- [ ] Promemoria all'ora del pasto con cosa e quanto; aiuto per mangiare fuori; spesa nell'ordine dei reparti del proprio supermercato
+- [ ] Bevande (caffè, tè…) e borracce preimpostate; caldo dal meteo in automatico
+Blocco 5 — corpo, spese, lavoro, da fare
+- [ ] Corpo: regolarità del sonno dal watch con consiglio
+- [ ] Spese: avviso aumento abbonamenti, classifica negozi, resoconto mensile PDF
+- [ ] Lavoro: timer di concentrazione che segna le ore; riepilogo di fine giornata
+- [ ] Da fare: inserimento in linguaggio naturale ("domani alle 18 chiamare idraulico #casa")
+Blocco 6 — grandi
+- [ ] Ricerca unica (movimenti, ricette, esercizi, attività, cose da fare, scadenze)
+- [ ] Riepilogo della settimana (domenica), da salvare/condividere
+- [ ] Suoni per dormire/concentrarsi in Relax con spegnimento a tempo
+- [ ] Sfide con gli amici (Supabase, classifica)
+- [ ] Widget più ricchi (più formati)
 
 ## Punto di ripresa
 Ultimo passo completato: v1.18.0 (serie dopo l'esercizio scelto, notifica fissa palestra, grafici spese), 118/118 test verdi. Banca: workflow "Funzione banca" pronto, da provare con un conto reale. Repository: github.com/kindema27/lifehub (push da qui: git push origin master:main). Web: https://kindema27.github.io/lifehub/ (serve Settings → Pages → Source: GitHub Actions).
