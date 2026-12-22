@@ -7,6 +7,8 @@ import { currentProfile } from './account/profiles'
 import { startAutoSync } from './account/autosync'
 import { refreshForecast } from './lib/weather'
 import { refreshMealReminders } from './nutrition/reminders'
+import { refreshTodoReminders } from './todo/data'
+import { refreshWorkdayReminders } from './work/reminders'
 import { liveQuery } from 'dexie'
 import { db } from './db'
 import Welcome from './pages/Welcome'
@@ -164,9 +166,9 @@ function MainApp() {
     // meal reminders follow the menu and their settings
     let mealTimer = 0
     const meals = liveQuery(async () => {
-      const [w, n] = await Promise.all([db.weekMenus.toArray(), db.settings.get('nutrition')])
-      return `${w.map((x) => x.updatedAt).join()}|${n?.updatedAt ?? 0}`
-    }).subscribe({ next: () => { clearTimeout(mealTimer); mealTimer = window.setTimeout(() => void refreshMealReminders().catch(() => undefined), 1500) }, error: () => undefined })
+      const [w, n, t, wk] = await Promise.all([db.weekMenus.toArray(), db.settings.get('nutrition'), db.todos.toArray(), db.settings.get('work')])
+      return `${w.map((x) => x.updatedAt).join()}|${n?.updatedAt ?? 0}|${t.map((x) => x.updatedAt).join()}|${wk?.updatedAt ?? 0}`
+    }).subscribe({ next: () => { clearTimeout(mealTimer); mealTimer = window.setTimeout(() => { void refreshMealReminders().catch(() => undefined); void refreshTodoReminders().catch(() => undefined); void refreshWorkdayReminders().catch(() => undefined) }, 1500) }, error: () => undefined })
     // reschedule when the app comes back to the foreground (new day, new pace)
     if (isNative()) {
       const stopWidget = startWidgetSync()

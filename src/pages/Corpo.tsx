@@ -5,6 +5,7 @@ import { BMI_CLASSES, DAY_MS, bmi, bmiClass, change, maAt, movingAverage, weekly
 import { setSetting, useSetting, type Sex } from '../settings'
 import { Button, Card, Chip, Empty, Field, Page, Stat, fmtDate, fmtKg, fmtSigned, fmtTime, inputCls } from '../ui'
 import { withUndo } from '../lib/toast'
+import { SleepCard } from './SleepCard'
 
 const C = 'var(--color-corpo)'
 const HEX = '#d0425f'
@@ -202,6 +203,7 @@ export default function Corpo() {
         </div>
       </Card>
 
+      <SleepCard />
       <Card title="Storico">
         {weights.length === 0 ? (
           <Empty>Nessuna pesata ancora</Empty>

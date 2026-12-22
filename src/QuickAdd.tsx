@@ -84,7 +84,7 @@ function TodoForm({ done, back }: { done: (m: string) => void; back: () => void 
   const tomorrow = addDaysKey(today, 1)
   const label = (d: string | null) => (d === today ? 'oggi' : d === tomorrow ? 'domani' : d ? new Date(d + 'T12:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric' }) : 'quando capita')
   return (
-    <FormShell title="Cosa da fare" color={HEX.todo} icon="todo" onBack={back} canSave={!!parsed.title} onSave={async () => { await addTodo(parsed.title, date); done(`Aggiunta per ${label(date)}`) }}>
+    <FormShell title="Cosa da fare" color={HEX.todo} icon="todo" onBack={back} canSave={!!parsed.title} onSave={async () => { await addTodo(parsed.title, date, { time: parsed.time, tag: parsed.tag }); done(`Aggiunta per ${label(date)}${parsed.time ? ` alle ${parsed.time}` : ''}`) }}>
       <input autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder="Es. ritirare il pacco domani" className={inputCls} />
       <Pills items={['oggi', 'domani', 'nessuna']} value={parsed.date ? '' : pick === today ? 'oggi' : pick === tomorrow ? 'domani' : 'nessuna'} onPick={(x) => setPick(x === 'oggi' ? today : x === 'domani' ? tomorrow : null)} color={HEX.todo}
         fmt={(x) => (x === 'oggi' ? 'Oggi' : x === 'domani' ? 'Domani' : 'Quando capita')} />

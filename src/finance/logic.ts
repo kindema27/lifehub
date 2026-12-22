@@ -328,6 +328,8 @@ export interface Recurring {
   nextDate: string
   yearly: number
   count: number
+  /** the price went up: from → to, since the date of the first payment at the new price */
+  increase?: { from: number; to: number; since: string }
 }
 
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000)
@@ -349,9 +351,22 @@ export function detectRecurring(txns: Txn[]): Recurring[] {
     sorted.forEach((t) => !perMonth.has(monthOf(t.date)) && perMonth.set(monthOf(t.date), t))
     const items = [...perMonth.values()]
     const amounts = items.map((t) => -t.amount)
-    const avg = amounts.reduce((s, a) => s + a, 0) / amounts.length
-    const stable = amounts.every((a) => Math.abs(a - avg) <= Math.max(1, avg * 0.1))
-    if (!stable) continue
+    const mean = (xs: number[]) => xs.reduce((s, a) => s + a, 0) / xs.length
+    const steady = (xs: number[]) => xs.length > 0 && xs.every((a) => Math.abs(a - mean(xs)) <= Math.max(1, mean(xs) * 0.1))
+    // stable price, or stable before and after one price change (a subscription that went up)
+    let cut = 0
+    if (!steady(amounts)) {
+      cut = amounts.findIndex((_, k) => k >= 2 && steady(amounts.slice(0, k)) && steady(amounts.slice(k)))
+      if (cut < 0) continue
+    }
+    const before = cut ? amounts.slice(0, cut) : amounts.slice(0, -1)
+    const after = cut ? amounts.slice(cut) : amounts.slice(-1)
+    const avg = cut ? mean(after) : mean(amounts)
+    const from = before.length ? round2(before[before.length - 1]) : 0
+    const to = round2(after[0])
+    const increase = from && to > from * 1.02 && to - from >= 0.3 && after.every((a) => a >= to - 0.01)
+      ? { from, to, since: items[cut || items.length - after.length].date }
+      : undefined
     const gaps = items.slice(1).map((t, i) => daysBetween(items[i].date, t.date))
     let period: Recurring['period'] | null = null
     if (items.length >= 3 && gaps.every((g) => g >= 25 && g <= 35)) period = 'mensile'
@@ -367,6 +382,7 @@ export function detectRecurring(txns: Txn[]): Recurring[] {
       nextDate: addDaysIso(last.date, period === 'mensile' ? 30 : 365),
       yearly: round2(period === 'mensile' ? avg * 12 : avg),
       count: list.length,
+      increase,
     })
   }
   return out.sort((a, b) => b.yearly - a.yearly)
@@ -393,4 +409,19 @@ export function deadlineState(dl: Deadline, today: string): 'scaduta' | 'vicina'
   if (d < 0) return 'scaduta'
   if (d <= dl.remindDays) return 'vicina'
   return 'ok'
+}
+
+/** Where the money goes: shops and payees by total spent in [from, to] (dates YYYY-MM-DD, inclusive). */
+export function topMerchants(txns: Txn[], from: string, to: string, limit = 10) {
+  const m = new Map<string, { key: string; name: string; total: number; count: number }>()
+  for (const t of txns) {
+    if (t.deletedAt || t.amount >= 0 || t.date < from || t.date > to) continue
+    const key = merchantKey(t.description)
+    if (!key) continue
+    const r = m.get(key) ?? { key, name: key.replace(/\b\w/g, (c) => c.toUpperCase()), total: 0, count: 0 }
+    r.total += -t.amount
+    r.count++
+    m.set(key, r)
+  }
+  return [...m.values()].map((r) => ({ ...r, total: round2(r.total), avg: round2(r.total / r.count) })).sort((a, b) => b.total - a.total).slice(0, limit)
 }

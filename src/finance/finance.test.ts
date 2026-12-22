@@ -88,6 +88,26 @@ describe('reports', () => {
     ])
     expect(subs).toHaveLength(1)
     expect(subs[0]).toMatchObject({ period: 'mensile', amount: 12.99, nextDate: '2026-11-14' })
+    expect(subs[0].increase).toBeUndefined()
+  })
+  it('notices when a subscription costs more', () => {
+    const big = detectRecurring([
+      tx('2026-06-15', -12.99, 'NETFLIX.COM 1'), tx('2026-07-15', -12.99, 'NETFLIX.COM 2'), tx('2026-08-15', -12.99, 'NETFLIX.COM 3'),
+      tx('2026-09-15', -15.99, 'NETFLIX.COM 4'), tx('2026-10-15', -15.99, 'NETFLIX.COM 5'),
+    ])
+    expect(big[0]).toMatchObject({ amount: 15.99, increase: { from: 12.99, to: 15.99, since: '2026-09-15' } })
+    const small = detectRecurring([
+      tx('2026-07-02', -9.99, 'SPOTIFY 1'), tx('2026-08-02', -9.99, 'SPOTIFY 2'), tx('2026-09-02', -9.99, 'SPOTIFY 3'), tx('2026-10-02', -10.99, 'SPOTIFY 4'),
+    ])
+    expect(small[0].increase).toEqual({ from: 9.99, to: 10.99, since: '2026-10-02' })
+  })
+  it('ranks the shops by money spent', async () => {
+    const { topMerchants } = await import('./logic')
+    const top = topMerchants([
+      tx('2026-10-01', -40, 'POS ESSELUNGA MILANO'), tx('2026-10-08', -60, 'POS ESSELUNGA MILANO'), tx('2026-10-03', -30, 'POS BAR SPORT'),
+      tx('2026-09-30', -500, 'POS ESSELUNGA MILANO'), tx('2026-10-05', 1000, 'STIPENDIO'),
+    ], '2026-10-01', '2026-10-31')
+    expect(top.map((m) => [m.total, m.count])).toEqual([[100, 2], [30, 1]])
   })
 })
 

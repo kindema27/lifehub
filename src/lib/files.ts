@@ -21,6 +21,31 @@ export async function saveTextFile(filename: string, text: string, mime = 'text/
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+/** Save a binary file (e.g. a PDF): share sheet on the phone, download in the browser. */
+export async function saveBlobFile(filename: string, blob: Blob) {
+  if (Capacitor.isNativePlatform()) {
+    const { Filesystem, Directory } = await import('@capacitor/filesystem')
+    const { Share } = await import('@capacitor/share')
+    const data = await new Promise<string>((ok, ko) => {
+      const r = new FileReader()
+      r.onload = () => ok(String(r.result).split(',')[1] ?? '')
+      r.onerror = () => ko(r.error)
+      r.readAsDataURL(blob)
+    })
+    const { uri } = await Filesystem.writeFile({ path: filename, data, directory: Directory.Cache })
+    await Share.share({ title: filename, files: [uri] })
+    return
+  }
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 /** Send text through the share sheet (phone) or the browser's share; without either, copy it.
  *  Returns 'copied' when it ended up on the clipboard. */
 export async function shareText(title: string, text: string): Promise<'shared' | 'copied'> {

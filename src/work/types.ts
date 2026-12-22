@@ -38,4 +38,7 @@ export interface WorkLog extends Base {
   date: string
   text: string
   tag: string
+  /** minutes of focus, when the line comes from the focus timer */
+  min?: number
+  taskId?: string | null
 }

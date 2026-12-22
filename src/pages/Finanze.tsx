@@ -5,14 +5,18 @@ import {
   deleteTxns, useAccounts, useBudgets, useCategories, useRules, useTxns,
 } from '../finance/data'
 import { fileAccept } from '../lib/files'
-import { budgetStatus, darkTone, detectRecurring, merchantKey, monthOf, monthReport, prevMonth, type FileDirection } from '../finance/logic'
+import { budgetStatus, darkTone, detectRecurring, topMerchants, merchantKey, monthOf, monthReport, prevMonth, type FileDirection } from '../finance/logic'
 import type { Category, Txn } from '../finance/types'
 import { dateKey } from '../lib/calc'
 import { useSetting } from '../settings'
 import { Button, Card, Chip, Empty, HeaderButton, Page, fmtDate, inputCls } from '../ui'
 import { Tabs } from './nutrizione/common'
 import { AreasChart, CalendarChart, FlowChart, PaceChart } from './finanze/Charts'
-import { withUndo } from '../lib/toast'
+import { toast, withUndo } from '../lib/toast'
+import { monthPdf } from '../finance/pdf'
+import { saveBlobFile } from '../lib/files'
+import { shiftMonth } from '../finance/charts'
+import { currentProfile } from '../account/profiles'
 import { useDark } from '../lib/theme'
 
 export const FC = 'var(--color-finanze)'
@@ -81,6 +85,8 @@ function MeseTab({ month, setMonth }: { month: string; setMonth: (m: string) => 
   const bud = useMemo(() => budgetStatus(budgets, txns, cats, month), [budgets, txns, cats, month])
   const max = Math.max(1, ...rep.byMacro.map((b) => Math.max(b.amount, b.prev)))
   const alerts = bud.filter((b) => b.level !== 'ok')
+  const [pdfBusy, setPdfBusy] = useState(false)
+  const rises = useMemo(() => detectRecurring(txns).filter((r) => r.increase && Date.now() - Date.parse(r.increase.since) < 75 * 86_400_000), [txns])
   return (
     <>
       <div className="flex items-center justify-between">
@@ -93,6 +99,15 @@ function MeseTab({ month, setMonth }: { month: string; setMonth: (m: string) => 
           {alerts.map((a) => (
             <p key={a.budget.id} className="text-sm" style={{ color: a.level === 'over' ? '#d0425f' : '#9a5408' }}>
               {cats.find((c) => c.id === a.budget.categoryId)?.name}: {a.level === 'over' ? 'budget superato' : `${Math.round(a.pct * 100)}% del budget`} ({eur(a.spent)} di {eur(a.budget.monthly)})
+            </p>
+          ))}
+        </Card>
+      )}
+      {rises.length > 0 && (
+        <Card>
+          {rises.map((r) => (
+            <p key={r.key} className="text-sm">
+              <b>{r.name}</b> è aumentato: da {eur(r.increase!.from, 2)} a <b style={{ color: '#d0425f' }}>{eur(r.increase!.to, 2)}</b> dal {fmtDate(r.increase!.since + 'T12:00', { day: 'numeric', month: 'long' })} (+{eur((r.increase!.to - r.increase!.from) * (r.period === 'mensile' ? 12 : 1))} l'anno).
             </p>
           ))}
         </Card>
@@ -129,11 +144,47 @@ function MeseTab({ month, setMonth }: { month: string; setMonth: (m: string) => 
       {txns.length > 0 && (
         <>
           <CalendarChart txns={txns} cats={cats} month={month} />
+          <TopShops txns={txns} month={month} />
           <FlowChart txns={txns} cats={cats} month={month} onPick={setMonth} />
           <AreasChart txns={txns} cats={cats} month={month} onPick={setMonth} />
+          <Card title="Resoconto del mese">
+            <p className="text-sm text-muted">Un PDF con entrate e uscite, spese per area rispetto al mese prima, dove hai speso di più e le spese ricorrenti: da tenere o mandare.</p>
+            <Button className="mt-3" color={FHEX} disabled={pdfBusy} onClick={async () => {
+              setPdfBusy(true)
+              try {
+                const blob = await monthPdf(txns, cats, month, currentProfile()?.name ?? '')
+                await saveBlobFile(`resoconto-${month}.pdf`, blob)
+              } catch { toast('Non sono riuscito a creare il PDF') } finally { setPdfBusy(false) }
+            }}>{pdfBusy ? 'Preparo il PDF…' : `Scarica il PDF di ${monthLabel(month)}`}</Button>
+          </Card>
         </>
       )}
     </>
+  )
+}
+
+/** Shops and payees by money spent: this month, the last 3 months or the year. */
+function TopShops({ txns, month }: { txns: Txn[]; month: string }) {
+  const [span, setSpan] = useState<1 | 3 | 12>(1)
+  const last = `${month}-31`
+  const first = span === 1 ? `${month}-01` : `${shiftMonth(month, -(span - 1))}-01`
+  const top = useMemo(() => topMerchants(txns, first, last, 8), [txns, first, last])
+  if (!top.length) return null
+  const max = top[0].total
+  return (
+    <Card title="Dove spendi di più" right={<div className="flex gap-1">{([[1, 'Mese'], [3, '3 mesi'], [12, 'Anno']] as const).map(([k, l]) => <Chip key={k} active={span === k} color={FHEX} onClick={() => setSpan(k)}>{l}</Chip>)}</div>}>
+      <ol className="space-y-2.5">
+        {top.map((m, i) => (
+          <li key={m.key}>
+            <div className="flex items-baseline justify-between gap-2 text-[15px]">
+              <span className="min-w-0 truncate"><span className="num mr-2 text-muted">{i + 1}</span>{m.name}</span>
+              <span className="num shrink-0"><b>{eur(m.total)}</b><span className="ml-2 text-xs text-muted">{m.count}×</span></span>
+            </div>
+            <div className="mt-1 h-2 rounded-full bg-paper"><div className="h-full rounded-full" style={{ width: `${(m.total / max) * 100}%`, background: FHEX }} /></div>
+          </li>
+        ))}
+      </ol>
+    </Card>
   )
 }
 
@@ -236,6 +287,7 @@ function AbbonamentiTab() {
               <span>
                 <span className="block font-medium">{s.name}</span>
                 <span className="block text-xs text-muted">{s.period} · prossimo addebito circa il {fmtDate(s.nextDate + 'T12:00', { day: 'numeric', month: 'short' })}</span>
+                {s.increase && <span className="block text-xs font-semibold" style={{ color: '#d0425f' }}>Aumentato da {eur(s.increase.from, 2)} dal {fmtDate(s.increase.since + 'T12:00', { day: 'numeric', month: 'short' })}</span>}
               </span>
               <span className="text-right num">
                 <span className="block font-semibold">{eur(s.amount, 2)}</span>

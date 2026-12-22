@@ -53,7 +53,8 @@ export const HELP: Partial<Record<AreaKey | 'impostazioni', Help>> = {
     steps: [
       ['Nuova pesata', 'Inserisci il peso: la media dei 7 giorni toglie gli sbalzi del giorno per giorno.'],
       ['Andamento', 'Scegli il periodo del grafico; tocca una pesata nello storico per correggerla.'],
-      ['Smartwatch', 'Da Altro → Salute collega Health Connect per passi, sonno e peso.'],
+      ['Smartwatch', 'Da Impostazioni collega Health Connect per passi e sonno.'],
+      ['Sonno', 'Con almeno 4 notti dal watch vedi orari, regolarità e un consiglio.'],
     ],
   },
   acqua: {
@@ -81,6 +82,7 @@ export const HELP: Partial<Record<AreaKey | 'impostazioni', Help>> = {
       ['Gantt', 'Le attività su una linea del tempo, per vedere cosa si sovrappone.'],
       ['Attività', 'Crea un\'attività con scadenza e avanzamento; tocca per modificarla.'],
       ['Diario', 'Segna le ore e cosa hai fatto.'],
+      ['Concentrazione', 'Scegli l\'attività e 25, 50 o 90 minuti: alla fine il tempo va sull\'attività e nel diario. A fine giornata trovi il riepilogo.'],
     ],
   },
   finanze: {
@@ -91,7 +93,8 @@ export const HELP: Partial<Record<AreaKey | 'impostazioni', Help>> = {
       ['Mese', 'Grafici del ritmo di spesa, entrate e uscite, categorie e calendario.'],
       ['Movimenti', 'Tocca un movimento per cambiarne la categoria; le regole lo ricordano per i prossimi.'],
       ['Budget', 'Un tetto per categoria: la barra avvisa quando ti avvicini.'],
-      ['Ricorrenti', 'Abbonamenti e spese fisse trovati da soli.'],
+      ['Ricorrenti', 'Abbonamenti e spese fisse trovati da soli, con l\'avviso quando aumentano.'],
+      ['Resoconto PDF', 'In fondo a Mese scarichi il PDF del mese, con i negozi dove spendi di più.'],
     ],
   },
   vita: {
@@ -107,7 +110,7 @@ export const HELP: Partial<Record<AreaKey | 'impostazioni', Help>> = {
     title: 'Da fare',
     intro: 'Cose da fare, con data e promemoria.',
     steps: [
-      ['Scrivi in modo naturale', '"Dentista domani" mette già la data.'],
+      ['Scrivi come parli', '"Domani alle 18 chiamare idraulico #casa": giorno, promemoria all\'ora giusta ed etichetta. Capisce anche stasera, sabato mattina, tra 3 giorni, il 12.'],
       ['Lista e calendario', 'La lista per oggi e i prossimi giorni, il calendario per vedere il mese.'],
       ['Elimina', 'Se elimini per sbaglio, tocca Annulla nel messaggio in basso.'],
     ],

@@ -9,6 +9,8 @@ export interface WorkSettings {
   lunchStart: string
   lunchMin: number
   workdays: number[] // 1 = Monday … 7 = Sunday
+  /** reminder with the day's summary at dayEnd */
+  endSummary?: boolean
 }
 
 export const DEFAULT_WORK: WorkSettings = { dayStart: '09:00', dayEnd: '18:00', lunchStart: '13:00', lunchMin: 60, workdays: [1, 2, 3, 4, 5] }

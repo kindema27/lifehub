@@ -298,6 +298,12 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Caldo dal meteo (src/lib/weather.ts, Open-Meteo senza chiave): scegli la città in Acqua → "Giornata calda: Dal meteo / Sì / No"; dai 28° (`water.hotFrom`) l'obiettivo sale da solo. `DayMeta.hot` ora è null = automatico. Previsioni in localStorage, aggiornate ogni 3 ore all'apertura/ripresa.
 - [x] Chip su una riga sola; corretto il pulsante principale senza colore (sfondo vuoto dalla v1.19).
 
+## v1.23 — corpo, spese, lavoro, da fare (blocco 5)
+- [x] Da fare in linguaggio naturale (`parseQuick` riscritto, test): data, ora e #etichetta in qualsiasi punto ("domani alle 18 chiamare idraulico #casa", stasera, sabato mattina, tra 3 giorni, la prossima settimana, il 12, ore 9:30; "alle 5" = 17). `Todo.time`/`Todo.tag`, anteprima di cosa ha capito, ora modificabile, promemoria nativi all'ora (gruppo "todos", id 5400+).
+- [x] Lavoro: timer di concentrazione (src/work/focus.ts, LavoroFocus.tsx): 25/50/90 min su un'attività o libero, notifica nativa a fine blocco (gruppo "focus"), i minuti vanno su `Task.doneH` e nel diario (`WorkLog.min`). Riepilogo "Finora oggi / Fine giornata" in Calendario (src/work/summary.ts, test) e promemoria "Fine giornata" all'ora di fine nei giorni lavorativi (gruppo "workday", disattivabile in Orario di lavoro).
+- [x] Spese: `detectRecurring` riconosce un aumento di prezzo (`increase`, anche oltre il 10%) → avviso in Mese e in Ricorrenti; "Dove spendi di più" (`topMerchants`, mese / 3 mesi / anno); resoconto mensile PDF con jsPDF (src/finance/pdf.ts: totali, aree con mese prima, negozi, ricorrenti) salvato con `saveBlobFile` (condivisione sul telefono).
+- [x] Corpo: card Sonno (src/body/sleep.ts con test, SleepCard.tsx): ore medie, orari a letto/sveglia con variabilità, punteggio di regolarità, "jet lag" del fine settimana, barre delle ultime 14 notti, consigli.
+
 ## Da implementare (scelte di Ema del 22/12) — ordine di lavoro
 Blocco 1 — usabilità
 - [x] Nomi coerenti tra barra e pagine (es. "Spese"/"Finanze", "Sport"/"Allenamento")
@@ -318,10 +324,10 @@ Blocco 4 — cibo e acqua
 - [x] Promemoria all'ora del pasto con cosa e quanto; aiuto per mangiare fuori; spesa nell'ordine dei reparti del proprio supermercato
 - [x] Bevande (caffè, tè…) e borracce preimpostate; caldo dal meteo in automatico
 Blocco 5 — corpo, spese, lavoro, da fare
-- [ ] Corpo: regolarità del sonno dal watch con consiglio
-- [ ] Spese: avviso aumento abbonamenti, classifica negozi, resoconto mensile PDF
-- [ ] Lavoro: timer di concentrazione che segna le ore; riepilogo di fine giornata
-- [ ] Da fare: inserimento in linguaggio naturale ("domani alle 18 chiamare idraulico #casa")
+- [x] Corpo: regolarità del sonno dal watch con consiglio
+- [x] Spese: avviso aumento abbonamenti, classifica negozi, resoconto mensile PDF
+- [x] Lavoro: timer di concentrazione che segna le ore; riepilogo di fine giornata
+- [x] Da fare: inserimento in linguaggio naturale ("domani alle 18 chiamare idraulico #casa")
 Blocco 6 — grandi
 - [ ] Ricerca unica (movimenti, ricette, esercizi, attività, cose da fare, scadenze)
 - [ ] Riepilogo della settimana (domenica), da salvare/condividere
@@ -330,8 +336,8 @@ Blocco 6 — grandi
 - [ ] Widget più ricchi (più formati)
 
 ## Punto di ripresa
-Ultimo passo completato: v1.22.0 (blocco 4 cibo e acqua: promemoria pasti, mangio fuori, reparti del supermercato, bevande e borracce, caldo dal meteo). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
-Prossimo passo: Blocco 5 (sonno dal watch, spese: aumenti abbonamenti/classifica negozi/PDF mensile, lavoro: timer concentrazione e riepilogo di fine giornata, da fare in linguaggio naturale), poi blocco 6.
+Ultimo passo completato: v1.23.0 (blocco 5: da fare in linguaggio naturale con promemoria, concentrazione e fine giornata, aumenti abbonamenti/negozi/PDF, sonno). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
+Prossimo passo: Blocco 6 (ricerca unica, riepilogo della settimana, suoni per dormire/concentrarsi, sfide con gli amici, widget più ricchi).
 
 ## Note tecniche
 - Ogni tabella ha id (UUID), updatedAt, deletedAt (soft delete): obbligatorio per backup e sync.

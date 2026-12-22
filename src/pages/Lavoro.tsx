@@ -17,6 +17,8 @@ import { withUndo } from '../lib/toast'
 /** Work hours also set when the mobility breaks fall. */
 const saveWork = (patch: Parameters<typeof setSetting<'work'>>[1]) => setSetting('work', patch).then(() => refreshMobilityReminders())
 
+import { DaySummaryCard, FocusCard } from './LavoroFocus'
+
 export const WC = 'var(--color-lavoro)'
 const WHEX = '#5b4fd1'
 const PRIO: Record<number, { label: string; color: string }> = {
@@ -455,6 +457,10 @@ function WorkHoursCard() {
           return <Chip key={l} active={on} color={WHEX} onClick={() => saveWork({ workdays: on ? work.workdays.filter((x) => x !== d) : [...work.workdays, d].sort() })}>{l}</Chip>
         })}
       </div>
+      <label className="mt-3 flex items-center gap-2 text-sm">
+        <input type="checkbox" className="h-4 w-4" style={{ accentColor: WHEX }} checked={work.endSummary !== false} onChange={(e) => saveWork({ endSummary: e.target.checked })} />
+        Promemoria "Fine giornata" con il riepilogo all'ora di fine
+      </label>
     </Card>
   )
 }
@@ -535,6 +541,8 @@ export default function Lavoro() {
       <Tabs value={t} color={WHEX} onChange={(k) => nav(`/lavoro/${k}`, { replace: true })}
         tabs={[{ key: 'calendario', label: 'Calendario' }, { key: 'gantt', label: 'Gantt' }, { key: 'attivita', label: 'Attività' }, { key: 'diario', label: 'Diario' }]} />
 
+      <FocusCard />
+      {t === 'calendario' && <DaySummaryCard />}
       {t === 'calendario' && <Calendar onTask={setTaskId} onMeeting={setMeeting} />}
       {t === 'gantt' && <Gantt onTask={setTaskId} />}
       {t === 'attivita' && (

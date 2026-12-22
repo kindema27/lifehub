@@ -13,7 +13,7 @@ export const GROUP_LABEL: Record<Group, string> = {
   ritardo: 'In ritardo', oggi: 'Oggi', domani: 'Domani', prossimi: 'Prossimi giorni', senza: 'Quando capita', fatte: 'Fatte',
 }
 
-const byOrder = (a: Todo, b: Todo) => (a.date ?? '9999').localeCompare(b.date ?? '9999') || a.createdAt - b.createdAt
+const byOrder = (a: Todo, b: Todo) => (a.date ?? '9999').localeCompare(b.date ?? '9999') || (a.time ?? '99').localeCompare(b.time ?? '99') || a.createdAt - b.createdAt
 
 /** Checklist sections in the order they are shown; empty sections are left out. */
 export function groupTodos(todos: Todo[], today: string, doneLimit = 15): { group: Group; items: Todo[] }[] {
@@ -61,39 +61,71 @@ export function countsByDay(todos: Todo[]): Map<string, { open: number; done: nu
 
 const WEEKDAYS = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato']
 
-/** "Comprare il pane domani" → title "Comprare il pane", date tomorrow. Also oggi, dopodomani, lunedì…, "il 12". */
-export function parseQuick(text: string, today: string): { title: string; date: string | null } {
-  let t = text.trim().replace(/\s+/g, ' ')
+const WD = '(domenica|luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato)'
+const PARTS: Record<string, string> = { mattina: '09:00', mattino: '09:00', pomeriggio: '15:00', sera: '20:00', notte: '22:00' }
+
+export interface Quick { title: string; date: string | null; time: string | null; tag: string | null }
+
+/** Natural language, anywhere in the sentence:
+ *  "domani alle 18 chiamare idraulico #casa", "dentista il 12 ore 9:30", "stasera palestra",
+ *  "tra 3 giorni", "la prossima settimana", "sabato mattina lavatrice". */
+export function parseQuick(text: string, today: string): Quick {
+  let t = ` ${text.trim().replace(/\s+/g, ' ')} `
   let date: string | null = null
-  const end = (re: RegExp) => {
+  let time: string | null = null
+  let tag: string | null = null
+  let part: string | null = null
+  const take = (re: RegExp): RegExpMatchArray | null => {
     const m = t.match(re)
-    if (!m) return null
-    t = t.slice(0, m.index).trim().replace(/[,·-]$/, '').trim()
+    if (m) t = t.slice(0, m.index) + ' ' + t.slice(m.index! + m[0].length)
     return m
   }
-  if (end(/\s*\b(oggi|stasera)$/i)) date = today
-  else if (end(/\s*\bdopodomani$/i)) date = addDaysKey(today, 2)
-  else if (end(/\s*\bdomani$/i)) date = addDaysKey(today, 1)
-  else {
-    const wd = end(/\s*\b(?:(?:di|il|la)\s+)?(domenica|luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato)$/i)
-    if (wd) {
-      const name = wd[1].toLowerCase().replace(/i$/, 'ì')
-      const target = WEEKDAYS.indexOf(name)
-      const now = new Date(today + 'T12:00').getDay()
-      date = addDaysKey(today, ((target - now + 7) % 7) || 7)
-    } else {
-      const dm = end(/\s*\bil\s+(\d{1,2})(?:\/(\d{1,2}))?$/i)
-      if (dm) {
-        const d0 = new Date(today + 'T12:00')
-        const day = Number(dm[1])
-        let month = dm[2] ? Number(dm[2]) - 1 : d0.getMonth()
-        let year = d0.getFullYear()
-        if (!dm[2] && day < d0.getDate()) month++
-        if (dm[2] && new Date(year, month, day, 12) < new Date(today + 'T00:00')) year++
-        const x = new Date(year, month, day, 12)
-        if (x.getDate() === day) date = keyOf(x)
-      }
-    }
+  // #tag
+  for (let m = take(/\s#([\p{L}\d_-]+)/u); m; m = take(/\s#([\p{L}\d_-]+)/u)) tag ??= m[1].toLowerCase()
+  // time
+  const hh = (h: number, mi = 0) => `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`
+  let m = take(/\s(?:alle|all'|ore|verso le|per le|dalle)\s*(\d{1,2})(?:[:.](\d{2}))?(?=\s)/i)
+  if (m) {
+    let h = Number(m[1])
+    if (h >= 1 && h <= 6) h += 12 // "alle 5" in a to-do list is in the afternoon
+    if (h < 24 && Number(m[2] ?? 0) < 60) time = hh(h, Number(m[2] ?? 0))
+  } else if ((m = take(/\s(\d{1,2})[:.](\d{2})(?=\s)/))) {
+    if (Number(m[1]) < 24 && Number(m[2]) < 60) time = hh(Number(m[1]), Number(m[2]))
+  } else if (take(/\s(?:a\s)?mezzogiorno(?=\s)/i)) time = '12:00'
+  // day
+  if (take(/\sstasera(?=\s)/i)) { date = today; part = 'sera' }
+  else if (take(/\sstamattina(?=\s)/i)) { date = today; part = 'mattina' }
+  else if (take(/\sstanotte(?=\s)/i)) { date = today; part = 'notte' }
+  else if (take(/\sdomattina(?=\s)/i)) { date = addDaysKey(today, 1); part = 'mattina' }
+  else if (take(/\s(?:oggi)(?=\s)/i)) date = today
+  else if (take(/\sdopodomani(?=\s)/i)) date = addDaysKey(today, 2)
+  else if (take(/\sdomani(?=\s)/i)) date = addDaysKey(today, 1)
+  else if ((m = take(/\s(?:tra|fra)\s+(\d{1,2}|un|una|due|tre)\s+(giorn[oi]|settiman[ae])(?=\s)/i))) {
+    const n = ({ un: 1, una: 1, due: 2, tre: 3 } as Record<string, number>)[m[1].toLowerCase()] ?? Number(m[1])
+    date = addDaysKey(today, /settiman/i.test(m[2]) ? n * 7 : n)
+  } else if (take(/\s(?:la\s+)?(?:prossima\s+settimana|settimana\s+prossima)(?=\s)/i)) {
+    const dow = new Date(today + 'T12:00').getDay()
+    date = addDaysKey(today, ((8 - dow) % 7) || 7)
+  } else if ((m = take(new RegExp(`\\s(?:(?:di|il|la|questo|questa)\\s+)?${WD}(?:\\s+prossim[oa])?(?=\\s)`, 'i')))) {
+    const name = m[1].toLowerCase().replace(/i$/, 'ì')
+    const target = WEEKDAYS.indexOf(name)
+    const now = new Date(today + 'T12:00').getDay()
+    date = addDaysKey(today, ((target - now + 7) % 7) || 7)
+  } else if ((m = take(/\s(?:il|per il|entro il)\s+(\d{1,2})(?:\/(\d{1,2}))?(?=\s)/i))) {
+    const d0 = new Date(today + 'T12:00')
+    const day = Number(m[1])
+    let month = m[2] ? Number(m[2]) - 1 : d0.getMonth()
+    let year = d0.getFullYear()
+    if (!m[2] && day < d0.getDate()) month++
+    if (m[2] && new Date(year, month, day, 12) < new Date(today + 'T00:00')) year++
+    const x = new Date(year, month, day, 12)
+    if (x.getDate() === day) date = keyOf(x)
   }
-  return { title: t ? t.charAt(0).toUpperCase() + t.slice(1) : '', date }
+  // "sabato mattina", "domani sera"
+  const PM = /\s(?:in\s+|di\s+|la\s+|il\s+)?(mattina|mattino|pomeriggio|sera|notte)(?=\s)/i
+  if ((date || time) && t.match(PM)) part ??= take(PM)![1].toLowerCase() // only when it is about a day or an hour
+  if (!time && part) time = PARTS[part]
+  if (time && !date) date = today
+  const title = t.replace(/\s+/g, ' ').trim().replace(/^(?:di|da|per)\s+/i, '').replace(/\s+(?:di|da|per|e|,|-|·)$/i, '').replace(/[,·-]$/, '').trim()
+  return { title: title ? title.charAt(0).toUpperCase() + title.slice(1) : '', date, time, tag }
 }

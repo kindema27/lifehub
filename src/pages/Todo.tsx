@@ -40,7 +40,7 @@ export function AddTodo({ defaultDate, compact }: { defaultDate: string | null; 
   const date = parsed.date ?? (pick === undefined ? defaultDate : pick)
   const save = async () => {
     if (!parsed.title) return
-    await addTodo(parsed.title, date)
+    await addTodo(parsed.title, date, { time: parsed.time, tag: parsed.tag })
     buzz(8)
     setText('')
     setPick(undefined)
@@ -56,10 +56,15 @@ export function AddTodo({ defaultDate, compact }: { defaultDate: string | null; 
   return (
     <form onSubmit={(e) => { e.preventDefault(); void save() }} className="surface p-3">
       <div className="flex items-center gap-2">
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={compact ? 'Aggiungi…' : 'Aggiungi… (es. lavatrice sabato)'} aria-label="Cosa devi fare"
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={compact ? 'Aggiungi…' : 'Es. domani alle 18 idraulico #casa'} aria-label="Cosa devi fare"
           className="h-11 min-w-0 flex-1 rounded-full bg-field px-4 text-[16px] outline-none" />
         <button type="submit" disabled={!parsed.title} aria-label="Aggiungi" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-2xl leading-none transition disabled:opacity-35" style={{ background: THEX, color: '#fff' }}>+</button>
       </div>
+      {(parsed.date || parsed.time || parsed.tag) && (
+        <div className="mt-2 px-2 text-[13px] font-medium" style={{ color: THEX }} aria-live="polite">
+          → {parsed.title || '…'} · {[parsed.date && dayName(parsed.date, today), parsed.time && `alle ${parsed.time}`, parsed.tag && `#${parsed.tag}`].filter(Boolean).join(' · ')}
+        </div>
+      )}
       {!compact && (
         <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto">
           {pill('Oggi', today)}
@@ -69,7 +74,7 @@ export function AddTodo({ defaultDate, compact }: { defaultDate: string | null; 
             {other ? dayName(date!, today) : 'Altro giorno'}
             <input type="date" value={date ?? ''} onChange={(e) => setPick(e.target.value || null)} className="absolute inset-0 opacity-0" aria-label="Scegli il giorno" />
           </label>
-          {parsed.date && <span className="shrink-0 text-[13px] text-muted">→ {dayName(parsed.date, today)}</span>}
+
         </div>
       )}
     </form>
@@ -87,7 +92,13 @@ export function TodoRow({ t, showDate }: { t: Todo; showDate?: boolean }) {
         <Check done={t.done} onClick={() => { if (!t.done) buzz(10); void toggleTodo(t) }} label={t.done ? `${t.title}: fatta, tocca per riaprire` : `Segna fatta: ${t.title}`} />
         <button onClick={() => setOpen(!open)} className="min-w-0 flex-1 text-left" aria-expanded={open}>
           <span className={`block text-[16px] leading-snug transition ${t.done ? 'text-faint line-through' : ''}`}>{t.title}</span>
-          {showDate && t.date && <span className="text-[12.5px]" style={{ color: late ? '#c0392b' : 'var(--color-muted)' }}>{dayName(t.date, today)}</span>}
+          {((showDate && t.date) || t.time || t.tag) && (
+            <span className="flex flex-wrap items-center gap-x-2 text-[12.5px]" style={{ color: late ? '#c0392b' : 'var(--color-muted)' }}>
+              {showDate && t.date && <span>{dayName(t.date, today)}</span>}
+              {t.time && <span className="num">⏰ {t.time}</span>}
+              {t.tag && <span className="rounded-full px-1.5" style={{ background: 'color-mix(in srgb, #a37a06 14%, transparent)', color: 'var(--color-ink)' }}>#{t.tag}</span>}
+            </span>
+          )}
         </button>
       </div>
       {open && (
@@ -100,6 +111,7 @@ export function TodoRow({ t, showDate }: { t: Todo; showDate?: boolean }) {
                 style={t.date === v ? { background: THEX, color: '#fff' } : { background: 'color-mix(in srgb, var(--color-card) 70%, transparent)' }}>{l}</button>
             ))}
             <input type="date" value={t.date ?? ''} onChange={(e) => updateTodo(t.id, { date: e.target.value || null })} className="h-8 shrink-0 rounded-full bg-card/70 px-2 text-[13px]" aria-label="Giorno" />
+            <input type="time" value={t.time ?? ''} onChange={(e) => updateTodo(t.id, { time: e.target.value || null, date: t.date ?? (e.target.value ? today : null) })} className="h-8 shrink-0 rounded-full bg-card/70 px-2 text-[13px]" aria-label="Ora del promemoria" />
             <button onClick={() => void withUndo('Eliminata', [['todos', t.id]], () => deleteTodo(t.id))} className="ml-auto shrink-0 px-2 text-[13px] font-semibold text-[#c0392b]">Elimina</button>
           </div>
         </div>
@@ -114,7 +126,7 @@ function Lista({ todos }: { todos: Todo[] }) {
   return (
     <>
       <AddTodo defaultDate={today} />
-      {groups.length === 0 && <Empty>Niente da fare. Scrivi qui sopra la prima cosa: se aggiungi "domani" o "sabato" alla fine, finisce in quel giorno.</Empty>}
+      {groups.length === 0 && <Empty>Niente da fare. Scrivi come parli: "domani alle 18 chiamare idraulico #casa" mette giorno, promemoria ed etichetta.</Empty>}
       {groups.map(({ group, items }) => (
         <section key={group} className="surface px-4 pb-1.5 pt-3.5">
           <div className="flex items-baseline justify-between">

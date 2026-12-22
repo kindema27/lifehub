@@ -7,4 +7,8 @@ export interface Todo extends Base {
   done: boolean
   doneAt?: string | null
   createdAt: number
+  /** HH:MM: reminder at that time */
+  time?: string | null
+  /** #tag written in the text */
+  tag?: string | null
 }

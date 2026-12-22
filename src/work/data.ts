@@ -69,8 +69,8 @@ export async function deleteMeeting(id: string) {
   await db.meetings.update(id, { deletedAt: now, updatedAt: now })
 }
 
-export async function addLog(text: string, tag: string, date = dateKey()) {
-  const l: WorkLog = { id: newId(), date, text, tag, updatedAt: Date.now() }
+export async function addLog(text: string, tag: string, date = dateKey(), extra: { min?: number; taskId?: string | null } = {}) {
+  const l: WorkLog = { id: newId(), date, text, tag, updatedAt: Date.now(), ...extra }
   await db.workLogs.put(l)
 }
 export async function deleteLog(id: string) {
