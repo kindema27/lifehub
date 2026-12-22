@@ -12,6 +12,7 @@ import { dateKey } from '../lib/calc'
 import { setSetting } from '../settings'
 import { Button, Card, Chip, Empty, Field, Page, fmtDate, inputCls } from '../ui'
 import { Tabs } from './nutrizione/common'
+import { withUndo } from '../lib/toast'
 
 /** Work hours also set when the mobility breaks fall. */
 const saveWork = (patch: Parameters<typeof setSetting<'work'>>[1]) => setSetting('work', patch).then(() => refreshMobilityReminders())
@@ -48,8 +49,8 @@ function finishText(p: Planned | undefined, t: Task, today: string) {
 function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
   useBackClose(true, onClose)
   return (
-    <div className="fixed inset-0 z-40 flex items-end bg-ink/40" onClick={onClose}>
-      <div className="mx-auto max-h-[88vh] w-full max-w-xl overflow-auto rounded-t-[28px] bg-white p-5 pb-10" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 28px)' }}>
+    <div className="fixed inset-0 z-40 flex items-end bg-[#0b0c18]/45" onClick={onClose}>
+      <div className="mx-auto max-h-[88vh] w-full max-w-xl overflow-auto rounded-t-[28px] bg-card p-5 pb-10" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 28px)' }}>
         <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-line" />
         {children}
       </div>
@@ -134,7 +135,7 @@ function TaskSheet({ t, p, tags, onClose }: { t: Task; p?: Planned; tags: string
         <Button color={t.done ? undefined : '#2f9e44'} variant={t.done ? 'soft' : 'primary'} className="flex-1 py-3" onClick={async () => { await toggleTask(t); onClose() }}>
           {t.done ? 'Riapri attività' : 'Segna come finita'}
         </Button>
-        <Button variant="ghost" onClick={async () => { await deleteTask(t.id); onClose() }}>Elimina</Button>
+        <Button variant="ghost" onClick={async () => { await withUndo('Attività eliminata', [['tasks', t.id]], () => deleteTask(t.id)); onClose() }}>Elimina</Button>
       </div>
     </Sheet>
   )
@@ -158,7 +159,7 @@ function MeetingSheet({ m, onClose }: { m: Partial<Meeting>; onClose: () => void
       <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={!!d.weekly} onChange={(e) => setD({ ...d, weekly: e.target.checked })} style={{ accentColor: WHEX }} className="h-4 w-4" />Ogni settimana</label>
       <div className="mt-5 flex gap-2">
         <Button color={WC} className="flex-1" disabled={!d.title?.trim()} onClick={async () => { await saveMeeting({ title: d.title!.trim(), date: d.date!, start: d.start!, minutes: d.minutes!, weekly: !!d.weekly, id: d.id }); onClose() }}>Salva</Button>
-        {m.id && <Button variant="ghost" onClick={async () => { await deleteMeeting(m.id!); onClose() }}>Elimina</Button>}
+        {m.id && <Button variant="ghost" onClick={async () => { await withUndo('Impegno eliminato', [['meetings', m.id!]], () => deleteMeeting(m.id!)); onClose() }}>Elimina</Button>}
       </div>
     </Sheet>
   )
@@ -483,7 +484,7 @@ function Diario({ tags }: { tags: string[] }) {
               {list.map((l) => (
                 <li key={l.id} className="flex items-start justify-between gap-2 text-[15px]">
                   <span>{l.tag && <span className="mr-2 rounded-full px-2 py-0.5 text-xs" style={{ background: '#5b4fd114', color: WHEX }}>{l.tag}</span>}{l.text}</span>
-                  <button className="text-xs text-muted" onClick={() => deleteLog(l.id)} aria-label="Elimina">✕</button>
+                  <button className="text-xs text-muted" onClick={() => void withUndo('Nota eliminata', [['workLogs', l.id]], () => deleteLog(l.id))} aria-label="Elimina">✕</button>
                 </li>
               ))}
             </ul>

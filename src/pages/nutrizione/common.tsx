@@ -32,13 +32,13 @@ export const summary = (option: PlanOption | undefined, picks: Record<string, nu
 
 export function Tabs<T extends string>({ value, onChange, tabs, color = NHEX, small }: { value: T; onChange: (t: T) => void; tabs: { key: T; label: string }[]; color?: string; small?: boolean }) {
   return (
-    <div className="sticky z-20 flex gap-1 rounded-full border border-white/70 bg-white/60 p-1 shadow-[0_8px_24px_-14px_rgba(30,30,70,.45)] backdrop-blur-xl" style={{ top: 'calc(env(safe-area-inset-top) + 10px)' }}>
+    <div className="sticky z-20 flex gap-1 rounded-full border border-white/70 bg-card/60 p-1 shadow-[0_8px_24px_-14px_rgba(30,30,70,.45)] backdrop-blur-xl" style={{ top: 'calc(env(safe-area-inset-top) + 10px)' }}>
       {tabs.map((t) => (
         <button
           key={t.key}
           onClick={() => onChange(t.key)}
           className={`flex-1 whitespace-nowrap rounded-full py-2 font-semibold transition ${small ? 'px-0.5 text-[13px]' : 'text-[14px]'}`}
-          style={value === t.key ? { background: 'rgb(255 255 255 / .9)', color, boxShadow: '0 1px 2px rgba(30,30,70,.08), 0 4px 12px -2px rgba(30,30,70,.12)' } : { color: '#5f637a' }}
+          style={value === t.key ? { background: 'color-mix(in srgb, var(--color-card) 90%, transparent)', color, boxShadow: '0 1px 2px rgba(30,30,70,.08), 0 4px 12px -2px rgba(30,30,70,.12)' } : { color: 'var(--color-muted)' }}
         >
           {t.label}
         </button>

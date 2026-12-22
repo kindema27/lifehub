@@ -4,6 +4,7 @@ import { addWeight, deleteWeight, toPoints, updateWeight, useWeights } from '../
 import { BMI_CLASSES, DAY_MS, bmi, bmiClass, change, maAt, movingAverage, weeklyRate } from '../lib/calc'
 import { setSetting, useSetting, type Sex } from '../settings'
 import { Button, Card, Chip, Empty, Field, Page, Stat, fmtDate, fmtKg, fmtSigned, fmtTime, inputCls } from '../ui'
+import { withUndo } from '../lib/toast'
 
 const C = 'var(--color-corpo)'
 const HEX = '#d0425f'
@@ -121,7 +122,7 @@ export default function Corpo() {
   }
 
   return (
-    <Page title="Corpo e peso" subtitle="Pesate, BMI e andamento" accent={C}>
+    <Page title="Corpo" subtitle="Pesate, BMI e andamento" accent={C}>
       {!profile.heightCm && (
         <Card title="Completa il profilo">
           <p className="mb-3 text-sm text-muted">Servono l'altezza per il BMI e il sesso per i valori di riferimento.</p>
@@ -222,7 +223,7 @@ export default function Corpo() {
                     <input name="kg" className={inputCls + ' w-24'} defaultValue={String(w.kg).replace('.', ',')} inputMode="decimal" />
                     <input name="at" type="datetime-local" className={inputCls + ' w-auto flex-1'} defaultValue={toLocalInput(new Date(w.at))} />
                     <Button type="submit" variant="soft" color={C}>OK</Button>
-                    <Button variant="ghost" onClick={async () => { await deleteWeight(w.id); setEditing(null) }}>Elimina</Button>
+                    <Button variant="ghost" onClick={async () => { await withUndo('Pesata eliminata', [['weights', w.id]], () => deleteWeight(w.id)); setEditing(null) }}>Elimina</Button>
                   </form>
                 </li>
               ) : (

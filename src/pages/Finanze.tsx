@@ -5,13 +5,15 @@ import {
   deleteTxns, useAccounts, useBudgets, useCategories, useRules, useTxns,
 } from '../finance/data'
 import { fileAccept } from '../lib/files'
-import { budgetStatus, detectRecurring, merchantKey, monthOf, monthReport, prevMonth, type FileDirection } from '../finance/logic'
+import { budgetStatus, darkTone, detectRecurring, merchantKey, monthOf, monthReport, prevMonth, type FileDirection } from '../finance/logic'
 import type { Category, Txn } from '../finance/types'
 import { dateKey } from '../lib/calc'
 import { useSetting } from '../settings'
 import { Button, Card, Chip, Empty, HeaderButton, Page, fmtDate, inputCls } from '../ui'
 import { Tabs } from './nutrizione/common'
 import { AreasChart, CalendarChart, FlowChart, PaceChart } from './finanze/Charts'
+import { withUndo } from '../lib/toast'
+import { useDark } from '../lib/theme'
 
 export const FC = 'var(--color-finanze)'
 const FHEX = '#0e8f86'
@@ -69,6 +71,8 @@ function TxnRow({ t, cats, open, onToggle }: { t: Txn; cats: Category[]; open: b
 }
 
 function MeseTab({ month, setMonth }: { month: string; setMonth: (m: string) => void }) {
+  const dark = useDark()
+  const dk = (c: string) => (dark ? darkTone(c) : c)
   const txns = useTxns()
   const cats = useCategories()
   const budgets = useBudgets()
@@ -108,8 +112,8 @@ function MeseTab({ month, setMonth }: { month: string; setMonth: (m: string) => 
                     <span className="num"><b>{eur(b.amount)}</b>{b.prev > 0 && <span className="ml-2 text-xs" style={{ color: diff > 0 ? '#d0425f' : '#2f9e44' }}>{diff > 0 ? '+' : '−'}{eur(Math.abs(diff))}</span>}</span>
                   </div>
                   <div className="relative mt-1 h-2.5 rounded-full bg-paper">
-                    <div className="absolute inset-y-0 left-0 rounded-full opacity-30" style={{ width: `${(b.prev / max) * 100}%`, background: b.color ?? '#8a96a5' }} />
-                    <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${(b.amount / max) * 100}%`, background: b.color ?? '#8a96a5' }} />
+                    <div className="absolute inset-y-0 left-0 rounded-full opacity-30" style={{ width: `${(b.prev / max) * 100}%`, background: dk(b.color ?? '#8a96a5') }} />
+                    <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${(b.amount / max) * 100}%`, background: dk(b.color ?? '#8a96a5') }} />
                   </div>
                 </li>
               )
@@ -179,6 +183,8 @@ function MovimentiTab({ month }: { month: string }) {
 }
 
 function BudgetTab({ month }: { month: string }) {
+  const dark = useDark()
+  const dk = (c: string) => (dark ? darkTone(c) : c)
   const cats = useCategories()
   const txns = useTxns()
   const budgets = useBudgets()
@@ -194,9 +200,9 @@ function BudgetTab({ month }: { month: string }) {
           return (
             <li key={m.id}>
               <div className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: m.color }} />{m.name}</span>
+                <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: dk(m.color ?? '#8a96a5') }} />{m.name}</span>
                 <span className="flex items-center gap-1 text-sm text-muted">
-                  €<input className="w-20 rounded-[10px] border border-line bg-white px-2 py-1 text-right num text-ink" inputMode="numeric" defaultValue={b?.monthly ?? ''} placeholder="—" key={b?.monthly ?? 'x'} onBlur={(e) => setBudget(m.id, Number(e.target.value) || 0)} />
+                  €<input className="w-20 rounded-[10px] border border-line bg-card px-2 py-1 text-right num text-ink" inputMode="numeric" defaultValue={b?.monthly ?? ''} placeholder="—" key={b?.monthly ?? 'x'} onBlur={(e) => setBudget(m.id, Number(e.target.value) || 0)} />
                 </span>
               </div>
               {s && (
@@ -243,36 +249,28 @@ function AbbonamentiTab() {
   )
 }
 
-function DeleteTxnsCard({ onDone }: { onDone: (m: string) => void }) {
+function DeleteTxnsCard() {
   const txns = useTxns()
   const [which, setWhich] = useState<'importati' | 'tutti'>('importati')
-  const [sure, setSure] = useState(false)
-  const n = txns.filter((t) => which === 'tutti' || t.source !== 'manuale').length
+  const rows = txns.filter((t) => which === 'tutti' || t.source !== 'manuale')
   if (!txns.length) return null
   return (
     <Card title="Cancella i movimenti">
       <p className="mb-3 text-sm text-muted">
         Per ricominciare da capo, per esempio prima di reimportare l'anno intero. Categorie, regole e budget restano; i movimenti si possono
-        reimportare dagli stessi file.
+        reimportare dagli stessi file. Subito dopo puoi ancora annullare.
       </p>
       <div className="mb-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Quali movimenti">
         {([['importati', 'Importati (file e banca)'], ['tutti', 'Tutti, anche contanti e a mano']] as const).map(([k, label]) => (
-          <button key={k} role="radio" aria-checked={which === k} onClick={() => { setWhich(k); setSure(false) }}
+          <button key={k} role="radio" aria-checked={which === k} onClick={() => setWhich(k)}
             className="rounded-full px-3.5 py-1.5 text-sm font-medium ring-1 ring-black/10"
             style={which === k ? { background: FHEX, color: 'white' } : undefined}>{label}</button>
         ))}
       </div>
-      {sure ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <Button color="#d0425f" disabled={!n} onClick={async () => { const k = await deleteTxns(which); setSure(false); onDone(`${k} movimenti cancellati.`) }}>
-            Cancella {n} movimenti
-          </Button>
-          <Button variant="ghost" onClick={() => setSure(false)}>Annulla</Button>
-        </div>
-      ) : (
-        <Button variant="soft" color="#d0425f" disabled={!n} onClick={() => setSure(true)}>Cancella i movimenti…</Button>
-      )}
-      {sure && <p className="mt-2 text-xs text-muted">Non si annulla: se hai l'account, la cancellazione arriva anche online e sugli altri telefoni.</p>}
+      <Button variant="soft" color="#d0425f" disabled={!rows.length}
+        onClick={() => void withUndo(`${rows.length} movimenti cancellati`, rows.map((t) => ['txns', t.id] as [string, string]), () => deleteTxns(which))}>
+        Cancella {rows.length} movimenti
+      </Button>
     </Card>
   )
 }
@@ -354,7 +352,7 @@ function ContiTab() {
       </Card>
       {msg && <Card><p className="text-sm">{msg}</p></Card>}
 
-      <DeleteTxnsCard onDone={setMsg} />
+      <DeleteTxnsCard />
 
       <Card title="Regole di categoria">
         <p className="mb-2 text-sm text-muted">Se la descrizione contiene il testo, il movimento va nella categoria. Le crei anche dalla scheda di un movimento.</p>
@@ -362,7 +360,7 @@ function ContiTab() {
           {rules.map((r) => (
             <li key={r.id} className="flex items-center justify-between py-1.5 text-sm">
               <span><b>{r.contains.trim()}</b> <span className="text-muted">→ {cats.find((c) => c.id === r.categoryId)?.name ?? r.categoryId}</span></span>
-              <button className="text-muted" onClick={() => deleteRule(r.id)} aria-label="Elimina regola">✕</button>
+              <button className="text-muted" onClick={() => void withUndo('Regola eliminata', [['rules', r.id]], () => deleteRule(r.id))} aria-label="Elimina regola">✕</button>
             </li>
           ))}
         </ul>
@@ -386,7 +384,7 @@ export default function Finanze() {
   const delta = rep.expenses - prev.expenses
   return (
     <Page
-      title="Finanze"
+      title="Spese"
       subtitle={monthLabel(month)}
       accent={FC}
       action={<HeaderButton onClick={() => nav('/finanze/conti')}>Banca e import</HeaderButton>}

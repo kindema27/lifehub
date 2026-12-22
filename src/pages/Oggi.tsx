@@ -232,7 +232,7 @@ export default function Oggi() {
       {update && (
         <button onClick={() => openDownload(update)} className="surface flex w-full items-center justify-between gap-3 p-4 text-left">
           <span><span className="block text-[15px] font-semibold">Nuova versione {update.version}</span><span className="block text-[13px] text-muted">Tocca per scaricarla: i tuoi dati restano</span></span>
-          <span className="shrink-0 rounded-full bg-ink px-3.5 py-2 text-[13.5px] font-semibold text-white">Scarica</span>
+          <span className="shrink-0 rounded-full bg-solid px-3.5 py-2 text-[13.5px] font-semibold text-on-solid">Scarica</span>
         </button>
       )}
       {shown('nutrizione') && <MealsToday />}

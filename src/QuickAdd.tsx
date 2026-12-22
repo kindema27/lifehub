@@ -36,7 +36,7 @@ const HEX = {
 
 function Tile({ s, onPick }: { s: Shortcut; onPick: () => void }) {
   return (
-    <button onClick={onPick} className="flex flex-col items-start gap-2 rounded-[18px] p-3 text-left transition active:scale-[0.97]" style={{ background: `color-mix(in srgb, ${s.color} 12%, rgb(255 255 255 / .7))`, border: '1px solid rgb(255 255 255 / .8)' }}>
+    <button onClick={onPick} className="flex flex-col items-start gap-2 rounded-[18px] p-3 text-left transition active:scale-[0.97]" style={{ background: `color-mix(in srgb, ${s.color} 12%, color-mix(in srgb, var(--color-card) 70%, transparent))`, border: '1px solid rgb(255 255 255 / .8)' }}>
       <span className="flex h-9 w-9 items-center justify-center rounded-[12px]" style={{ background: s.color, color: '#fff' }}>
         <Icon name={s.icon} size={19} />
       </span>
@@ -217,7 +217,7 @@ export default function QuickAdd({ open, onClose }: { open: boolean; onClose: ()
     <>
       <div className={`fixed inset-0 z-40 bg-[#15181e]/35 backdrop-blur-[2px] transition-opacity duration-200 ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`} onClick={onClose} />
       <div role="dialog" aria-modal="true" aria-label="Aggiunta rapida"
-        className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md rounded-t-[30px] border-t border-white/80 bg-white/80 px-4 pt-2 shadow-[0_-20px_50px_-20px_rgba(30,30,70,.35)] backdrop-blur-2xl backdrop-saturate-150 transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] ${open ? 'translate-y-0' : 'pointer-events-none translate-y-full'}`}
+        className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md rounded-t-[30px] border-t border-white/80 bg-card/80 px-4 pt-2 shadow-[0_-20px_50px_-20px_rgba(30,30,70,.35)] backdrop-blur-2xl backdrop-saturate-150 transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] ${open ? 'translate-y-0' : 'pointer-events-none translate-y-full'}`}
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 18px)' }}>
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" />
         {open && !form && (
@@ -239,7 +239,7 @@ export default function QuickAdd({ open, onClose }: { open: boolean; onClose: ()
         {open && form === 'todo' && <TodoForm done={done} back={back} />}
       </div>
       <div aria-live="polite" className={`pointer-events-none fixed inset-x-0 z-[60] flex justify-center px-6 transition-all duration-300 ${toast ? 'opacity-100' : 'translate-y-2 opacity-0'}`} style={{ bottom: 'calc(env(safe-area-inset-bottom) + 98px)' }}>
-        {toast && <div className="rounded-full px-4 py-2.5 text-[14px] font-semibold shadow-lg" style={{ background: 'var(--color-ink)', color: '#fff' }}>✓ {toast}</div>}
+        {toast && <div className="rounded-full px-4 py-2.5 text-[14px] font-semibold shadow-lg" style={{ background: 'var(--color-solid)', color: 'var(--color-on-solid)' }}>✓ {toast}</div>}
       </div>
     </>
   )

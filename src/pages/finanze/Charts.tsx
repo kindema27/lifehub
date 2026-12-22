@@ -3,20 +3,36 @@
 // income, coral for spending, one teal ramp for the calendar. Text always in the text inks.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { areasByMonth, dailySpend, flowOf, monthPace, monthlyFlow, shiftMonth } from '../../finance/charts'
-import { monthOf, prevMonth } from '../../finance/logic'
+import { darkTone, monthOf, prevMonth } from '../../finance/logic'
+import { useDark } from '../../lib/theme'
 import type { Category, Txn } from '../../finance/types'
 import { dateKey } from '../../lib/calc'
 import { Card } from '../../ui'
 
-const INK = '#1b1d33'
-const MUTED = '#5f637a'
-const GRID = 'rgba(44,48,84,.09)'
-const TEAL = '#0e8f86' // income, this month
-const CORAL = '#dd5b2f' // spending
-const PREV = '#a3abb8' // last month, context
-const GOOD = '#2f8f4e'
-const BAD = '#c2364f'
-const RAMP = ['#d9f0ed', '#a6dcd4', '#64bfb4', '#22988c', '#0b6b63'] // calendar, light → dark
+// Chart colors by role. Dark mode has its own steps (validated on the dark card surface #1f2236),
+// not an inversion. The charts read these at render time; useChartTheme() switches them.
+const LIGHT = {
+  INK: '#1b1d33', MUTED: '#5f637a', GRID: 'rgba(44,48,84,.09)', AXIS0: 'rgba(44,48,84,.28)', WELL: 'rgba(44,48,84,.05)', RING: '#fff',
+  TEAL: '#0e8f86', CORAL: '#dd5b2f', PREV: '#a3abb8', BUDGET: '#8b8da0', GOOD: '#2f8f4e', BAD: '#c2364f', FUTURE: 'rgba(95,99,122,.45)',
+  RAMP: ['#d9f0ed', '#a6dcd4', '#64bfb4', '#22988c', '#0b6b63'], // calendar, little → a lot
+}
+const DARK: typeof LIGHT = {
+  INK: '#eceef8', MUTED: '#a7abc2', GRID: 'rgba(255,255,255,.08)', AXIS0: 'rgba(255,255,255,.3)', WELL: 'rgba(255,255,255,.05)', RING: '#1f2236',
+  TEAL: '#1fa898', CORAL: '#e86a3e', PREV: '#6b7389', BUDGET: '#8a8ea6', GOOD: '#3fb565', BAD: '#e8677a', FUTURE: 'rgba(167,171,194,.4)',
+  RAMP: ['#1d3a40', '#1c5a56', '#1f8379', '#36ad9f', '#86dccf'],
+}
+let { INK, MUTED, GRID, AXIS0, WELL, RING, TEAL, CORAL, PREV, BUDGET, GOOD, BAD, FUTURE, RAMP } = LIGHT
+let DARK_ON = false
+function useChartTheme() {
+  const dark = useDark()
+  if (dark !== DARK_ON || INK !== (dark ? DARK : LIGHT).INK) {
+    ({ INK, MUTED, GRID, AXIS0, WELL, RING, TEAL, CORAL, PREV, BUDGET, GOOD, BAD, FUTURE, RAMP } = dark ? DARK : LIGHT)
+    DARK_ON = dark
+  }
+  return dark
+}
+/** A category's color, stepped for the current theme. */
+const tone = (c: string) => (DARK_ON ? darkTone(c) : c)
 
 const eur = (n: number) => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
 const short = (n: number) => (Math.abs(n) >= 1000 ? `${(n / 1000).toLocaleString('it-IT', { maximumFractionDigits: 1 })}k` : Math.round(n).toLocaleString('it-IT'))
@@ -52,7 +68,7 @@ function Tip({ x, y, width, children }: { x: number; y: number; width: number; c
   const tw = 176
   const left = Math.max(0, Math.min(width - tw, x - tw / 2))
   return (
-    <div className="pointer-events-none absolute z-10 rounded-[12px] bg-white px-3 py-2 text-[12.5px] leading-snug shadow-[0_10px_28px_-8px_rgba(27,29,51,.35)] ring-1 ring-black/5" style={{ left, top: y, width: tw, color: INK }}>
+    <div className="pointer-events-none absolute z-10 rounded-[12px] bg-card px-3 py-2 text-[12.5px] leading-snug shadow-[0_10px_28px_-8px_rgba(27,29,51,.35)] ring-1 ring-black/5" style={{ left, top: y, width: tw, color: INK }}>
       {children}
     </div>
   )
@@ -90,6 +106,7 @@ function Legend({ items }: { items: { label: string; color: string; dot?: boolea
 
 /** Running total of the month against last month, with the budget as a reference line. */
 export function PaceChart({ txns, cats, month, budget }: { txns: Txn[]; cats: Category[]; month: string; budget: number }) {
+  useChartTheme()
   const today = dateKey()
   const p = useMemo(() => monthPace(txns, cats, month, today), [txns, cats, month, today])
   const [ref, W] = useWidth<HTMLDivElement>()
@@ -153,12 +170,12 @@ export function PaceChart({ txns, cats, month, budget }: { txns: Txn[]; cats: Ca
           <path d={line(p.prev, p.prev.length)} fill="none" stroke={PREV} strokeWidth="2" strokeDasharray="5 4" strokeLinejoin="round" />
           {area && <path d={area} fill="url(#pace-fill)" />}
           <path d={curPath} fill="none" stroke={TEAL} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-          {p.upTo > 0 && <circle cx={x(p.upTo - 1)} cy={y(p.cur[p.upTo - 1])} r="5" fill={TEAL} stroke="#fff" strokeWidth="2" />}
+          {p.upTo > 0 && <circle cx={x(p.upTo - 1)} cy={y(p.cur[p.upTo - 1])} r="5" fill={TEAL} stroke={RING} strokeWidth="2" />}
           {hover !== null && (
             <g>
               <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={H - pad.b} stroke={INK} strokeOpacity="0.25" />
-              {hover < p.prev.length && <circle cx={x(hover)} cy={y(p.prev[hover])} r="4" fill={PREV} stroke="#fff" strokeWidth="2" />}
-              {hover < p.upTo && <circle cx={x(hover)} cy={y(p.cur[hover])} r="4.5" fill={TEAL} stroke="#fff" strokeWidth="2" />}
+              {hover < p.prev.length && <circle cx={x(hover)} cy={y(p.prev[hover])} r="4" fill={PREV} stroke={RING} strokeWidth="2" />}
+              {hover < p.upTo && <circle cx={x(hover)} cy={y(p.cur[hover])} r="4.5" fill={TEAL} stroke={RING} strokeWidth="2" />}
             </g>
           )}
         </svg>
@@ -171,7 +188,7 @@ export function PaceChart({ txns, cats, month, budget }: { txns: Txn[]; cats: Ca
         )}
       </div>
       <div className="mt-2">
-        <Legend items={[{ label: monthName(month), color: TEAL }, { label: prevName, color: PREV, dashed: true }, ...(showBudget ? [{ label: 'budget', color: '#8b8da0', dashed: true }] : [])]} />
+        <Legend items={[{ label: monthName(month), color: TEAL }, { label: prevName, color: PREV, dashed: true }, ...(showBudget ? [{ label: 'budget', color: BUDGET, dashed: true }] : [])]} />
       </div>
     </Card>
   )
@@ -181,6 +198,7 @@ export function PaceChart({ txns, cats, month, budget }: { txns: Txn[]; cats: Ca
 
 /** Calendar of the month: each day as dark as what you spent, tap a day to see its movements. */
 export function CalendarChart({ txns, cats, month }: { txns: Txn[]; cats: Category[]; month: string }) {
+  useChartTheme()
   const days = useMemo(() => dailySpend(txns, cats, month), [txns, cats, month])
   const [sel, setSel] = useState<number | null>(null)
   useEffect(() => setSel(null), [month])
@@ -216,9 +234,9 @@ export function CalendarChart({ txns, cats, month }: { txns: Txn[]; cats: Catego
               aria-label={`${i + 1} ${monthName(month)}: ${future ? 'non ancora' : eur(v)}`}
               className="num relative flex aspect-square items-center justify-center rounded-[9px] text-[12.5px] font-semibold transition active:scale-95"
               style={{
-                background: b < 0 ? 'rgba(44,48,84,.05)' : RAMP[b],
-                color: b >= 3 ? '#fff' : future ? 'rgba(95,99,122,.45)' : INK,
-                boxShadow: sel === i ? `0 0 0 2px #fff, 0 0 0 4px ${INK}` : date === today ? `inset 0 0 0 2px ${INK}` : undefined,
+                background: b < 0 ? WELL : RAMP[b],
+                color: b >= 3 ? (DARK_ON ? '#0e1020' : '#fff') : future ? FUTURE : INK,
+                boxShadow: sel === i ? `0 0 0 2px ${RING}, 0 0 0 4px ${INK}` : date === today ? `inset 0 0 0 2px ${INK}` : undefined,
               }}
             >
               {i + 1}
@@ -227,7 +245,7 @@ export function CalendarChart({ txns, cats, month }: { txns: Txn[]; cats: Catego
         })}
       </div>
       {sel !== null ? (
-        <div className="mt-3 rounded-[14px] px-3 py-2.5" style={{ background: 'rgba(44,48,84,.05)' }}>
+        <div className="mt-3 rounded-[14px] px-3 py-2.5" style={{ background: WELL }}>
           <div className="flex items-baseline justify-between text-[14px]">
             <span className="font-semibold capitalize">{new Date(selDate + 'T12:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
             <span className="num font-bold">{eur(days[sel])}</span>
@@ -254,6 +272,7 @@ export function CalendarChart({ txns, cats, month }: { txns: Txn[]; cats: Catego
 
 /** Twelve months: income up, spending down, the balance as a dot. Tap a month to open it. */
 export function FlowChart({ txns, cats, month, onPick }: { txns: Txn[]; cats: Category[]; month: string; onPick: (m: string) => void }) {
+  useChartTheme()
   const rows = useMemo(() => {
     const cur = monthOf(dateKey())
     return monthlyFlow(txns, cats, month < shiftMonth(cur, -11) ? month : cur, 12) // the last 12 months, or up to an older month you opened
@@ -285,7 +304,7 @@ export function FlowChart({ txns, cats, month, onPick }: { txns: Txn[]; cats: Ca
         <svg width={W} height={H} role="img" aria-label="Entrate e uscite degli ultimi 12 mesi">
           {ticks.map((v) => (
             <g key={v}>
-              <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke={v === 0 ? 'rgba(44,48,84,.28)' : GRID} />
+              <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke={v === 0 ? AXIS0 : GRID} />
               <text x={pad.l - 6} y={y(v) + 3.5} textAnchor="end" fontSize="10.5" fill={MUTED} className="num">{v === 0 ? '0' : (v > 0 ? '+' : '−') + short(Math.abs(v))}</text>
             </g>
           ))}
@@ -297,7 +316,7 @@ export function FlowChart({ txns, cats, month, onPick }: { txns: Txn[]; cats: Ca
               <g key={row.month} opacity={dim ? 0.55 : 1} style={{ transition: 'opacity .2s' }}>
                 <path d={barPath(cx(i) - bw / 2, y(0) - 1, y(row.income), bw)} fill={TEAL} />
                 <path d={barPath(cx(i) - bw / 2, y(0) + 1, y(-row.expenses), bw)} fill={CORAL} />
-                {(row.income || row.expenses) > 0 && <circle cx={cx(i)} cy={y(row.net)} r="3.6" fill={INK} stroke="#fff" strokeWidth="2" />}
+                {(row.income || row.expenses) > 0 && <circle cx={cx(i)} cy={y(row.net)} r="3.6" fill={INK} stroke={RING} strokeWidth="2" />}
                 <text x={cx(i)} y={H - 15} textAnchor="middle" fontSize="11" fontWeight={on ? 700 : 500} fill={on ? INK : MUTED}>{INITIAL[m]}</text>
                 {(m === 0 || i === 0) && <text x={cx(i)} y={H - 2} textAnchor="middle" fontSize="9.5" fill={MUTED} className="num">{row.month.slice(0, 4)}</text>}
                 <rect
@@ -337,6 +356,7 @@ export function FlowChart({ txns, cats, month, onPick }: { txns: Txn[]; cats: Ca
 
 /** Six months of spending, stacked by area: where the money goes, and how that moves. */
 export function AreasChart({ txns, cats, month, onPick }: { txns: Txn[]; cats: Category[]; month: string; onPick: (m: string) => void }) {
+  useChartTheme()
   const data = useMemo(() => areasByMonth(txns, cats, month, 6), [txns, cats, month])
   const [ref, W] = useWidth<HTMLDivElement>()
   const [tip, setTip] = useState<number | null>(null)
@@ -373,8 +393,8 @@ export function AreasChart({ txns, cats, month, onPick }: { txns: Txn[]; cats: C
                   const yb = y(v0) - (k ? GAP / 2 : 0)
                   const yt = y(acc) + (k < segs.length - 1 ? GAP / 2 : 0)
                   return k === segs.length - 1
-                    ? <path key={s.id} d={barPath(x0, yb, yt, bw)} fill={s.color} />
-                    : <rect key={s.id} x={x0} y={yt} width={bw} height={Math.max(0, yb - yt)} fill={s.color} />
+                    ? <path key={s.id} d={barPath(x0, yb, yt, bw)} fill={tone(s.color)} />
+                    : <rect key={s.id} x={x0} y={yt} width={bw} height={Math.max(0, yb - yt)} fill={tone(s.color)} />
                 })}
                 {totals[i] > 0 && <text x={x0 + bw / 2} y={y(totals[i]) - 5} textAnchor="middle" fontSize="10.5" fontWeight="600" fill={INK} className="num">{short(totals[i])}</text>}
                 <text x={x0 + bw / 2} y={H - 6} textAnchor="middle" fontSize="11" fontWeight={m === month ? 700 : 500} fill={m === month ? INK : MUTED} className="capitalize">{monthName(m, 'short').replace('.', '')}</text>
@@ -387,7 +407,7 @@ export function AreasChart({ txns, cats, month, onPick }: { txns: Txn[]; cats: C
         </svg>
       </div>
       {sel >= 0 && (
-        <div className="mt-2 rounded-[14px] px-3 py-2.5" style={{ background: 'rgba(44,48,84,.05)' }}>
+        <div className="mt-2 rounded-[14px] px-3 py-2.5" style={{ background: WELL }}>
           <div className="mb-1 flex items-baseline justify-between text-[14px]">
             <span className="font-semibold capitalize">{monthName(data.months[sel])}</span>
             <span className="num font-bold">{eur(totals[sel])}</span>
@@ -395,7 +415,7 @@ export function AreasChart({ txns, cats, month, onPick }: { txns: Txn[]; cats: C
           <ul className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-[12.5px]">
             {data.series.filter((s) => s.values[sel] > 0).sort((a, b) => b.values[sel] - a.values[sel]).map((s) => (
               <li key={s.id} className="flex items-center justify-between gap-2">
-                <span className="flex min-w-0 items-center gap-1.5" style={{ color: MUTED }}><span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: s.color }} /><span className="truncate">{s.name}</span></span>
+                <span className="flex min-w-0 items-center gap-1.5" style={{ color: MUTED }}><span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: tone(s.color) }} /><span className="truncate">{s.name}</span></span>
                 <span className="num shrink-0" style={{ color: INK }}>{eur(s.values[sel])}</span>
               </li>
             ))}
@@ -403,7 +423,7 @@ export function AreasChart({ txns, cats, month, onPick }: { txns: Txn[]; cats: C
         </div>
       )}
       <div className="mt-2">
-        <Legend items={data.series.map((s) => ({ label: s.name, color: s.color }))} />
+        <Legend items={data.series.map((s) => ({ label: s.name, color: tone(s.color) }))} />
       </div>
     </Card>
   )

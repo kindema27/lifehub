@@ -12,7 +12,7 @@ export function WidgetPreview() {
   const day = new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })
   const pill = 'flex h-9 shrink-0 items-center rounded-full px-3.5 text-[14px] font-bold'
   return (
-    <div className="mx-auto max-w-[330px] rounded-[26px] bg-white p-3.5 shadow-[0_10px_30px_-12px_rgba(16,24,40,.35)] ring-1 ring-line" aria-label="Anteprima del widget">
+    <div className="mx-auto max-w-[330px] rounded-[26px] bg-card p-3.5 shadow-[0_10px_30px_-12px_rgba(16,24,40,.35)] ring-1 ring-line" aria-label="Anteprima del widget">
       <div className="text-xs text-muted">{day.charAt(0).toUpperCase() + day.slice(1)}</div>
       {w.show.water && <><div className="mt-1.5 flex items-center gap-2">
         <div className="flex-1">

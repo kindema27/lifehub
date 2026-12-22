@@ -22,6 +22,9 @@
   --color-finanze: #0e8f86;
   --color-vita: #b0508c;
   --color-relax: #3d4f9a;
+  --color-page: #f1f0f6;
+  --color-solid: #1b1d33;
+  --color-on-solid: #ffffff;
   --font-sans: "Figtree Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Outfit Variable", "Figtree Variable", system-ui, sans-serif;
 }
@@ -34,7 +37,7 @@ body,
 
 body {
   margin: 0;
-  background: #f1f0f6;
+  background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -68,6 +71,21 @@ body {
   font-family: var(--font-display);
   font-optical-sizing: auto;
   letter-spacing: -0.02em;
+}
+
+/* Dark theme: same structure, its own steps (not an automatic inversion) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-page: #0e1020;
+  --color-solid: #e3e5f2;
+  --color-on-solid: #14162a;
+  --color-card: #1d2036;
+  --color-ink: #eceef8;
+  --color-muted: #a7abc2;
+  --color-faint: #737893;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-paper: rgb(255 255 255 / 0.06);
+  --color-field: rgb(255 255 255 / 0.075);
 }
 
 /* Cards: frosted glass over the illustrated world of each section */
@@ -104,6 +122,32 @@ body {
     0 14px 34px -14px rgb(30 30 70 / 0.35);
 }
 
+:root[data-theme="dark"] .surface {
+  background: linear-gradient(160deg, rgb(36 39 64 / 0.82), rgb(25 28 48 / 0.72));
+  border-color: rgb(255 255 255 / 0.08);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 14px 34px -18px rgb(0 0 0 / 0.7);
+}
+:root[data-theme="dark"] .glass-bar {
+  background: rgb(24 26 44 / 0.78);
+  border-color: rgb(255 255 255 / 0.08);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 14px 34px -14px rgb(0 0 0 / 0.6);
+}
+/* full-screen panels with a light tint of their own */
+:root[data-theme="dark"] .sheet-bg {
+  background: var(--color-page) !important;
+}
+
+.page-bg {
+  background: linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 45%, var(--bg2) 100%);
+}
+:root[data-theme="dark"] .page-bg {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg0) 18%, #0e1020) 0%, color-mix(in srgb, var(--bg1) 10%, #0e1020) 45%, #0e1020 100%);
+}
+
 .scene-fade {
   -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 74%, transparent 100%);
@@ -127,6 +171,16 @@ body {
 .page-in {
   animation: rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
+@keyframes toast-up {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.sheet-up {
+  animation: toast-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.toast-in {
+  animation: toast-up 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -135,4 +189,13 @@ body {
     transition: none !important;
     animation: none !important;
   }
+}
+
+:root[data-theme="dark"] .border-white\/70,
+:root[data-theme="dark"] .border-white\/80 {
+  border-color: rgb(255 255 255 / 0.08);
+}
+:root[data-theme="dark"] .toast-box {
+  background: #353a5c;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 14px 36px -12px rgb(0 0 0 / 0.7);
 }

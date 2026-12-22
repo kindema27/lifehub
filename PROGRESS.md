@@ -269,13 +269,20 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Colori delle aree: palette categoriale validata (daltonismo, ordine = ordine di impilamento); migrazione per le categorie con il colore vecchio.
 - [x] 118/118 test verdi. Da provare sul telefono: la notifica della palestra (il codice Java lo compila solo la CI).
 
+## v1.19 — usabilità (blocco 1)
+- [x] Nomi coerenti: barra e titoli usano gli stessi nomi (Cibo, Sport, Spese, Casa, Acqua, Corpo…); la mappa SHORT in App.tsx è sparita, la barra usa `AREAS[].label`.
+- [x] Stato del salvataggio online sotto il titolo di ogni sezione (src/account/SyncBadge.tsx): "Salvato N min fa" / "Salvo…" / "Senza rete: salvo dopo" / "Non salvato: tocca" (apre Impostazioni). Tocco = salva adesso. Solo per i profili con account.
+- [x] "Annulla" al posto delle conferme (src/lib/toast.tsx: `toast`, `withUndo`, `ToastHost` in App): le cancellazioni avvengono subito e per 6 s si possono annullare (rimette le righe com'erano, con updatedAt nuovo così il ripristino arriva anche online). Usato per cose da fare, attività/impegni/diario lavoro, pesate, scadenze (rimette i promemoria), ricette, schede, piani, regole e per "Cancella i movimenti" (un tocco solo).
+- [x] Tema scuro: src/lib/theme.ts (auto/chiaro/scuro per telefono, `<html data-theme>`, segue il sistema anche mentre l'app è aperta), scelta in Impostazioni → Aspetto. Token in index.css (`--color-page/card/ink/muted/faint/line/paper/field/solid/on-solid`), sfondi delle sezioni scuriti con `.page-bg`, pannelli a tutto schermo con `.sheet-bg`. Grafici delle spese con i propri passi scuri validati sulla superficie #1f2236 (palette categoriale 8/8 PASS, TEAL/CORAL PASS): `darkTone()` in finance/logic.ts, `useChartTheme()` in Charts.tsx.
+- [x] "i" in alto in ogni sezione (src/help.tsx) con un piccolo tutorial a passi; sostituisce la prima configurazione guidata.
+
 ## Da implementare (scelte di Ema del 22/12) — ordine di lavoro
 Blocco 1 — usabilità
-- [ ] Nomi coerenti tra barra e pagine (es. "Spese"/"Finanze", "Sport"/"Allenamento")
-- [ ] Stato del salvataggio online sempre visibile (salvato / in attesa / offline / errore)
-- [ ] "Annulla" al posto delle conferme (barra per qualche secondo dopo cancellazioni)
-- [ ] Tema scuro automatico (segue il sistema), grafici validati sullo scuro
-- [ ] "i" toccabile in ogni sezione con un piccolo tutorial
+- [x] Nomi coerenti tra barra e pagine (es. "Spese"/"Finanze", "Sport"/"Allenamento")
+- [x] Stato del salvataggio online sempre visibile (salvato / in attesa / offline / errore)
+- [x] "Annulla" al posto delle conferme (barra per qualche secondo dopo cancellazioni)
+- [x] Tema scuro automatico (segue il sistema), grafici validati sullo scuro
+- [x] "i" toccabile in ogni sezione con un piccolo tutorial
 Blocco 2 — home e grafica
 - [ ] Anelli del giorno in home (acqua, passi, pasti seguiti, allenamento) con animazione
 - [ ] Home personalizzabile (ordine/visibilità schede, azioni rapide)
@@ -301,11 +308,8 @@ Blocco 6 — grandi
 - [ ] Widget più ricchi (più formati)
 
 ## Punto di ripresa
-Ultimo passo completato: v1.18.0 (serie dopo l'esercizio scelto, notifica fissa palestra, grafici spese), 118/118 test verdi. Banca: workflow "Funzione banca" pronto, da provare con un conto reale. Repository: github.com/kindema27/lifehub (push da qui: git push origin master:main). Web: https://kindema27.github.io/lifehub/ (serve Settings → Pages → Source: GitHub Actions).
-Prossimo passo: FASE 5 (SHOULD/COULD) o correzioni dopo la prova sul telefono. Candidati in ordine:
-  1. Review della domenica (X-03) che unisce peso, aderenza, presenze, acqua, attività, spese
-  2. Dispensa (NUT-09/10); abitudini (X-04). Il diario pasti c'è dalla v1.5
-  3. Task ricorrenti e promemoria con orario (WORK-05, WORK-09); misure corporee (BODY-06/07)
+Ultimo passo completato: v1.19.0 (blocco 1 usabilità: nomi coerenti, stato salvataggio, Annulla, tema scuro, "i" tutorial). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
+Prossimo passo: Blocco 2 della lista "Da implementare" (anelli del giorno in home, home personalizzabile, festeggiamenti, foto per ora/stagione, colore per utente), poi blocchi 3–6 in ordine.
 
 ## Note tecniche
 - Ogni tabella ha id (UUID), updatedAt, deletedAt (soft delete): obbligatorio per backup e sync.

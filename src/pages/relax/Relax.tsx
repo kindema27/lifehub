@@ -148,7 +148,7 @@ export default function Relax() {
             return (
               <div key={s.n} className="flex items-center">
                 <span className="num flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
-                  style={ok ? { background: XHEX, color: '#fff' } : isNext ? { background: '#fff', color: XHEX, boxShadow: `inset 0 0 0 2px ${XHEX}` } : { background: 'var(--color-field)', color: '#9aa1ac' }}>
+                  style={ok ? { background: XHEX, color: '#fff' } : isNext ? { background: 'var(--color-card)', color: XHEX, boxShadow: `inset 0 0 0 2px ${XHEX}` } : { background: 'var(--color-field)', color: '#9aa1ac' }}>
                   {ok ? '✓' : s.n}
                 </span>
                 {i < PATH.length - 1 && <span className="h-0.5 w-3 shrink-0" style={{ background: ok ? XHEX : 'var(--color-line)' }} />}

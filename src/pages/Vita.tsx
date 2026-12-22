@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { deleteDeadline, doneDeadline, saveDeadline, useDeadlines } from '../finance/data'
+import { deleteDeadline, doneDeadline, saveDeadline, scheduleDeadlineReminders, useDeadlines } from '../finance/data'
 import { deadlineState } from '../finance/logic'
 import type { Deadline } from '../finance/types'
 import { dateKey } from '../lib/calc'
 import { Button, Card, Chip, Empty, Field, Page, fmtDate, inputCls } from '../ui'
+import { withUndo } from '../lib/toast'
 
 export const VC = 'var(--color-vita)'
 const VHEX = '#b0508c'
@@ -50,7 +51,7 @@ function Form({ initial, onClose }: { initial?: Partial<Deadline>; onClose: () =
       <div className="mt-4 flex gap-2">
         <Button color={VC} disabled={!d.title?.trim() || !d.due} onClick={async () => { await saveDeadline({ title: d.title!.trim(), kind: d.kind!, due: d.due!, repeatMonths: d.repeatMonths ?? null, remindDays: d.remindDays ?? 14, amount: d.amount ?? null, id: d.id }); onClose() }}>Salva</Button>
         <Button variant="ghost" onClick={onClose}>Annulla</Button>
-        {initial?.id && <Button variant="ghost" className="ml-auto" onClick={async () => { await deleteDeadline(initial.id!); onClose() }}>Elimina</Button>}
+        {initial?.id && <Button variant="ghost" className="ml-auto" onClick={async () => { await withUndo('Scadenza eliminata', [['deadlines', initial.id!]], () => deleteDeadline(initial.id!), scheduleDeadlineReminders); onClose() }}>Elimina</Button>}
       </div>
     </Card>
   )
@@ -65,7 +66,7 @@ export default function Vita() {
   const missing = SUGGESTED.filter((s) => !list.some((d) => d.title.toLowerCase() === s.title.toLowerCase()))
   return (
     <Page
-      title="Vita e casa"
+      title="Casa"
       subtitle="Scadenze di auto, casa e documenti"
       accent={VC}
       band={next ? (

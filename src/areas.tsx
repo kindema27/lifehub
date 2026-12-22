@@ -9,14 +9,14 @@ export interface Area {
 }
 
 export const AREAS: Area[] = [
-  { key: 'nutrizione', label: 'Nutrizione', color: 'var(--color-nutrizione)', icon: 'cibo', route: '/nutrizione', hint: 'Piano, menu e spesa' },
+  { key: 'nutrizione', label: 'Cibo', color: 'var(--color-nutrizione)', icon: 'cibo', route: '/nutrizione', hint: 'Piano, menu e spesa' },
   { key: 'ricette', label: 'Ricette', color: '#c2742f', icon: 'ricette', route: '/ricette', hint: 'Centinaia di idee' },
   { key: 'allenamento', label: 'Sport', color: 'var(--color-allenamento)', icon: 'palestra', route: '/allenamento', hint: 'Palestra, sessioni e tempi' },
   { key: 'corpo', label: 'Corpo', color: 'var(--color-corpo)', icon: 'corpo', route: '/corpo', hint: 'Peso e BMI' },
   { key: 'acqua', label: 'Acqua', color: 'var(--color-acqua)', icon: 'acqua', route: '/acqua', hint: 'Obiettivo e promemoria' },
   { key: 'relax', label: 'Relax', color: 'var(--color-relax)', icon: 'relax', route: '/relax', hint: 'Respiro e giochi' },
   { key: 'lavoro', label: 'Lavoro', color: 'var(--color-lavoro)', icon: 'lavoro', route: '/lavoro', hint: 'Calendario e Gantt' },
-  { key: 'finanze', label: 'Finanze', color: 'var(--color-finanze)', icon: 'finanze', route: '/finanze', hint: 'Spese e budget' },
+  { key: 'finanze', label: 'Spese', color: 'var(--color-finanze)', icon: 'finanze', route: '/finanze', hint: 'Conto, budget e grafici' },
   { key: 'vita', label: 'Casa', color: 'var(--color-vita)', icon: 'vita', route: '/vita', hint: 'Scadenze' },
   { key: 'todo', label: 'Da fare', color: 'var(--color-todo)', icon: 'todo', route: '/todo', hint: 'Checklist e calendario' },
 ]

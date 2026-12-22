@@ -36,18 +36,19 @@ import { refreshWaterReminders } from './data'
 import { createChannels, isNative } from './lib/notify'
 import { drainQuickActions, openDeepLink, startWidgetSync } from './native/widget'
 import { startWorkoutSync } from './native/workout'
+import { ToastHost } from './lib/toast'
 
 type NavEntry = { to: string; label: string; icon: IconName; color: string }
 const HOME: NavEntry = { to: '/', label: 'Oggi', icon: 'oggi', color: '#3c3e7c' }
 const MORE: NavEntry = { to: '/aree', label: 'Altro', icon: 'aree', color: 'var(--color-pietra)' }
-const SHORT: Partial<Record<string, string>> = { nutrizione: 'Cibo', allenamento: 'Sport', finanze: 'Spese', ricette: 'Ricette', vita: 'Casa' }
+
 
 /** Bottom bar entries: Oggi, 4 visible sections, Altro. */
 function useNav(): NavEntry[] {
   const hidden = useSetting('sections').hidden
   const mid = navSections(hidden).map((k) => {
     const a = AREAS.find((x) => x.key === k)!
-    return { to: a.route, label: SHORT[k] ?? a.label, icon: a.icon, color: a.color }
+    return { to: a.route, label: a.label, icon: a.icon, color: a.color }
   })
   return [HOME, ...mid, MORE]
 }
@@ -77,10 +78,10 @@ function NavItem({ n }: { n: NavEntry }) {
     <NavLink to={n.to} end={n.to === '/'} className="flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-semibold transition active:scale-95">
       {({ isActive }) => (
         <>
-          <span className="flex h-7 w-10 items-center justify-center rounded-full transition" style={{ background: isActive ? `color-mix(in srgb, ${n.color} 16%, rgb(255 255 255 / .5))` : 'transparent', color: isActive ? n.color : '#7d8196' }}>
+          <span className="flex h-7 w-10 items-center justify-center rounded-full transition" style={{ background: isActive ? `color-mix(in srgb, ${n.color} 16%, color-mix(in srgb, var(--color-card) 50%, transparent))` : 'transparent', color: isActive ? n.color : '#7d8196' }}>
             <Icon name={n.icon} size={21} />
           </span>
-          <span style={{ color: isActive ? 'var(--color-ink)' : '#7d8196' }}>{n.label}</span>
+          <span style={{ color: isActive ? 'var(--color-ink)' : 'var(--color-muted)' }}>{n.label}</span>
         </>
       )}
     </NavLink>
@@ -218,6 +219,7 @@ function MainApp() {
         </Guard>
       </main>
       <BottomNav />
+      <ToastHost />
     </HashRouter>
   )
 }

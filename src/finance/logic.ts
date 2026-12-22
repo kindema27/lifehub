@@ -27,6 +27,14 @@ export const CATEGORY_COLORS: Record<string, string> = {
   entrate: '#0e8f86', trasferimenti: '#8a96a5',
 }
 /** Colors used before v1.18, to update categories nobody recolored. */
+/** The same hues stepped for the dark surface (validated together: CVD and contrast on #1f2236). */
+const DARK_STEPS: Record<string, string> = {
+  '#257de0': '#338ced', '#f47230': '#e76624', '#00b894': '#00a888', '#f2a600': '#d28e05',
+  '#ee7fac': '#e24d8b', '#008a17': '#0aac23', '#6a4ce2': '#9887ef', '#ec4647': '#eb6263',
+  '#0e8f86': '#1fa898', '#8a96a5': '#77839a',
+}
+export const darkTone = (hex: string) => DARK_STEPS[hex.toLowerCase()] ?? hex
+
 export const OLD_CATEGORY_COLORS: Record<string, string> = {
   casa: '#5b4fd1', alimentari: '#2f8f5b', ristoranti: '#e07a12', trasporti: '#2b7fd4', salute: '#d0425f',
   shopping: '#b0508c', svago: '#0e8f86', finanza: '#646c78', entrate: '#2f9e44', trasferimenti: '#8a96a5',

@@ -51,7 +51,7 @@ export default function Acqua() {
   const maxHist = Math.max(1, ...history.map((h) => Math.max(h.ml, h.goal)))
 
   return (
-    <Page title="Idratazione" subtitle={fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })} accent={C}>
+    <Page title="Acqua" subtitle={fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })} accent={C}>
       <Card>
         <WaterQuick />
         <div className="mt-4 text-sm text-muted">

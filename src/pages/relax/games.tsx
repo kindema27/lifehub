@@ -530,7 +530,7 @@ export function Sfumature({ sound, haptics }: Opts) {
       </div>
       <div className="mt-4 h-12 w-full max-w-sm">
         {phase === 'done' ? (
-          <button onClick={() => setSetting('relax', { hueLevel: level + 1 })} className="h-12 w-full rounded-full text-[16px] font-semibold" style={{ background: 'var(--color-ink)', color: '#fff' }}>Prossima sfumatura</button>
+          <button onClick={() => setSetting('relax', { hueLevel: level + 1 })} className="h-12 w-full rounded-full text-[16px] font-semibold" style={{ background: 'var(--color-solid)', color: 'var(--color-on-solid)' }}>Prossima sfumatura</button>
         ) : (
           <p className="text-center text-[13px] text-muted">Tocca due tessere per scambiarle. Quelle col puntino restano ferme.</p>
         )}

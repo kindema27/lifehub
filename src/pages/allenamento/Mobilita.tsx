@@ -162,7 +162,7 @@ export default function MobilitaTab() {
                       if (!e) return null
                       return (
                         <li key={id} className="flex gap-2.5 text-[13.5px]">
-                          <span className="shrink-0 overflow-hidden rounded-[12px] bg-white p-0.5"><ExerciseArt k={artKey(id)} size={60} still={0} /></span>
+                          <span className="shrink-0 overflow-hidden rounded-[12px] bg-card p-0.5"><ExerciseArt k={artKey(id)} size={60} still={0} /></span>
                           <span className="min-w-0">
                             <span className="font-semibold">{e.name}</span> <span className="text-muted">· {e.sides ? `${e.seconds} s per lato` : `${e.seconds} s`}</span>
                             <span className="block text-[12.5px] text-muted">{e.how}</span>
@@ -196,7 +196,7 @@ export default function MobilitaTab() {
         </div>
         <div className="mt-3 flex gap-1 rounded-full bg-field p-1">
           {([[true, 'Orari di lavoro'], [false, 'Orari miei']] as const).map(([v, l]) => (
-            <button key={l} onClick={() => save({ useWork: v })} className="flex-1 rounded-full py-1.5 text-[13.5px] font-semibold" style={s.useWork === v ? { background: '#fff', color: DEEP } : { color: 'var(--color-muted)' }}>{l}</button>
+            <button key={l} onClick={() => save({ useWork: v })} className="flex-1 rounded-full py-1.5 text-[13.5px] font-semibold" style={s.useWork === v ? { background: 'var(--color-card)', color: DEEP } : { color: 'var(--color-muted)' }}>{l}</button>
           ))}
         </div>
         {s.useWork ? (
@@ -335,16 +335,16 @@ export function MobilitySession() {
   const R = 86
   const Lc = 2 * Math.PI * R
   const duration = step.ex.sides ? `${step.ex.seconds} secondi per lato` : `${step.ex.seconds} secondi`
-  const roundBtn = 'flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-sm disabled:opacity-40'
+  const roundBtn = 'flex h-12 w-12 items-center justify-center rounded-full bg-card shadow-sm disabled:opacity-40'
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col" style={{ background: 'linear-gradient(180deg, #fff6ec, #fbe7d2)', color: 'var(--color-ink)' }} role="dialog" aria-label={routine.name}>
+    <div className="sheet-bg fixed inset-0 z-50 flex flex-col" style={{ background: 'linear-gradient(180deg, #fff6ec, #fbe7d2)', color: 'var(--color-ink)' }} role="dialog" aria-label={routine.name}>
       <div className="flex items-center justify-between px-5 pb-2" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 14px)' }}>
         <div>
           <div className="text-xs font-semibold" style={{ color: DEEP }}>Pausa mobilità</div>
           <div className="display text-[20px] font-semibold">{routine.name}</div>
         </div>
-        <button onClick={() => void finish(false)} className="rounded-full bg-white px-4 py-2 text-sm font-semibold shadow-sm">{phase === 'done' ? 'Chiudi' : 'Fine'}</button>
+        <button onClick={() => void finish(false)} className="rounded-full bg-card px-4 py-2 text-sm font-semibold shadow-sm">{phase === 'done' ? 'Chiudi' : 'Fine'}</button>
       </div>
       {phase !== 'done' && (
         <div className="flex gap-1 px-5">
@@ -367,7 +367,7 @@ export function MobilitySession() {
         <div className="flex flex-1 flex-col items-center overflow-y-auto px-6 pt-3 text-center">
           <div className="text-[13px] font-semibold" style={{ color: DEEP }}>Esercizio {new Set(steps.slice(0, i + 1).map((s) => s.ex.id)).size} di {new Set(steps.map((s) => s.ex.id)).size} · {step.ex.area}</div>
           <div className="display mt-1 text-[30px] font-bold leading-tight">{step.ex.name}</div>
-          <div className="mt-3 w-full max-w-sm rounded-[28px] bg-white p-3 shadow-sm">
+          <div className="mt-3 w-full max-w-sm rounded-[28px] bg-card p-3 shadow-sm">
             <ExerciseArt k={art} mirror={mirror} size="100%" className="mx-auto aspect-square max-w-[300px]" label={`Come si fa: ${step.ex.name}`} />
             <p className="pb-2 text-[10.5px] text-muted">{artCredit(art)}</p>
           </div>
@@ -380,7 +380,7 @@ export function MobilitySession() {
             {phase === 'switch' ? 'Cambia lato' : `${step.ex.area}${step.side ? ` · lato ${step.side}` : ''}`}
           </div>
           <div className="display mt-0.5 text-[26px] font-bold leading-tight">{step.ex.name}</div>
-          <div className="mt-3 rounded-[26px] bg-white p-2 shadow-sm">
+          <div className="mt-3 rounded-[26px] bg-card p-2 shadow-sm">
             <ExerciseArt k={art} mirror={mirror} size={210} playing={!paused} label={`Come si fa: ${step.ex.name}`} />
           </div>
           <div className="relative mt-4 h-[176px] w-[176px]">

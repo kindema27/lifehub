@@ -15,6 +15,7 @@ import { connectHealth, healthAvailable, syncHealth } from '../health'
 import WidgetCard from './WidgetCard'
 import { PhotoCredits, SectionsCard } from './SectionsCard'
 import { useShown } from '../sections'
+import { setThemeChoice, useThemeChoice, type ThemeChoice } from '../lib/theme'
 
 function NumberField({ label, value, onSave, hint }: { label: string; value: number; onSave: (n: number) => void; hint?: string }) {
   return (
@@ -274,6 +275,25 @@ function AccountCard() {
   )
 }
 
+function ThemeCard() {
+  const c = useThemeChoice()
+  const opts: [ThemeChoice, string][] = [['auto', 'Come il telefono'], ['light', 'Chiaro'], ['dark', 'Scuro']]
+  return (
+    <Card title="Aspetto">
+      <div className="flex gap-1 rounded-full bg-field p-1" role="radiogroup" aria-label="Tema">
+        {opts.map(([k, label]) => (
+          <button key={k} role="radio" aria-checked={c === k} onClick={() => setThemeChoice(k)}
+            className="flex-1 rounded-full py-2 text-[14px] font-semibold transition"
+            style={c === k ? { background: 'var(--color-card)', color: 'var(--color-ink)', boxShadow: '0 1px 3px rgba(0,0,0,.15)' } : { color: 'var(--color-muted)' }}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted">"Come il telefono" passa da solo al tema scuro quando lo fa il telefono, per esempio la sera.</p>
+    </Card>
+  )
+}
+
 export default function Impostazioni() {
   const shown = useShown()
   return (
@@ -282,6 +302,7 @@ export default function Impostazioni() {
       <Card title="Profilo">
         <ProfileForm />
       </Card>
+      <ThemeCard />
       <SectionsCard />
       {shown('acqua') && <WaterSettingsCard />}
       {isNative() && <WidgetCard />}

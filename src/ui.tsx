@@ -2,6 +2,9 @@ import { useLocation } from 'react-router-dom'
 import { photoUrl } from './art/photos'
 import { SCENES, areaOfPath } from './art/scenes'
 import type { ReactNode } from 'react'
+import { SyncBadge } from './account/SyncBadge'
+import { HelpButton } from './help'
+import { useDark } from './lib/theme'
 
 export function Page({ title, subtitle, children, action, band }: {
   title: string
@@ -11,12 +14,16 @@ export function Page({ title, subtitle, children, action, band }: {
   action?: ReactNode
   band?: ReactNode
 }) {
-  const area = areaOfPath(useLocation().pathname)
-  const sc = SCENES[area]
+  const path = useLocation().pathname
+  const area = areaOfPath(path)
+  const helpKey = path.startsWith('/impostazioni') ? 'impostazioni' : area
+  const sysDark = useDark()
+  const sc0 = SCENES[area]
+  const sc = sysDark ? { ...sc0, dark: true } : sc0
   return (
     <div
-      className="page-in relative min-h-screen overflow-x-clip pb-36"
-      style={{ ['--deep' as string]: sc.deep, background: `linear-gradient(180deg, ${sc.bg[0]} 0%, ${sc.bg[1]} 45%, ${sc.bg[2]} 100%)` }}
+      className="page-in page-bg relative min-h-screen overflow-x-clip pb-36"
+      style={{ ['--deep' as string]: sysDark ? `color-mix(in srgb, ${sc.deep} 55%, #fff)` : sc.deep, ['--bg0' as string]: sc.bg[0], ['--bg1' as string]: sc.bg[1], ['--bg2' as string]: sc.bg[2] }}
       data-area={area}
     >
       {/* the world of this section: illustrated landscape fading into the page */}
@@ -35,8 +42,9 @@ export function Page({ title, subtitle, children, action, band }: {
           <div className="min-w-0">
             {subtitle && <div className="text-[15px] font-medium first-letter:uppercase" style={{ color: sc.dark ? 'rgb(255 255 255 / .78)' : `color-mix(in srgb, ${sc.deep} 72%, transparent)` }}>{subtitle}</div>}
             <h1 className="display mt-0.5 text-[36px] font-semibold leading-[1.04]" style={{ color: sc.dark ? '#fff' : sc.deep }}>{title}</h1>
+            <div className="mt-1.5 empty:hidden"><SyncBadge dark={sc.dark} /></div>
           </div>
-          {action && <div className="shrink-0 pt-1">{action}</div>}
+          <div className="flex shrink-0 items-center gap-2 pt-1"><HelpButton area={helpKey} dark={sc.dark} />{action}</div>
         </div>
       </header>
       {band && (
@@ -89,7 +97,7 @@ export function Button({ children, onClick, variant = 'primary', color, type = '
   const base = 'inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-[15px] font-semibold transition active:scale-[0.97] disabled:opacity-40'
   const styles =
     variant === 'primary'
-      ? { background: color ?? 'var(--color-ink)', color: '#fff' }
+      ? (color === 'var(--color-ink)' ? { background: 'var(--color-solid)', color: 'var(--color-on-solid)' } : { background: color, color: '#fff' })
       : variant === 'soft'
         ? { background: color ? `color-mix(in srgb, ${color} 12%, transparent)` : 'var(--color-field)', color: color ?? 'var(--color-ink)' }
         : { background: 'transparent', color: color ?? 'var(--color-ink)' }
@@ -181,7 +189,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export const inputCls =
-  'w-full rounded-[14px] border border-transparent bg-field px-3.5 py-2.5 text-[16px] outline-none transition focus:border-line focus:bg-white num'
+  'w-full rounded-[14px] border border-transparent bg-field px-3.5 py-2.5 text-[16px] outline-none transition focus:border-line focus:bg-card num'
 
 export function Empty({ children }: { children: ReactNode }) {
   return <div className="rounded-[16px] bg-field px-4 py-5 text-center text-sm text-muted">{children}</div>

@@ -13,6 +13,7 @@ import { setSetting, useSetting } from '../../settings'
 import { useHealthToday } from '../../health'
 import { Button, Card, Empty, Field, Page, Stat, fmtDate, inputCls } from '../../ui'
 import { Tabs } from '../nutrizione/common'
+import { withUndo } from '../../lib/toast'
 
 export const GC = 'var(--color-allenamento)'
 export const GHEX = '#e07a12'
@@ -98,7 +99,7 @@ function OggiTab() {
               <div className="mb-2 text-sm text-muted">{sport} di oggi, finito adesso. Quanto è durato?</div>
               <div className="flex flex-wrap gap-1.5">
                 {[...new Set([30, 45, 60, 75, 90, usual])].sort((x, y) => x - y).map((m) => (
-                  <button key={m} onClick={() => setMins(m)} className="rounded-full px-3 py-1.5 text-[14px] font-semibold" style={(mins ?? usual) === m ? { background: GHEX, color: '#fff' } : { background: '#fff' }}>{m} min</button>
+                  <button key={m} onClick={() => setMins(m)} className="rounded-full px-3 py-1.5 text-[14px] font-semibold" style={(mins ?? usual) === m ? { background: GHEX, color: '#fff' } : { background: 'var(--color-card)' }}>{m} min</button>
                 ))}
               </div>
               <Button color={GC} className="mt-3 w-full" onClick={async () => { await addManualSession(dateKey(), sport, mins ?? usual); setManual(false); setMins(null) }}>Salva</Button>
@@ -250,7 +251,7 @@ function TemplateEditor({ t, exercises, onClose }: { t: WorkoutTemplate; exercis
                 <label key={key}>
                   {label}
                   <input
-                    className="mt-0.5 w-full rounded-[10px] border border-line bg-white px-2 py-1.5 text-sm text-ink num"
+                    className="mt-0.5 w-full rounded-[10px] border border-line bg-card px-2 py-1.5 text-sm text-ink num"
                     inputMode={key === 'reps' ? 'text' : 'decimal'}
                     value={te[key] ?? ''}
                     onChange={(e) => {
@@ -268,7 +269,7 @@ function TemplateEditor({ t, exercises, onClose }: { t: WorkoutTemplate; exercis
       <div className="relative mt-3">
         <input className={inputCls} placeholder="Aggiungi esercizio: cerca…" value={pick} onChange={(e) => setPick(e.target.value)} />
         {matches.length > 0 && (
-          <div className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-[12px] bg-white shadow-lg ring-1 ring-line">
+          <div className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-[12px] bg-card shadow-lg ring-1 ring-line">
             {matches.map((e) => (
               <button
                 key={e.id}
@@ -287,7 +288,7 @@ function TemplateEditor({ t, exercises, onClose }: { t: WorkoutTemplate; exercis
       <div className="mt-4 flex gap-2">
         <Button color={GC} onClick={async () => { await saveTemplate(d); onClose() }}>Salva scheda</Button>
         <Button variant="ghost" onClick={onClose}>Annulla</Button>
-        <Button variant="ghost" className="ml-auto" onClick={async () => { await deleteTemplate(d.id); onClose() }}>Elimina</Button>
+        <Button variant="ghost" className="ml-auto" onClick={async () => { await withUndo('Scheda eliminata', [['templates', d.id]], () => deleteTemplate(d.id)); onClose() }}>Elimina</Button>
       </div>
     </Card>
   )

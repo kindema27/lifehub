@@ -9,6 +9,7 @@ import { NC, NHEX } from './common'
 import { ImportPanel } from './Import'
 import { saveTextFile } from '../../lib/files'
 import { planToText } from '../../nutrition/planText'
+import { withUndo } from '../../lib/toast'
 
 const fileName = (name: string) => {
   const slug = name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lifehub'
@@ -30,7 +31,7 @@ function ChoiceRow({ c, onChange, onRemove }: { c: Choice; onChange: (c: Choice)
         placeholder="—"
         onChange={(e) => { const v = e.target.value.replace(',', '.'); onChange({ ...c, qty: v === '' ? null : Number(v) || 0 }) }}
       />
-      <select className="w-[74px] rounded-lg border border-line bg-white px-1 py-1.5 text-sm" value={c.unit} onChange={(e) => onChange({ ...c, unit: e.target.value })}>
+      <select className="w-[74px] rounded-lg border border-line bg-card px-1 py-1.5 text-sm" value={c.unit} onChange={(e) => onChange({ ...c, unit: e.target.value })}>
         {[...new Set([c.unit, ...UNITS])].filter(Boolean).map((u) => <option key={u}>{u}</option>)}
       </select>
       {onRemove && <button className="px-1 text-muted" onClick={onRemove} aria-label="Rimuovi">✕</button>}
@@ -141,7 +142,7 @@ function VarietyCard() {
           <label key={g} className="flex items-center justify-between gap-2 rounded-lg bg-paper px-3 py-1.5 text-sm capitalize">
             {g}
             <input
-              className="w-12 rounded-md border border-line bg-white px-2 py-1 text-right num"
+              className="w-12 rounded-md border border-line bg-card px-2 py-1 text-right num"
               inputMode="numeric"
               defaultValue={s.targets[g] ?? 0}
               key={`${g}${s.targets[g] ?? 0}`}
@@ -208,7 +209,7 @@ export default function PianoTab({ plan }: { plan: Plan }) {
                 <label key={w} className="text-center text-[11px] text-muted">
                   {w}
                   <select
-                    className="mt-0.5 w-full rounded-md border border-line bg-white px-0.5 py-1 text-[11px]"
+                    className="mt-0.5 w-full rounded-md border border-line bg-card px-0.5 py-1 text-[11px]"
                     value={draft.weekMap[i] ?? ''}
                     onChange={(e) => { const wm = [...draft.weekMap]; wm[i] = e.target.value || null; change({ ...draft, weekMap: wm }) }}
                   >
@@ -238,7 +239,7 @@ export default function PianoTab({ plan }: { plan: Plan }) {
         <>
           <div className="h-20" aria-hidden />
           <div className="fixed inset-x-0 z-30 px-4" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 92px)' }}>
-            <div className="mx-auto flex max-w-md items-center gap-3 rounded-full bg-ink py-2 pl-5 pr-2 text-white shadow-[0_12px_30px_-10px_rgba(16,24,40,0.5)]">
+            <div className="mx-auto flex max-w-md items-center gap-3 rounded-full bg-solid py-2 pl-5 pr-2 text-on-solid shadow-[0_12px_30px_-10px_rgba(16,24,40,0.5)]">
               <span className="flex-1 whitespace-nowrap text-sm font-medium">Non salvato</span>
               <button className="rounded-full px-3 py-2 text-sm font-semibold text-white/70" onClick={() => { setDraft(clone(plan)); setSaved(true) }}>Annulla</button>
               <button className="rounded-full px-5 py-2 text-sm font-semibold text-white" style={{ background: NHEX }} onClick={async () => { await savePlan({ ...draft, active: true }); setSaved(true) }}>Salva piano</button>
@@ -257,7 +258,7 @@ export default function PianoTab({ plan }: { plan: Plan }) {
               <span className="flex gap-3">
                 {!p.active && <button className="underline" onClick={() => savePlan({ ...p, active: true })}>Attiva</button>}
                 <button className="underline" onClick={() => void saveTextFile(fileName(p.name), planToText(p, p.active ? nutrition.targets : {}))}>Esporta</button>
-                <button className="text-muted underline" onClick={() => deletePlan(p.id)}>Elimina</button>
+                <button className="text-muted underline" onClick={() => void withUndo(`Piano "${p.name}" eliminato`, [['plans', p.id]], () => deletePlan(p.id))}>Elimina</button>
               </span>
             </li>
           ))}

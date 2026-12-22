@@ -28,7 +28,7 @@ export default function Nutrizione() {
   const t = (tabs.some((x) => x.key === tab) ? tab : 'oggi') as Tab
 
   return (
-    <Page title="Nutrizione" subtitle={plan ? plan.name : 'Pasti, calorie e spesa'} accent={NC}>
+    <Page title="Cibo" subtitle={plan ? plan.name : 'Pasti, calorie e spesa'} accent={NC}>
       {plan === undefined ? null : (
         <>
           <Tabs value={t} onChange={(k) => nav(`/nutrizione/${k}`, { replace: true })} tabs={tabs} />

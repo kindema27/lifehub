@@ -13,6 +13,7 @@ import { lineMacros, r1, scaleM, sumM } from '../../food/logic'
 import { MacroLine } from '../nutrizione/food'
 import { MEALS } from '../../nutrition/types'
 import { todayKey } from '../../nutrition/data'
+import { withUndo } from '../../lib/toast'
 
 export default function Ricetta() {
   const { id = '' } = useParams()
@@ -141,7 +142,7 @@ export default function Ricetta() {
       {r.mine && (
         <div className="flex gap-2">
           <Button variant="soft" className="flex-1" onClick={() => nav(`/ricette/r/${r.id}/modifica`)}>Modifica</Button>
-          <Button variant="ghost" onClick={async () => { await deleteMyRecipe(r.id); nav('/ricette') }}>Elimina</Button>
+          <Button variant="ghost" onClick={async () => { await withUndo('Ricetta eliminata', [['myRecipes', r.id]], () => deleteMyRecipe(r.id)); nav('/ricette') }}>Elimina</Button>
         </div>
       )}
     </Page>

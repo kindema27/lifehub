@@ -10,7 +10,7 @@ const NIGHT = '#1b2350'
 
 function Shell({ title, onClose, dark = true, bg, children, closeLabel = 'Fine' }: { title: string; onClose: () => void; dark?: boolean; bg?: string; children: ReactNode; closeLabel?: string }) {
   return (
-    <div className="fixed inset-0 z-50 flex flex-col" style={{ background: bg ?? (dark ? NIGHT : '#fff'), color: dark ? '#fff' : 'var(--color-ink)' }}>
+    <div className={`fixed inset-0 z-50 flex flex-col ${dark ? '' : 'sheet-bg'}`} style={{ background: bg ?? (dark ? NIGHT : 'var(--color-card)'), color: dark ? '#fff' : 'var(--color-ink)' }}>
       <div className="flex items-center justify-between px-5 pb-3" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 14px)' }}>
         <div className="display text-[20px] font-semibold">{title}</div>
         <button onClick={onClose} className="rounded-full px-4 py-2 text-sm font-semibold" style={{ background: dark ? 'rgba(255,255,255,.12)' : 'var(--color-field)' }}>{closeLabel}</button>
@@ -27,7 +27,7 @@ function Done({ minutes, onClose, text }: { minutes: number; onClose: () => void
       <div className="display text-[30px] font-bold">Ben fatto</div>
       <p className="mt-2 text-white/75">{text}</p>
       <p className="num mt-1 text-white/60">{Math.max(1, Math.round(minutes))} {Math.round(minutes) === 1 ? 'minuto' : 'minuti'} per te</p>
-      <button onClick={onClose} className="mt-8 rounded-full bg-white px-8 py-3 font-semibold" style={{ color: NIGHT }}>Chiudi</button>
+      <button onClick={onClose} className="mt-8 rounded-full bg-card px-8 py-3 font-semibold" style={{ color: NIGHT }}>Chiudi</button>
     </div>
   )
 }
@@ -92,14 +92,14 @@ function Breathing({ b, step, initialMin }: { b: Breath; step?: number; initialM
           <p className="mt-1 text-[17px] leading-relaxed text-white/90">{b.how}</p>
           <div className="mt-5 flex flex-wrap gap-2">
             {[1, 2, 3, 5, 10].map((m) => (
-              <button key={m} onClick={() => setMinutes(m)} className="rounded-full px-4 py-2 text-sm font-semibold" style={minutes === m ? { background: '#fff', color: NIGHT } : { background: 'rgba(255,255,255,.12)' }}>{m} min</button>
+              <button key={m} onClick={() => setMinutes(m)} className="rounded-full px-4 py-2 text-sm font-semibold" style={minutes === m ? { background: 'var(--color-card)', color: NIGHT } : { background: 'rgba(255,255,255,.12)' }}>{m} min</button>
             ))}
           </div>
           <div className="mt-4 flex gap-4 text-sm text-white/75">
             <label className="flex items-center gap-2"><input type="checkbox" checked={cfg.sound} onChange={(e) => setSetting('relax', { sound: e.target.checked })} /> Suoni</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={cfg.haptics} onChange={(e) => setSetting('relax', { haptics: e.target.checked })} /> Vibrazione</label>
           </div>
-          <button onClick={() => { setT(0); prevPhase.current = -1; setState('run') }} className="mt-6 w-full rounded-full bg-white py-4 text-[17px] font-semibold" style={{ color: NIGHT }}>Inizia</button>
+          <button onClick={() => { setT(0); prevPhase.current = -1; setState('run') }} className="mt-6 w-full rounded-full bg-card py-4 text-[17px] font-semibold" style={{ color: NIGHT }}>Inizia</button>
         </div>
       )}
 
@@ -122,7 +122,7 @@ function Breathing({ b, step, initialMin }: { b: Breath; step?: number; initialM
             </div>
           </div>
           <div className="num mt-10 text-white/60">Respiro {Math.min(p.cycle + 1, cyclesFor(b, minutes))} di {cyclesFor(b, minutes)}</div>
-          <div className="mt-3 h-1 w-48 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-white/60" style={{ width: `${(t / total) * 100}%` }} /></div>
+          <div className="mt-3 h-1 w-48 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-card/60" style={{ width: `${(t / total) * 100}%` }} /></div>
           <div className="mt-6 text-sm text-white/40">Tocca per mettere in pausa</div>
         </div>
       )}
@@ -171,7 +171,7 @@ function Grounding({ step }: { step?: number }) {
             </div>
             <p className="mt-3 text-sm text-white/50">Tocca un cerchio per ogni cosa che trovi</p>
           </div>
-          <button onClick={next} className="w-full rounded-full bg-white py-4 text-[17px] font-semibold" style={{ color: NIGHT }}>{i === GROUNDING.length - 1 ? 'Ho finito' : 'Avanti'}</button>
+          <button onClick={next} className="w-full rounded-full bg-card py-4 text-[17px] font-semibold" style={{ color: NIGHT }}>{i === GROUNDING.length - 1 ? 'Ho finito' : 'Avanti'}</button>
         </div>
       )}
     </Shell>

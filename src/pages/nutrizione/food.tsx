@@ -67,7 +67,7 @@ function QtyPanel({ name, food, perPortion, initial, onSave, onBack, saveLabel }
         <div className="flex gap-1 rounded-full bg-field p-1">
           {[['g', 'grammi'], ['pz', food.pz.label]].map(([u, l]) => (
             <button key={u} onClick={() => { if (u !== unit) { setUnit(u); setQty(u === 'pz' ? Math.max(0.5, Math.round((qty / food.pz!.g) * 2) / 2) : Math.round(qty * food.pz!.g)) } }}
-              className="flex-1 rounded-full py-2 text-[14px] font-semibold" style={unit === u ? { background: '#fff', color: C } : { color: 'var(--color-muted)' }}>{l}</button>
+              className="flex-1 rounded-full py-2 text-[14px] font-semibold" style={unit === u ? { background: 'var(--color-card)', color: C } : { color: 'var(--color-muted)' }}>{l}</button>
           ))}
         </div>
       )}
@@ -188,7 +188,7 @@ export function FoodPicker({ date, meal, onClose }: { date: string; meal: Meal; 
       <>
         <div className="flex gap-1 rounded-full bg-field p-1">
           {([['cibi', 'Alimenti'], ['ricette', 'Ricette']] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setTab(k)} className="flex-1 rounded-full py-2 text-[14px] font-semibold" style={tab === k ? { background: '#fff', color: C } : { color: 'var(--color-muted)' }}>{l}</button>
+            <button key={k} onClick={() => setTab(k)} className="flex-1 rounded-full py-2 text-[14px] font-semibold" style={tab === k ? { background: 'var(--color-card)', color: C } : { color: 'var(--color-muted)' }}>{l}</button>
           ))}
         </div>
         {tab === 'cibi' && !q && recent.length > 0 && (
@@ -199,7 +199,7 @@ export function FoodPicker({ date, meal, onClose }: { date: string; meal: Meal; 
                 <button key={e.kind + e.ref} onClick={() => {
                   if (e.kind === 'recipe') { if (ctx.recipeById.has(e.ref)) setPick({ kind: 'recipe', id: e.ref, qty: e.qty }) }
                   else { const f = ctx.foodById.get(e.ref); if (f) setPick({ kind: 'food', food: f, qty: { qty: e.qty, unit: e.unit } }) }
-                }} className="shrink-0 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold shadow-sm">{e.name} · {unitLabel(e, ctx.foodById.get(e.ref))}</button>
+                }} className="shrink-0 rounded-full bg-card px-3 py-1.5 text-[13px] font-semibold shadow-sm">{e.name} · {unitLabel(e, ctx.foodById.get(e.ref))}</button>
               ))}
             </div>
           </div>
@@ -208,7 +208,7 @@ export function FoodPicker({ date, meal, onClose }: { date: string; meal: Meal; 
           <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
             {FOOD_CATS.map((c) => (
               <button key={c} onClick={() => setCat(cat === c ? null : c)} className="shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold"
-                style={cat === c ? { background: C, color: '#fff' } : { background: 'rgb(255 255 255 / .75)' }}>{c}</button>
+                style={cat === c ? { background: C, color: '#fff' } : { background: 'color-mix(in srgb, var(--color-card) 75%, transparent)' }}>{c}</button>
             ))}
           </div>
         )}
@@ -257,19 +257,19 @@ export function FoodPicker({ date, meal, onClose }: { date: string; meal: Meal; 
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#f3f5f0]" role="dialog" aria-label={`Aggiungi a ${mealLabel(meal)}`}>
+    <div className="fixed inset-0 z-50 flex flex-col bg-[#f3f5f0] sheet-bg" role="dialog" aria-label={`Aggiungi a ${mealLabel(meal)}`}>
       <div className="px-4 pb-3" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 14px)' }}>
         <div className="mb-2 flex items-center justify-between">
           <div><div className="text-xs font-semibold" style={{ color: C }}>{mealLabel(meal)}</div><div className="display text-[22px] font-bold">Aggiungi cibo</div></div>
-          <button onClick={onClose} className="rounded-full bg-white px-4 py-2 text-[15px] font-semibold shadow-sm">Fine</button>
+          <button onClick={onClose} className="rounded-full bg-card px-4 py-2 text-[15px] font-semibold shadow-sm">Fine</button>
         </div>
         {!pick && !creating && (
           <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={tab === 'cibi' ? 'Cerca: pollo, banana, yogurt…' : 'Cerca una ricetta'} aria-label="Cerca"
-            className="h-11 w-full rounded-full bg-white px-4 text-[16px] shadow-sm outline-none ring-1 ring-line" />
+            className="h-11 w-full rounded-full bg-card px-4 text-[16px] shadow-sm outline-none ring-1 ring-line" />
         )}
       </div>
       <div className="flex-1 space-y-3 overflow-y-auto px-4 pb-28">{body}</div>
-      <div className="absolute inset-x-0 bottom-0 border-t border-line bg-white/90 px-4 pt-3 backdrop-blur" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 14px)' }}>
+      <div className="absolute inset-x-0 bottom-0 border-t border-line bg-card/90 px-4 pt-3 backdrop-blur" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 14px)' }}>
         {flash ? <div className="text-[14px] font-semibold" style={{ color: C }}>✓ {flash}</div> : (
           <div className="flex items-center justify-between gap-2 text-[14px]">
             <span className="text-muted">Nel pasto: {log?.items.length ?? 0} {log?.items.length === 1 ? 'alimento' : 'alimenti'}</span>
@@ -289,8 +289,8 @@ function EditEntry({ e, date, meal, ctx, onClose }: { e: FoodEntry; date: string
   const r = e.kind === 'recipe' ? ctx.recipeById.get(e.ref) : undefined
   useBackClose(true, onClose)
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end bg-ink/40" onClick={onClose}>
-      <div className="mx-auto w-full max-w-xl rounded-t-[28px] bg-white p-5" onClick={(ev) => ev.stopPropagation()} style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 20px)' }}>
+    <div className="fixed inset-0 z-50 flex items-end bg-[#0b0c18]/45" onClick={onClose}>
+      <div className="mx-auto w-full max-w-xl rounded-t-[28px] bg-card p-5" onClick={(ev) => ev.stopPropagation()} style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 20px)' }}>
         <QtyPanel name={e.name} food={f} perPortion={r ? recipeMacros(r, ctx.idx) : undefined} initial={{ qty: e.qty, unit: e.unit }} saveLabel="Salva" onBack={onClose}
           onSave={async (v) => { await updateEntry(date, meal, e.id, v); onClose() }} />
         <button onClick={async () => { await removeEntry(date, meal, e.id); onClose() }} className="mt-2 w-full py-2.5 text-[15px] font-semibold text-[#c0392b]">Togli dal pasto</button>
@@ -328,7 +328,7 @@ export function MealFoods({ date, meal, base, compact }: { date: string; meal: M
         </ul>
       )}
       <div className="mt-2 flex items-center justify-between gap-2">
-        <button onClick={() => setPicker(true)} className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 font-semibold" style={{ background: '#fff', color: C, fontSize: 13 }}>+ Aggiungi cibo</button>
+        <button onClick={() => setPicker(true)} className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 font-semibold" style={{ background: 'var(--color-card)', color: C, fontSize: 13 }}>+ Aggiungi cibo</button>
         {total.kcal > 0 && <MacroLine m={total} />}
       </div>
       {picker && <FoodPicker date={date} meal={meal} onClose={() => setPicker(false)} />}

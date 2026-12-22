@@ -19,10 +19,10 @@ export function Avatar({ p, size = 44 }: { p: Pick<DeviceProfile, 'id' | 'name'>
   )
 }
 
-const field = 'h-12 w-full rounded-[14px] bg-white/80 px-4 text-[16px] outline-none ring-1 ring-black/5 focus:ring-2 focus:ring-[#5b4fd1]'
+const field = 'h-12 w-full rounded-[14px] bg-card/80 px-4 text-[16px] outline-none ring-1 ring-black/5 focus:ring-2 focus:ring-[#5b4fd1]'
 
 function Panel({ children }: { children: ReactNode }) {
-  return <div className="rounded-[26px] border border-white/70 bg-white/70 p-5 shadow-[0_18px_40px_-24px_rgba(30,30,70,.45)] backdrop-blur-xl">{children}</div>
+  return <div className="rounded-[26px] border border-white/70 bg-card/70 p-5 shadow-[0_18px_40px_-24px_rgba(30,30,70,.45)] backdrop-blur-xl">{children}</div>
 }
 
 /** iPhone/iPad in Safari, not yet opened from the home screen. */
@@ -77,7 +77,7 @@ export default function Welcome() {
               <ul className="mt-3 space-y-1.5">
                 {profiles.map((p) => (
                   <li key={p.id}>
-                    <button onClick={() => switchProfile(p.id)} className="flex w-full items-center gap-3 rounded-[16px] bg-white/70 p-2.5 text-left active:scale-[0.99]">
+                    <button onClick={() => switchProfile(p.id)} className="flex w-full items-center gap-3 rounded-[16px] bg-card/70 p-2.5 text-left active:scale-[0.99]">
                       <Avatar p={p} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[16px] font-semibold" style={{ color: INK }}>{p.name}</span>
@@ -100,7 +100,7 @@ export default function Welcome() {
                 <div className="mb-4 flex gap-1 rounded-full bg-black/5 p-1">
                   {([['accedi', 'Accedi'], ['crea', 'Crea account']] as const).map(([k, l]) => (
                     <button key={k} onClick={() => { setMode(k); setMsg(null) }} className="flex-1 rounded-full py-2 text-[14.5px] font-semibold"
-                      style={mode === k ? { background: '#fff', color: ACC, boxShadow: '0 1px 3px rgba(30,30,70,.12)' } : { color: '#5f637a' }}>{l}</button>
+                      style={mode === k ? { background: 'var(--color-card)', color: ACC, boxShadow: '0 1px 3px rgba(30,30,70,.12)' } : { color: 'var(--color-muted)' }}>{l}</button>
                   ))}
                 </div>
               )}

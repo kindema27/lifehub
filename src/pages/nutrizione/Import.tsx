@@ -120,7 +120,7 @@ export function ImportPanel({ onDone }: { onDone?: () => void }) {
               <ul className="mt-1 list-disc pl-4">{draft.skipped.slice(0, 30).map((s, i) => <li key={i}>{s}</li>)}</ul>
             </details>
           )}
-          <input className="mb-2 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm" value={name} onChange={(e) => setName(e.target.value)} />
+          <input className="mb-2 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm" value={name} onChange={(e) => setName(e.target.value)} />
           <Button color={NC} onClick={create}>Crea il piano e rivedilo</Button>
         </div>
       )}

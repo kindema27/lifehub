@@ -197,9 +197,9 @@ function ExercisePicker({ s, onClose }: { s: WorkoutSession; onClose: () => void
           </button>
   )
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#f6eee9]" role="dialog" aria-label="Aggiungi esercizio">
+    <div className="fixed inset-0 z-50 flex flex-col bg-[#f6eee9] sheet-bg" role="dialog" aria-label="Aggiungi esercizio">
       <div className="flex items-center gap-2 px-4 pb-3" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 14px)' }}>
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca un esercizio" className="h-11 min-w-0 flex-1 rounded-full bg-white px-4 text-[16px] shadow-sm outline-none ring-1 ring-line" />
+        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca un esercizio" className="h-11 min-w-0 flex-1 rounded-full bg-card px-4 text-[16px] shadow-sm outline-none ring-1 ring-line" />
         <button onClick={onClose} className="px-2 text-[15px] font-semibold text-muted">Chiudi</button>
       </div>
       <div className="flex-1 overflow-y-auto px-4 pb-10">
@@ -243,7 +243,7 @@ function NowBar({ s, name, onAdd, onFinish }: { s: WorkoutSession; name: (id: st
           <div className="truncate text-[13px] opacity-85">{name(running.exerciseId)} · serie {p.n} di {p.of}{running.kg ? ` · ${String(running.kg).replace('.', ',')} kg` : ''}</div>
           <div className="display num text-[30px] font-bold leading-none">{fmtClock(now - Date.parse(running.startAt!))}</div>
         </div>
-        <button onClick={() => endSet(s.id, running.id)} className="h-12 shrink-0 rounded-full bg-white px-5 text-[16px] font-bold" style={{ color: GHEX }}>Fine serie</button>
+        <button onClick={() => endSet(s.id, running.id)} className="h-12 shrink-0 rounded-full bg-card px-5 text-[16px] font-bold" style={{ color: GHEX }}>Fine serie</button>
       </>
     )
   } else if (resting) {
@@ -254,10 +254,10 @@ function NowBar({ s, name, onAdd, onFinish }: { s: WorkoutSession; name: (id: st
         <div className="min-w-0 flex-1">
           <div className="truncate text-[13px] opacity-85">Recupero{next ? ` · poi ${name(next.exerciseId)} ${pos(next.id).n}/${pos(next.id).of}` : ''}</div>
           <div className="display num text-[30px] font-bold leading-none">{fmtClock(left + 999)}</div>
-          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-white" style={{ width: `${Math.max(0, Math.min(100, (left / len) * 100))}%` }} /></div>
+          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-card" style={{ width: `${Math.max(0, Math.min(100, (left / len) * 100))}%` }} /></div>
         </div>
         <button onClick={() => addRest(s.id, 15)} className="h-11 shrink-0 rounded-full bg-white/20 px-3 text-[14px] font-semibold">+15 s</button>
-        <button onClick={() => (next ? startSet(s.id, next.id) : stopRest(s.id))} className="h-11 shrink-0 rounded-full bg-white px-4 text-[14px] font-bold" style={{ color: GHEX }}>{next ? 'Inizia ora' : 'Salta'}</button>
+        <button onClick={() => (next ? startSet(s.id, next.id) : stopRest(s.id))} className="h-11 shrink-0 rounded-full bg-card px-4 text-[14px] font-bold" style={{ color: GHEX }}>{next ? 'Inizia ora' : 'Salta'}</button>
       </>
     )
   } else if (next) {
@@ -268,7 +268,7 @@ function NowBar({ s, name, onAdd, onFinish }: { s: WorkoutSession; name: (id: st
           <div className="text-[13px] opacity-85">Prossimo</div>
           <div className="truncate text-[18px] font-bold leading-tight">{name(next.exerciseId)} · {p.n} di {p.of}</div>
         </div>
-        <button onClick={() => startSet(s.id, next.id)} className="h-12 shrink-0 rounded-full bg-white px-5 text-[16px] font-bold" style={{ color: GHEX }}>▶ Inizia</button>
+        <button onClick={() => startSet(s.id, next.id)} className="h-12 shrink-0 rounded-full bg-card px-5 text-[16px] font-bold" style={{ color: GHEX }}>▶ Inizia</button>
       </>
     )
   } else {
@@ -277,7 +277,7 @@ function NowBar({ s, name, onAdd, onFinish }: { s: WorkoutSession; name: (id: st
       <>
         <div className="min-w-0 flex-1 text-[15px] font-semibold">{any ? 'Tutte le serie fatte' : 'Scegli il primo esercizio'}</div>
         {any && <button onClick={onAdd} className="h-11 shrink-0 rounded-full bg-white/20 px-3 text-[14px] font-semibold">+ Esercizio</button>}
-        <button onClick={any ? onFinish : onAdd} className="h-12 shrink-0 rounded-full bg-white px-5 text-[15px] font-bold" style={{ color: GHEX }}>{any ? 'Termina' : '+ Esercizio'}</button>
+        <button onClick={any ? onFinish : onAdd} className="h-12 shrink-0 rounded-full bg-card px-5 text-[15px] font-bold" style={{ color: GHEX }}>{any ? 'Termina' : '+ Esercizio'}</button>
       </>
     )
   }
@@ -308,8 +308,8 @@ function FinishSheet({ s, tpl, onCancel, onDone }: { s: WorkoutSession; tpl?: Wo
   }
   const big = 'w-full rounded-full py-3.5 text-[16px] font-semibold disabled:opacity-40'
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-ink/40" onClick={onCancel}>
-      <div className="mx-auto w-full max-w-xl rounded-t-[28px] bg-white p-5" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)' }}>
+    <div className="fixed inset-0 z-50 flex items-end bg-[#0b0c18]/45" onClick={onCancel}>
+      <div className="mx-auto w-full max-w-xl rounded-t-[28px] bg-card p-5" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)' }}>
         <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-line" />
         <div className="display text-[22px] font-bold">Fine allenamento</div>
         <p className="mt-1 text-sm text-muted">
@@ -321,10 +321,10 @@ function FinishSheet({ s, tpl, onCancel, onDone }: { s: WorkoutSession; tpl?: Wo
           <div className="mt-4 rounded-[18px] bg-field p-4">
             <div className="font-semibold">Vuoi salvare questa scheda?</div>
             <p className="mb-3 text-sm text-muted">Esercizi, serie, pesi e recuperi di oggi diventano una scheda da riusare.</p>
-            <input value={name} onChange={(e) => setName(e.target.value)} className="h-11 w-full rounded-[12px] bg-white px-3 text-[16px] font-semibold outline-none" aria-label="Nome della scheda" />
+            <input value={name} onChange={(e) => setName(e.target.value)} className="h-11 w-full rounded-[12px] bg-card px-3 text-[16px] font-semibold outline-none" aria-label="Nome della scheda" />
             <div className="mt-3 space-y-2">
               <button disabled={busy || !name.trim()} onClick={() => finish({ newName: name })} className={big} style={{ background: GHEX, color: '#fff' }}>Salva la scheda e termina</button>
-              <button disabled={busy} onClick={() => finish()} className={big + ' bg-white'}>Termina senza salvarla</button>
+              <button disabled={busy} onClick={() => finish()} className={big + ' bg-card'}>Termina senza salvarla</button>
             </div>
           </div>
         )}
@@ -336,10 +336,10 @@ function FinishSheet({ s, tpl, onCancel, onDone }: { s: WorkoutSession; tpl?: Wo
             <div className="space-y-2">
               <button disabled={busy} onClick={() => finish('update')} className={big} style={{ background: GHEX, color: '#fff' }}>Aggiorna “{tpl.name}”</button>
               <div className="flex gap-2">
-                <input value={name} onChange={(e) => setName(e.target.value)} className="h-12 min-w-0 flex-1 rounded-full bg-white px-4 text-[15px] outline-none" aria-label="Nome della nuova scheda" />
-                <button disabled={busy || !name.trim()} onClick={() => finish({ newName: name })} className="shrink-0 rounded-full bg-white px-4 text-[15px] font-semibold disabled:opacity-40">Salva come nuova</button>
+                <input value={name} onChange={(e) => setName(e.target.value)} className="h-12 min-w-0 flex-1 rounded-full bg-card px-4 text-[15px] outline-none" aria-label="Nome della nuova scheda" />
+                <button disabled={busy || !name.trim()} onClick={() => finish({ newName: name })} className="shrink-0 rounded-full bg-card px-4 text-[15px] font-semibold disabled:opacity-40">Salva come nuova</button>
               </div>
-              <button disabled={busy} onClick={() => finish()} className={big + ' bg-white'}>Lascia la scheda com'è</button>
+              <button disabled={busy} onClick={() => finish()} className={big + ' bg-card'}>Lascia la scheda com'è</button>
             </div>
           </div>
         )}

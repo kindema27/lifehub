@@ -113,7 +113,7 @@ export default function SpesaTab() {
                   <span className={`flex-1 ${i.checked ? 'text-muted line-through' : ''}`} onClick={() => toggleItem(week, i.key)}>{i.name}</span>
                   {edit ? (
                     <span className="flex items-center gap-1">
-                      <select className="max-w-32 rounded-lg border border-line bg-white px-1 py-1 text-xs" value={i.aisle} onChange={(e) => setFoodAisle(week, i.name, e.target.value)}>
+                      <select className="max-w-32 rounded-lg border border-line bg-card px-1 py-1 text-xs" value={i.aisle} onChange={(e) => setFoodAisle(week, i.name, e.target.value)}>
                         {AISLES.map((a) => <option key={a}>{a}</option>)}
                       </select>
                       <button className="px-1 text-sm text-muted" onClick={() => removeItem(week, i.key)} aria-label="Elimina">✕</button>

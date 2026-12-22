@@ -20,7 +20,7 @@ const close = () => { open = null; subs.forEach((f) => f()) }
 export function GuideThumb({ name, size = 56 }: { name: string; size?: number }) {
   const g = guideFor(name)
   return (
-    <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-white" style={{ width: size, height: size }}>
+    <span className="flex shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-card" style={{ width: size, height: size }}>
       {g && hasArt(g.key) ? <ExerciseArt k={g.key} size={size - 4} still={0} /> : <span className="text-xs text-muted">—</span>}
     </span>
   )
@@ -48,8 +48,8 @@ function GuideSheet({ name, notes }: { name: string; notes?: string }) {
   const g = guideFor(name)
   const art = g && hasArt(g.key) ? g.key : null
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/40 sm:items-center" onClick={close} role="dialog" aria-label={`Come si fa: ${name}`}>
-      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-[30px] bg-white sm:rounded-[30px]" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 18px)' }}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0b0c18]/45 sm:items-center" onClick={close} role="dialog" aria-label={`Come si fa: ${name}`}>
+      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-[30px] bg-card sm:rounded-[30px]" onClick={(e) => e.stopPropagation()} style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 18px)' }}>
         <div className="relative px-5 pt-3">
           <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-line sm:hidden" />
           <button onClick={close} className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-field text-lg" aria-label="Chiudi">✕</button>
@@ -57,7 +57,7 @@ function GuideSheet({ name, notes }: { name: string; notes?: string }) {
           <h2 className="display pr-12 text-[24px] font-bold leading-tight">{g?.name ?? name}</h2>
         </div>
         {art ? (
-          <div className="mx-5 mt-3 rounded-[24px] bg-white p-3 ring-1 ring-line">
+          <div className="mx-5 mt-3 rounded-[24px] bg-card p-3 ring-1 ring-line">
             <ExerciseArt k={art} size="100%" className="mx-auto aspect-square max-w-[300px]" label={`Come si fa: ${g!.name}`} />
             <p className="mt-1 text-center text-[10.5px] text-muted">{artCredit(art)}</p>
           </div>

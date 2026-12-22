@@ -12,8 +12,8 @@ import { Card } from '../ui'
 function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <button role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}
-      className="relative h-[30px] w-[50px] shrink-0 rounded-full transition-colors" style={{ background: on ? 'var(--deep, #3c3e7c)' : 'rgb(44 48 84 / .18)' }}>
-      <span className="absolute top-[3px] h-6 w-6 rounded-full bg-white shadow transition-[left]" style={{ left: on ? 23 : 3 }} />
+      className="relative h-[30px] w-[50px] shrink-0 rounded-full transition-colors" style={{ background: on ? 'var(--deep, #3c3e7c)' : 'var(--color-line)' }}>
+      <span className="absolute top-[3px] h-6 w-6 rounded-full bg-card shadow transition-[left]" style={{ left: on ? 23 : 3 }} />
     </button>
   )
 }
@@ -38,7 +38,7 @@ export function SectionsCard() {
           const on = isShown(hidden, x.key)
           return (
             <li key={x.key} className="flex items-center gap-3 py-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px]" style={{ background: on ? a?.color : 'rgb(44 48 84 / .12)', color: '#fff' }}>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px]" style={{ background: on ? a?.color : 'var(--color-line)', color: '#fff' }}>
                 {a && <Icon name={a.icon} size={19} />}
               </span>
               <span className={`min-w-0 flex-1 ${on ? '' : 'opacity-50'}`}>

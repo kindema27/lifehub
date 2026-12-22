@@ -165,7 +165,7 @@ export default function Browser() {
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
         {MEALS.map((m) => (
           <button key={m.key} onClick={() => { setMeal(m.key); setLimit(30) }} className="shrink-0 rounded-full px-4 py-2 text-[14px] font-semibold transition"
-            style={meal === m.key ? { background: 'var(--color-ink)', color: '#fff' } : { background: '#fff', color: 'var(--color-ink)', boxShadow: '0 1px 2px rgba(16,24,40,.06)' }}>
+            style={meal === m.key ? { background: 'var(--color-solid)', color: 'var(--color-on-solid)' } : { background: 'var(--color-card)', color: 'var(--color-ink)', boxShadow: '0 1px 2px rgba(16,24,40,.06)' }}>
             {m.label}
           </button>
         ))}
@@ -175,7 +175,7 @@ export default function Browser() {
           const on = picks.some((x) => same(x, p))
           return (
             <button key={label} onClick={() => toggle(p)} className="shrink-0 rounded-full px-3 py-1.5 text-[13px] font-medium transition"
-              style={on ? { background: `color-mix(in srgb, ${RC} 16%, transparent)`, color: '#8a4d14' } : { background: 'var(--color-field)', color: '#4b5260' }}>
+              style={on ? { background: `color-mix(in srgb, ${RC} 16%, transparent)`, color: 'var(--deep)' } : { background: 'var(--color-field)', color: 'var(--color-muted)' }}>
               {label}
             </button>
           )
