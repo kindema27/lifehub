@@ -317,6 +317,9 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 ## v1.25.1 — tolti voce e bip a fine recupero
 - [x] Su richiesta di Ema: niente più "Dieci secondi" a voce né i 3 bip prima della fine del recupero (RestCue.java eliminato, allarmi 4102/4103 cancellati e ignorati se già programmati, impostazione `gym.restCues` tolta). Resta l'avviso a recupero finito com'era prima della v1.21.
 
+## v1.26 — account e impostazioni in ogni sezione
+- [x] In alto a destra di ogni pagina (componente Page): "i", avatar e impostazioni (src/account/AccountButtons.tsx); il pulsante della pagina (es. "Banca e import", la lente in Oggi) va sotto. L'avatar apre un menu con nome, email o "Solo su questo telefono", "Account e impostazioni" e "Cambia utente". In Impostazioni l'icona dell'ingranaggio non compare.
+
 ## Da implementare (scelte di Ema del 22/12) — ordine di lavoro
 Blocco 1 — usabilità
 - [x] Nomi coerenti tra barra e pagine (es. "Spese"/"Finanze", "Sport"/"Allenamento")
@@ -349,7 +352,7 @@ Blocco 6 — grandi
 - [x] Widget più ricchi (più formati)
 
 ## Punto di ripresa
-Ultimo passo completato: v1.25.1 (tolti voce e bip a fine recupero); la lista del 22/12 è fatta (blocchi 1–6). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
+Ultimo passo completato: v1.26.0 (account e impostazioni in alto in ogni sezione); la lista del 22/12 è fatta (blocchi 1–6). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
 Prossimo passo: prove sul telefono (notifica palestra e voce a fine recupero, promemoria pasti/da fare/fine giornata, suoni a schermo spento, widget nuovi, sfide dopo aver eseguito supabase/challenges.sql) e correzioni da quello che emerge.
 
 ## Note tecniche

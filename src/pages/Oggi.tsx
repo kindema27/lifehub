@@ -1,5 +1,3 @@
-import { currentProfile } from '../account/profiles'
-import { Avatar } from './Welcome'
 import { SearchOverlay } from './Search'
 import { WeekCard, weekToShow } from './WeekCard'
 import { mondayKeyOf } from '../week'
@@ -322,7 +320,6 @@ export default function Oggi() {
     .filter((r): r is NonNullable<typeof r> => !!r)
     .slice(0, 4)
 
-  const me = currentProfile()
   const update = useUpdate()
   const cards: Record<string, ReactNode> = {
     pasti: shown('nutrizione') && <MealsToday />,
@@ -352,7 +349,7 @@ export default function Oggi() {
     soldi: <MoneyAndDeadlines showMoney={shown('finanze')} showDeadlines={shown('vita')} />,
   }
   return (
-    <Page title={greeting(profile.name)} subtitle={fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })} accent="var(--color-ink)" action={<div className="flex items-center gap-2"><button onClick={() => setSearching(true)} aria-label="Cerca in tutta l'app" className="surface flex h-10 w-10 items-center justify-center rounded-full! text-ink"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg></button>{me && <Link to="/impostazioni" aria-label={`Account di ${me.name}`} className="rounded-full shadow-sm"><Avatar p={me} size={40} /></Link>}<Link to="/impostazioni" aria-label="Impostazioni" className="surface flex h-10 w-10 items-center justify-center rounded-full! text-ink"><Icon name="impostazioni" size={20} /></Link></div>} band={
+    <Page title={greeting(profile.name)} subtitle={fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })} accent="var(--color-ink)" action={<div className="flex items-center gap-2"><button onClick={() => setSearching(true)} aria-label="Cerca in tutta l'app" className="surface flex h-10 w-10 items-center justify-center rounded-full! text-ink"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg></button></div>} band={
       <div className="flex items-center gap-5">
         {rings.length > 0 && <Rings rings={rings.map((r) => r.ring)} stroke={rings.length > 3 ? 9.5 : 11} />}
         <div className="min-w-0 flex-1 space-y-2">

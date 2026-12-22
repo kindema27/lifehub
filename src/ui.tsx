@@ -5,6 +5,7 @@ import { SCENES, areaOfPath } from './art/scenes'
 import type { ReactNode } from 'react'
 import { SyncBadge } from './account/SyncBadge'
 import { HelpButton } from './help'
+import { AccountButtons } from './account/AccountButtons'
 import { useDark, useMyColor } from './lib/theme'
 import { sceneLight } from './art/light'
 
@@ -51,7 +52,10 @@ export function Page({ title, subtitle, children, action, band }: {
             <h1 className="display mt-0.5 text-[36px] font-semibold leading-[1.04]" style={{ color: sc.dark ? '#fff' : sc.deep }}>{title}</h1>
             <div className="mt-1.5 empty:hidden"><SyncBadge dark={sc.dark} /></div>
           </div>
-          <div className="flex shrink-0 items-center gap-2 pt-1"><HelpButton area={helpKey} dark={sc.dark} />{action}</div>
+          <div className="flex shrink-0 flex-col items-end gap-2 pt-1">
+            <div className="flex items-center gap-2"><HelpButton area={helpKey} dark={sc.dark} /><AccountButtons /></div>
+            {action}
+          </div>
         </div>
       </header>
       {band && (
