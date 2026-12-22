@@ -4,6 +4,7 @@ import { BREATHS, PATH, breathByKey, dayStreak, minutesOn, nextStep } from '../.
 import { dateKey } from '../../lib/calc'
 import { useSetting } from '../../settings'
 import { Card, Page, Ring } from '../../ui'
+import { SoundsCard } from './SoundsCard'
 
 export const XC = 'var(--color-relax)'
 export const XHEX = '#3d4f9a'
@@ -172,6 +173,8 @@ export default function Relax() {
           <p className="mt-3 text-sm text-muted">Hai completato tutte le tappe. Ripeti quelle che preferisci qui sotto.</p>
         )}
       </Card>
+
+      <SoundsCard />
 
       <Card title="Respira">
         <div className="divide-y divide-line">

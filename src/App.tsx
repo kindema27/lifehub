@@ -9,6 +9,7 @@ import { refreshForecast } from './lib/weather'
 import { refreshMealReminders } from './nutrition/reminders'
 import { refreshTodoReminders } from './todo/data'
 import { refreshWorkdayReminders } from './work/reminders'
+import { refreshWeeklyReminder } from './week'
 import { liveQuery } from 'dexie'
 import { db } from './db'
 import Welcome from './pages/Welcome'
@@ -162,6 +163,7 @@ function MainApp() {
       await scheduleDeadlineReminders().catch(() => undefined)
       await refreshMobilityReminders().catch(() => undefined)
       await syncHealthIfConnected().catch(() => undefined)
+      await refreshWeeklyReminder().catch(() => undefined)
     })()
     // meal reminders follow the menu and their settings
     let mealTimer = 0

@@ -13,6 +13,8 @@ export const HELP: Partial<Record<AreaKey | 'impostazioni', Help>> = {
     steps: [
       ['Tocca una scheda', 'Ogni riquadro porta alla sezione dove trovi tutti i dettagli.'],
       ['Il + in basso', 'Aggiunge al volo acqua, peso, una spesa, un allenamento, una cosa da fare.'],
+      ['Cerca', 'La lente in alto cerca in tutta l\'app: movimenti, ricette, esercizi, lavoro, cose da fare, scadenze.'],
+      ['La tua settimana', 'Domenica sera e lunedì compare il riepilogo da condividere; gli altri giorni "La settimana finora".'],
       ['Scegli cosa vedere', 'In Altro → Sezioni accendi o spegni le aree: quelle spente spariscono anche da qui.'],
     ],
   },
@@ -72,6 +74,7 @@ export const HELP: Partial<Record<AreaKey | 'impostazioni', Help>> = {
     steps: [
       ['Respira', 'Scegli un ritmo e segui il cerchio che si gonfia e si sgonfia.'],
       ['Il tuo percorso', 'Una sessione al giorno per costruire l\'abitudine.'],
+      ['Suoni', 'Pioggia, onde, camino, rumore rosa e marrone, con spegnimento a tempo. Contano come minuti di relax.'],
     ],
   },
   lavoro: {

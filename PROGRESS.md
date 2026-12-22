@@ -304,6 +304,11 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] Spese: `detectRecurring` riconosce un aumento di prezzo (`increase`, anche oltre il 10%) → avviso in Mese e in Ricorrenti; "Dove spendi di più" (`topMerchants`, mese / 3 mesi / anno); resoconto mensile PDF con jsPDF (src/finance/pdf.ts: totali, aree con mese prima, negozi, ricorrenti) salvato con `saveBlobFile` (condivisione sul telefono).
 - [x] Corpo: card Sonno (src/body/sleep.ts con test, SleepCard.tsx): ore medie, orari a letto/sveglia con variabilità, punteggio di regolarità, "jet lag" del fine settimana, barre delle ultime 14 notti, consigli.
 
+## v1.24 — ricerca, settimana, suoni (blocco 6, prima parte)
+- [x] Ricerca unica (src/search.ts, pages/Search.tsx): lente in alto nella home; cerca in movimenti, ricette (anche per ingrediente), schede ed esercizi, attività/impegni/diario di lavoro, cose da fare, scadenze; tutte le parole, accenti ignorati; segue le sezioni nascoste.
+- [x] Riepilogo della settimana (src/week.ts, pages/WeekCard.tsx): sport, acqua (giorni a obiettivo), sonno, peso, spese (senza trasferimenti) contro la settimana prima, cose fatte e concentrazione, relax; in home domenica dalle 15 e lunedì, gli altri giorni con "La settimana finora"; "Condividi" come testo; promemoria nativo la domenica alle 19 (gruppo "weekly").
+- [x] Suoni in Relax (src/relax/sounds.ts, SoundsCard.tsx): pioggia, onde, camino, rumore rosa e marrone generati con Web Audio (niente file), volume, spegnimento dopo 15/30/60 min con dissolvenza di 30 s; i minuti contano come relax. Da provare sul telefono: se continuano a schermo spento.
+
 ## Da implementare (scelte di Ema del 22/12) — ordine di lavoro
 Blocco 1 — usabilità
 - [x] Nomi coerenti tra barra e pagine (es. "Spese"/"Finanze", "Sport"/"Allenamento")
@@ -329,15 +334,15 @@ Blocco 5 — corpo, spese, lavoro, da fare
 - [x] Lavoro: timer di concentrazione che segna le ore; riepilogo di fine giornata
 - [x] Da fare: inserimento in linguaggio naturale ("domani alle 18 chiamare idraulico #casa")
 Blocco 6 — grandi
-- [ ] Ricerca unica (movimenti, ricette, esercizi, attività, cose da fare, scadenze)
-- [ ] Riepilogo della settimana (domenica), da salvare/condividere
-- [ ] Suoni per dormire/concentrarsi in Relax con spegnimento a tempo
+- [x] Ricerca unica (movimenti, ricette, esercizi, attività, cose da fare, scadenze)
+- [x] Riepilogo della settimana (domenica), da salvare/condividere
+- [x] Suoni per dormire/concentrarsi in Relax con spegnimento a tempo
 - [ ] Sfide con gli amici (Supabase, classifica)
 - [ ] Widget più ricchi (più formati)
 
 ## Punto di ripresa
-Ultimo passo completato: v1.23.0 (blocco 5: da fare in linguaggio naturale con promemoria, concentrazione e fine giornata, aumenti abbonamenti/negozi/PDF, sonno). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
-Prossimo passo: Blocco 6 (ricerca unica, riepilogo della settimana, suoni per dormire/concentrarsi, sfide con gli amici, widget più ricchi).
+Ultimo passo completato: v1.24.0 (ricerca unica, riepilogo della settimana, suoni in Relax). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
+Prossimo passo: fine del Blocco 6 — sfide con gli amici (tabelle Supabase + RLS + funzione per entrare con un codice; SQL da far eseguire a Ema) e widget più ricchi (altri formati Android).
 
 ## Note tecniche
 - Ogni tabella ha id (UUID), updatedAt, deletedAt (soft delete): obbligatorio per backup e sync.
