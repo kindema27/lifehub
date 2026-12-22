@@ -41,8 +41,6 @@ export interface WorkoutState {
   running: WorkoutStep | null
   restUntil: number
   plan: WorkoutStep[]
-  /** beeps and voice in the last seconds of the rest */
-  cues?: boolean
 }
 
 export interface WidgetData {

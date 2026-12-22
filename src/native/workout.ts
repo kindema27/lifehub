@@ -55,7 +55,7 @@ export function startWorkoutSync(): () => void {
     const s = liveGym(await db.sessions.toArray())
     if (!s) return null
     const [exercises, tpl, gym] = await Promise.all([db.exercises.toArray(), s.templateId ? db.templates.get(s.templateId) : null, getSetting('gym')])
-    return { ...workoutState(s, exercises, tpl, gym.defaultRestSec), cues: gym.restCues !== false }
+    return workoutState(s, exercises, tpl, gym.defaultRestSec)
   }).subscribe({
     next: (state) => {
       const key = JSON.stringify(state)

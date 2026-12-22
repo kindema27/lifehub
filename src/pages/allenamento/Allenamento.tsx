@@ -355,7 +355,7 @@ function ImportCards({ onClose }: { onClose: () => void }) {
   )
 }
 
-function CuesCard() {
+function SessionPrefsCard() {
   const gym = useSetting('gym')
   const row = (on: boolean, label: string, sub: string, flip: () => void) => (
     <button onClick={flip} role="switch" aria-checked={on} className="flex w-full items-center gap-3 py-2 text-left">
@@ -367,7 +367,6 @@ function CuesCard() {
   )
   return (
     <Card title="Durante la sessione">
-      {row(gym.restCues !== false, 'Avviso di fine recupero', '"Dieci secondi" a voce, poi 3 bip. Funziona anche a telefono bloccato.', () => setSetting('gym', { restCues: gym.restCues === false }))}
       {row(gym.warmup !== false, 'Serie di riscaldamento', 'Per gli esercizi segnati nella scheda, prima delle serie vere.', () => setSetting('gym', { warmup: gym.warmup === false }))}
     </Card>
   )
@@ -411,7 +410,7 @@ function SchedeTab() {
         <Button color={GC} onClick={() => setEditing(newTemplate(nextTemplateName(templates.map((x) => x.name)), templates.length))}>Nuova scheda</Button>
         <Button variant="soft" color={GC} onClick={() => setImporting(true)}>Importa da testo</Button>
       </div>
-      <CuesCard />
+      <SessionPrefsCard />
       {importing && <ImportCards onClose={() => setImporting(false)} />}
     </>
   )

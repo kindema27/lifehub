@@ -13,7 +13,6 @@ import {
 } from '../../gym/logic'
 import type { Exercise, WorkoutSession, WorkoutTemplate } from '../../gym/types'
 import { buzz, chime } from '../../lib/sound'
-import { isNative } from '../../lib/notify'
 import { dateKey } from '../../lib/calc'
 import { setSetting, useSetting } from '../../settings'
 import { Button, Card, Empty, HeaderButton, Page, fmtDate } from '../../ui'
@@ -312,7 +311,7 @@ function FinishSheet({ s, tpl, onCancel, onDone }: { s: WorkoutSession; tpl?: Wo
 }
 
 /** When the rest is over: vibrate, a soft chime, and the bar shows the next set. */
-function useRestAlarm(s: WorkoutSession | null | undefined, cues: boolean) {
+function useRestAlarm(s: WorkoutSession | null | undefined) {
   const until = s?.restUntil ?? null
   const id = s?.id
   useEffect(() => {
@@ -325,23 +324,10 @@ function useRestAlarm(s: WorkoutSession | null | undefined, cues: boolean) {
       }
       void stopRest(id)
     }, Math.max(0, ms))]
-    // last seconds: on the phone app the native alarm plays them (also with the app closed)
-    if (cues && !isNative()) {
-      if (ms > 10_500) timers.push(setTimeout(() => { chime(880, 0.06, 0.4); speak('Dieci secondi') }, ms - 10_000))
-      for (const k of [3, 2, 1]) if (ms > k * 1000 + 300) timers.push(setTimeout(() => chime(k === 1 ? 990 : 880, 0.07, k === 1 ? 0.6 : 0.25), ms - k * 1000))
-    }
     return () => timers.forEach(clearTimeout)
-  }, [until, id, cues])
+  }, [until, id])
 }
 
-/** Spoken cue, where the browser can talk (not in the Android WebView: there the native side speaks). */
-function speak(text: string) {
-  try {
-    const u = new SpeechSynthesisUtterance(text)
-    u.lang = 'it-IT'
-    window.speechSynthesis?.speak(u)
-  } catch { /* no voice: the chime is enough */ }
-}
 
 /** The current workout. Used in the Sessione tab and in the history page. */
 export function SessionView({ id, onFinished, onResume }: { id: string; onFinished?: () => void; onResume?: () => void }) {
@@ -352,7 +338,7 @@ export function SessionView({ id, onFinished, onResume }: { id: string; onFinish
   const gym = useSetting('gym')
   const [picker, setPicker] = useState(false)
   const [finishing, setFinishing] = useState(false)
-  useRestAlarm(s, gym.restCues !== false)
+  useRestAlarm(s)
   const order = useMemo(() => (s ? exerciseOrder(s) : []), [s])
 
   if (s === undefined) return null

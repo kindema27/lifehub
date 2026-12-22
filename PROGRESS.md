@@ -314,6 +314,9 @@ Supabase (sync opzionale, tabella generica `records`), Recharts.
 - [x] **Da fare una volta (Ema): eseguire supabase/challenges.sql nel SQL Editor di Supabase** (tabelle challenges/challenge_members con RLS, funzione join_challenge). Senza, la pagina dice che le sfide non sono attive sul server.
 - [x] Widget più ricchi: "Life Hub · Acqua" (2×2: litri, barra, +dose senza aprire l'app) e "Life Hub · Da fare" (3×2: fino a 5 cose di oggi e in ritardo con l'ora, + per aggiungere). `WidgetData.todos` dallo snapshot; i tre widget si aggiornano insieme.
 
+## v1.25.1 — tolti voce e bip a fine recupero
+- [x] Su richiesta di Ema: niente più "Dieci secondi" a voce né i 3 bip prima della fine del recupero (RestCue.java eliminato, allarmi 4102/4103 cancellati e ignorati se già programmati, impostazione `gym.restCues` tolta). Resta l'avviso a recupero finito com'era prima della v1.21.
+
 ## Da implementare (scelte di Ema del 22/12) — ordine di lavoro
 Blocco 1 — usabilità
 - [x] Nomi coerenti tra barra e pagine (es. "Spese"/"Finanze", "Sport"/"Allenamento")
@@ -346,7 +349,7 @@ Blocco 6 — grandi
 - [x] Widget più ricchi (più formati)
 
 ## Punto di ripresa
-Ultimo passo completato: v1.25.0 — tutta la lista del 22/12 è fatta (blocchi 1–6). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
+Ultimo passo completato: v1.25.1 (tolti voce e bip a fine recupero); la lista del 22/12 è fatta (blocchi 1–6). Repository: github.com/kindema27/lifehub (push: git -c push.negotiate=true push origin HEAD:main). Web: https://kindema27.github.io/lifehub/.
 Prossimo passo: prove sul telefono (notifica palestra e voce a fine recupero, promemoria pasti/da fare/fine giornata, suoni a schermo spento, widget nuovi, sfide dopo aver eseguito supabase/challenges.sql) e correzioni da quello che emerge.
 
 ## Note tecniche

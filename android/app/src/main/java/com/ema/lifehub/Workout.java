@@ -22,8 +22,7 @@ import org.json.JSONObject;
 final class Workout {
     static final int NOTIF_ID = 4100;
     static final int REST_ALARM_ID = 4101;
-    static final int CUE10_ID = 4102;
-    static final int CUE3_ID = 4103;
+
     static final String CHANNEL = "workout";
     static final String ACTION = "com.ema.lifehub.WORKOUT";
 
@@ -129,16 +128,11 @@ final class Workout {
     /** Alarm at the end of the rest: sound + "next set", and the fixed notification moves on. */
     static void armRest(Context c, JSONObject s) {
         Reminders.cancel(c, REST_ALARM_ID);
-        Reminders.cancel(c, CUE10_ID);
-        Reminders.cancel(c, CUE3_ID);
+        Reminders.cancel(c, 4102); // old cues (voice at 10 s, beeps at 3 s), removed in v1.25.1
+        Reminders.cancel(c, 4103);
         if (s == null) return;
         long until = s.optLong("restUntil", 0);
         if (until <= System.currentTimeMillis() || s.optJSONObject("running") != null) return;
-        if (s.optBoolean("cues", true)) {
-            long now = System.currentTimeMillis();
-            if (until - 10_000 > now + 500) armCue(c, CUE10_ID, until - 10_000, "cue10");
-            if (until - 3_000 > now + 300) armCue(c, CUE3_ID, until - 3_000, "cue3");
-        }
         JSONObject next = first(s);
         JSONObject it = new JSONObject();
         Notifs.with(it, "id", REST_ALARM_ID);
@@ -147,15 +141,6 @@ final class Workout {
         Notifs.with(it, "body", next != null ? "Ora: " + next.optString("label") : "Prossima serie!");
         Notifs.with(it, "type", "restEnd");
         Notifs.with(it, "route", "allenamento/sessione");
-        Reminders.arm(c, it);
-    }
-
-    /** A silent alarm: no notification, only the sound cue (RestCue). */
-    private static void armCue(Context c, int id, long at, String type) {
-        JSONObject it = new JSONObject();
-        Notifs.with(it, "id", id);
-        Notifs.with(it, "at", at);
-        Notifs.with(it, "type", type);
         Reminders.arm(c, it);
     }
 
